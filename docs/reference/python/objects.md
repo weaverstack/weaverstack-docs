@@ -123,7 +123,7 @@ load(
 
 `columns()` returns business columns in declaration order. `primary_key_columns()` returns the declared key or `()`. `dataframe()` reads the resolved Delta path and omits Weaver's row signature; setting `row_audit_columns=True` appends the three row-audit columns. `empty_dataframe()` returns the same shape with no rows and requires the physical table to exist.
 
-`load()` requires a catalogue anchor and records the outcome before returning. `reload=True` resets the selected table's bookmark and load state, empties the target, then calls `read()`. `ignore_stability_threshold=True` waives declared delete and update limits for that invocation.
+`load()` requires a catalogue anchor and records the outcome before returning. `reload=True` resets the selected table's bookmark and load state, empties the target, then calls `read()`. `ignore_stability_threshold=True` waives declared delete and update limits for that invocation. Without `fault_tolerant=True` any rejected row refuses the load; with it, the load refuses only when rejects exceed the Table's `Reject percentage threshold`, which nothing waives.
 
 See [Incremental loading](../incremental-loading.md) for bookmark, delete-claim, and reload behaviour.
 

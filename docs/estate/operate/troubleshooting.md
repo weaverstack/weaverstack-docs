@@ -33,7 +33,7 @@ The rerun starts fresh from the current state in Fabric rather than resuming the
 
 ## Load fails
 
-The Load report separates failed, blocked and pending work. Fix the reported data, code, runtime or permission problem, then preview and rerun the affected scope:
+The Load report distinguishes failed, pruned and pending work. Correct the reported data, code, runtime or permission condition, then preview and rerun the intended item boundary:
 
 ```bash
 weaver load \
@@ -44,7 +44,7 @@ weaver load \
   --workspace-config workspace-development.yml
 ```
 
-A retry runs against the state the previous run left behind. If you edited project files while fixing the issue, run Build first. Without `--fault-tolerant`, the first execution failure stops scheduling new nodes while leaving completed work in place. See [Recover failed work](../recovery/index.md) for stale catch-up and `--reload`.
+A retry is a new Load against the state the previous run left. If you changed source during the correction, Build it first. Without fault tolerance, the first execution failure stops new scheduling; completed work remains applied. With it, work beneath a failure runs on the failed load's last published state or is pruned, according to that load's `Fault tolerance`. See [Recover failed work](../recovery/index.md) for stale catch-up and deliberate Table reconstruction.
 
 ## Test cannot run
 
@@ -77,9 +77,9 @@ Rebuilt Tables, Folders and validations start Pending until their next Load or T
 
 Check which section caused Red:
 
-- **Load**: fix the failed or blocked step, then rerun Load for that scope.
-- **Tests**: fix the data or validation expectation, then rerun Test.
-- **Build**: rerun Build to reconcile source and physical state (Load and Test do not repair missing or inconsistent catalogue state).
+- **Load**: correct the failed or blocked work, then rerun the intended Load boundary. A load beneath a failure is Amber until the failed load succeeds and it runs again.
+- **Tests**: correct the data or validation expectation, then rerun Test.
+- **Build**: reconcile the source and physical installation with Build; missing or contradictory catalogue state is not repaired by Load or Test.
 
 Run Health again afterwards to confirm the issue is cleared.
 

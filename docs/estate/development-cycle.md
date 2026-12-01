@@ -33,7 +33,7 @@ weaver check
 weaver build --item Lakehouse/Landing --item Warehouse/Operations --dry-run --workspace-config workspace-development.yml
 ```
 
-`weaver check` catches syntax and metadata errors locally without contacting Fabric. `weaver build --dry-run` compares your project against the existing targets and shows what will change or be removed without applying anything. (For a brand-new deployment, run a normal Build first, since previews expect existing targets.)
+Check catches declaration errors without contacting Fabric. Build preview reads existing targets and, item by item, counts what would be dropped with its data, dropped as a definition only, created or updated, without changing the estate. Use ordinary Build for first deployment; previews require existing targets.
 
 In the preview, look for `Parcel.Events` and its downstream objects in Landing, along with the connected definitions in Operations. If the preview shows unexpected removals or the wrong targets, fix your files or configuration before proceeding. Otherwise, build, catch up stale loads and tests, and check Health:
 

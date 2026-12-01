@@ -6,7 +6,7 @@ A slow run usually spends its time in one of three places: processing rows, wait
 
 Hold the workload steady while comparing runs: same Weaver version, Fabric capacity, selected items, source and target state, run mode and concurrency limits, changing one setting at a time. Compare like with like — an initial full Load, a no-op Load and an incremental Load do very different amounts of work.
 
-Check the run summary to confirm the same nodes actually succeeded before comparing elapsed times.
+Use normal operation reports to identify attempted, succeeded, failed and pruned work. A short run that omitted necessary work is not a performance improvement.
 
 ## 2. Separate work, waits and overhead
 
@@ -32,7 +32,7 @@ Use the breakdown to decide where to look next:
 | Ready work waiting for a lane | Dependency shape and concurrency limits |
 | Long endpoint or readiness waits | Which tables are read through that endpoint and current service readiness |
 | Many tiny nodes with little row movement | Repeated session, metadata, storage and scheduling overhead |
-| A node failed or was blocked | Fix the failure before trusting the shorter elapsed time |
+| A node failed or was pruned | Correct that condition before treating its short runtime as evidence |
 
 ## 3. Tune the bottleneck { #3-adjust-the-work-not-just-the-lane-count }
 

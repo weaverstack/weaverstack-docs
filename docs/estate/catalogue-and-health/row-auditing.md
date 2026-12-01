@@ -28,7 +28,7 @@ Weaver also maintains a row signature column for keyed comparisons, which `dataf
 
 `_.Bookmark` holds the incremental cursor for each loadable object: the UTC timestamp immediately before its latest clean Load began. Before an object's first clean Load (or after a rebuild), it uses the initial timestamp (`1900-01-01`) so incremental queries ask for all available history.
 
-A clean Load advances the bookmark, even when zero rows changed. A failure, rejected-row result, blocked or pending node, or static skip leaves it where it is. Each clean Load overwrites the object's bookmark row rather than appending a new one.
+A clean Load advances the bookmark, including an incremental no-op. A failure, rejected-row result, pruned or pending node, or static skip does not. The row is current state: a later clean Load replaces the boundary for that logical object rather than appending another bookmark.
 
 A Table and Folder with the same `Schema.Object` name stay distinct because their identities include the Lakehouse area (`Tables` vs `Files`).
 
@@ -42,9 +42,9 @@ File-mode validation (`--file` or catalogue-free runs) does not update `_.TestSt
 
 ## `_.Log` and `_.LoadStatistic` answer “what happened?”
 
-`_.Log` records every executed, failed, blocked or pending unit of installed Load and Test work across runs.
+`_.Log` receives evidence for settled units of installed Load or Test work, including unsuccessful and pending outcomes recorded for an executed plan. A Load node pruned beneath a failure is never dispatched and records nothing, so its current state stays what its last load left. It is the broad history surface for reconstructing a run.
 
-`_.LoadStatistic` records row counts (read, inserted, updated, deleted and rejected) plus reload and static-skip flags whenever Load code actually ran. A blocked node has a `_.Log` row and a `_.LoadStatus` row, but no `_.LoadStatistic` row (since it never ran).
+`_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A pending node can therefore have a Log row but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
 
 Both tables are append-only history; Weaver does not prune or compact them automatically. If you want custom retention, read from them and archive the rows elsewhere.
 

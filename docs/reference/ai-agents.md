@@ -8,7 +8,7 @@ It applies to any agent that can run shell commands, such as Claude Code, GitHub
 
 - **Edit plain files.** A project is Python, SQL, TMDL and YAML in a folder. An agent reads and edits them with its ordinary tools; there is no generated code to keep in step.
 - **Check source locally.** `weaver check` validates the project without contacting Fabric, so an agent can run it after every edit.
-- **Preview changes.** `--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind` and `catalogue-dashboard` reports what would happen and changes nothing.
+- **Preview changes.** `--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind`, `mirror` and `catalogue-dashboard` reports what would happen and changes nothing. The text output leads with counts and says which data each change loses; `--json` gives every action.
 - **Read JSON results.** `--json` writes one JSON document to stdout and keeps progress off it. [JSON output](#json-output) below lists each command's fields and exit codes.
 - **Configure non-interactive execution.** `--non-interactive` makes a command fail with a message, instead of waiting, when it would need input or a confirmation.
 - **Check operational Health.** `weaver health --json` returns the Build, Load and validation findings for the assessed scope. Exit code `0` means that scope is Green.
@@ -55,7 +55,7 @@ This is a Weaver project for Microsoft Fabric. Weaver documentation: https://doc
 - Run `weaver check --json` after every edit.
 - Preview with `--dry-run` before `build` or `load`, and report the planned changes.
 - When investigating an unexpected result, start with a read-only Execute query against the intended development item. For example: `weaver execute tsql Warehouse/Operations --command "SELECT TOP 10 [Parcel ID], [Status], [Depot] FROM [Parcel].[CurrentStatus] ORDER BY [Parcel ID]" --workspace-config workspace-config.dev.yml --json --non-interactive`. Choose the engine and item for the actual task; do not query production by substituting its physical name.
-- Ask for approval before submitting SQL or Python that mutates data, as well as before `wipe`, `unbind`, `mirror` or confirming a workflow. Execute has no read-only or dry-run flag: review the submitted code and use identity permissions to enforce access. Keep only required read access to production sources; never write Weaver-owned catalogue rows.
+- Ask for approval before submitting SQL or Python that mutates data, as well as before `wipe`, `unbind`, `mirror` or confirming a workflow. Show the command's `--dry-run` output with the request. Execute has no read-only or dry-run flag: review the submitted code and use identity permissions to enforce access. Keep only required read access to production sources; never write Weaver-owned catalogue rows.
 - If Execute reports an unknown outcome or loses its response, stop and inspect the resulting state before any retry. The request may already have run.
 - Finish by checking Health for the intended development scope with `weaver health --json --non-interactive --workspace-config workspace-config.dev.yml`. Report the status, any findings, and whether the full requested scope was assessed. Run the project’s Tests and Assumptions to check the declared data and business rules.
 ```
@@ -99,7 +99,7 @@ Successful commands exit `0`. Unsuccessful reports, handled Weaver errors, missi
 | `check` | `status`, `project_folder` | `0` for valid source; `1` with the error envelope for a Weaver error. |
 | `build` | `source`, `items`, `bundle_id`, `installation`, `bundle_path`, `status`, `errors` | `0` when `status` is `succeeded`; otherwise `1`. |
 | `install` | `bundle_id`, `status`, `started_at`, `finished_at`, `sequences` | `0` when the installation report succeeds; otherwise `1`. |
-| `load` | `requested`, `status`, `dry_run`, `fault_tolerant`, `reload`, `ignore_stability_threshold`, `workspace`, `workflow_id`, `started_at`, `finished_at`, `order`, `edges`, `nodes`, `messages` | `0` for `succeeded` or `succeeded_with_rejects`; otherwise `1`. |
+| `load` | `requested`, `status`, `dry_run`, `fault_tolerant`, `reload`, `ignore_stability_threshold`, `workspace`, `workflow_id`, `started_at`, `finished_at`, `order`, `edges`, `nodes`, `totals`, `messages` | `0` for `succeeded` or `succeeded_with_rejects`; otherwise `1`. |
 | `test` | `status`, `nodes`, `totals`, `workflow_id`, `started_at`, `finished_at` | `0` for a completed passing or planned report; failed or invalid validation returns `1` while still emitting the report. |
 | `health` | `format_version`, `generated_at`, `as_of`, `status`, `targets`, `sections`, `current_load`, `load_activity` | `0` only for Green; Amber or Red returns `1`. |
 | `execute` | `status`, `engine`, `item`, `target`, `limit`, `result_sets`, `seconds`, and for Python `output` and `output_truncated` | `0` after the request returns; a handled error returns `1` through the error envelope. |
@@ -109,6 +109,7 @@ Successful commands exit `0`. Unsuccessful reports, handled Weaver errors, missi
 | `wipe` | `workspace`, `plan`, `items`, `unbound`, `dry_run` | `0` after the operation returns; refusal or a handled operation error returns `1`. |
 | `unbind --dry-run` | `workspace`, `catalogue`, `targets`, `prune_log`, `runtime_rows` | `0` for a settled plan, `1` for refusal/error. |
 | `unbind` | `workspace`, `catalogue`, `targets`, `prune_log`, `runtime_rows`, `unbound`, `dry_run` | `0` for a completed plan/deletion, `1` for refusal/error. |
+| `mirror --dry-run` | `workspace`, `source_catalogue`, `destination_catalogue`, `wiped`, `copied`, `uncopied`, `items`, `dry_run` | `0` for a checked plan; refusal or a handled error returns `1`. |
 | `mirror` | `workspace`, `source_catalogue`, `destination_catalogue`, `wiped`, `copied`, `uncopied`, `items`, `mirrored`, `status` | `0` after the operation returns; refusal or a handled operation error returns `1`. |
 | `fabric environment publish` | `workspace_id`, `workspace_name`, `environment_id`, `environment_name`, `weaver_requirement`, `mode`, `action`, `published`, `publish_status`, `timings` and mode-specific publication details | `0` for successful publication or an already matching definition; errors return non-zero. |
 | `fabric notebook push` | `workspace`, `notebook`, `notebook_id`, `source`, `action` | `0` after create or update; handled errors return `1`. |
@@ -142,12 +143,14 @@ Only `health` currently includes a top-level `format_version` (`3`). A `build` r
 
 `order[]` contains node IDs and `edges[]` contains two-element node-ID arrays. `nodes[]` has:
 
-- `node_id`, nullable `logical_id`, `physical_target`, `primitive_kind`, and nullable `dispatch_location`;
+- `node_id`, nullable `logical_id`, `physical_target`, `primitive_kind`, nullable `write_mode`, and nullable `dispatch_location`;
 - `status`, `executed`, nullable `started_at`, and nullable `finished_at`;
 - nullable `rows`; and
 - `messages[]`.
 
-When present, `rows` carries the primitive result: data loads include row counts, while semantic refreshes report refresh details without row counts. Message objects carry `code`, `severity`, and `message`, with optional context fields. Status vocabulary differs between execution and dry run, and each command has its own status set.
+`write_mode` says what a Table or Folder load does to the data already there: `replace`, `sync` (matched on key; rows gone from the source are deleted), `merge`, `append` or `static`. It is null for endpoint refreshes, OneLake publication waits and semantic models. An execution `status` is one of `pending`, `succeeded`, `succeeded_with_rejects`, `failed`, `pruned` or `skipped`. A `pruned` node was left out beneath a failure and carries a `dependency_pruned` message naming the failed node; nothing was recorded for it in the catalogue. `totals` counts nodes by status, with `planned` and `executed`.
+
+When present, `rows` is primitive result evidence. Data loads carry row counts; semantic refresh carries refresh evidence without invented row counts. Message objects currently carry `code`, `severity`, and `message`, with optional context fields supplied by the run representation. Status vocabulary differs between execution and dry run; do not infer another command's status set from it.
 
 #### Test
 
@@ -157,7 +160,7 @@ A Test result adds `missing_count`, `unexpected_count`, and nullable `error_mess
 
 #### Health
 
-`sections` is an object with `load`, `tests`, and `build`. Each section has `status`, `subjects`, `counts`, and `findings`. A finding has `area`, `code`, `severity`, nullable `status`, `message`, nullable `object_id`, nullable `target`, nullable `workflow_id`, nullable timestamps, nullable `failure_count`, and nullable `detail`. `detail` has `error`, `rule`, `counts`, `caused_by`, `messages` and `truncated`; see [finding detail](operation-behaviour/health.md#finding-detail) for what each holds, how its text is scrubbed and how it is capped.
+`sections` is an object with `load`, `tests`, and `build`. Each section has `status`, `subjects`, `counts`, and `findings`. A finding has `area`, `code`, `severity`, nullable `status`, `message`, nullable `object_id`, nullable `target`, nullable `workflow_id`, nullable timestamps, nullable `failure_count`, and nullable `detail`. `detail` has `error`, `rule`, `counts`, `caused_by`, `messages` and `truncated`; see [finding detail](operation-behaviour/health.md#finding-detail) for what each holds and how it is capped. Its text is what the catalogue recorded.
 
 `current_load` is null or has `workflow_ids`, nullable timestamps, and `counts`. `load_activity[]` has object and target identity, workflow and timing fields, row counts, `is_reload`, and `is_static_skip`. Health timestamps are ISO 8601 strings. `format_version: 3` versions this report only; it says nothing about the other command documents.
 
@@ -172,6 +175,8 @@ A dry-run `targets[]` entry has `target` and Boolean `catalogue`; entries can ad
 `targets[]` entries have `target`, `items` (logical claims) and `in_fabric`. The result adds `unbound` logical items and `dry_run`; no physical-delete count is emitted because no physical item changes.
 
 #### Mirror
+
+A dry run's `copied` and `uncopied` are lists of catalogue table names, and each `items[]` entry has `item`, `source`, `target`, `source_workspace`, `relations`, `programmables` and a `shortcuts` count. A completed mirror has the shape below.
 
 `copied` maps catalogue table names to copied row counts. `uncopied[]` names historical catalogue tables rebuilt without copied rows. `items[]` names mirrored logical items. `mirrored` maps each item to the operation-specific result: all item results include `source` and `target`, while Lakehouse and Warehouse entries expose different count fields for the physical work performed.
 

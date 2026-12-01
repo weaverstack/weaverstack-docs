@@ -52,9 +52,11 @@ That state remains queryable after every run, including partial or failed runs. 
 
 ## Failure is local
 
-In a large estate, one failed step should not wipe out unrelated work or hide what actually happened. Each operation handles failures according to its role: a fault-tolerant Load can continue independent branches after a node fails while recording downstream nodes as blocked; Test records each validation result on its own; Build stops later installation steps whose prerequisites failed. Completed work and its history stay visible in the catalogue.
+> **A large estate is not one atomic transaction. Fail the affected work, keep what depends on it from building on it, and preserve what completed.**
 
-Build, Load, Test and Workflow do not roll back earlier completed steps. Recovery starts from the installed, data and catalogue state left behind by running a new operation. See [Fault tolerance](../../estate/recovery/fault-tolerance.md) and [fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md).
+Failure policy is operation-specific. A fault-tolerant Load can continue independent selected work after one node fails, and each Table or Folder declares whether its readers run on its last published state or are left out of the run. Health shows what a failure left behind it. Test records each validation outcome. Build stops later installation barriers when their prerequisites fail. Completed work and its evidence remain visible rather than being hidden behind an operation-wide success flag or an imaginary rollback.
+
+Build, Load, Test and Workflow have no operation-wide rollback. Recovery starts from the actual installed, data and catalogue state left behind; it is a new operation, not the continuation of a hidden transaction. [Fault tolerance](../../estate/recovery/fault-tolerance.md) explains the model, and [fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) defines the exact outcomes and barriers.
 
 ## One project, many estates
 

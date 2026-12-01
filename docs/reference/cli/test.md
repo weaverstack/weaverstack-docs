@@ -67,13 +67,13 @@ Test evaluates Tests/Assumptions and returns a report. Positional/legacy items d
 
 Repeat `--name` for whole-name case-insensitive regex filtering; every pattern must match. Repeat `--file` for source files, project directories or quoted glob patterns. The selectors can be combined. Project-declared files keep their owners; an external single file requires exactly one named item. `--source` supplies project context (default current directory/Notebook Resources); it alone does not force file mode when a catalogue exists. PowerBI/project selectors expand semantic models.
 
-Supported source forms include Warehouse SQL, Lakehouse Python/Spark SQL and model-owned DAX. DAX reconciliation still requires its Expected Lakehouse/Warehouse and query permissions. Name/file-targeted runs collect diagnostics; item-wide runs normally report counts. `--dry-run` parses/resolves without evaluating queries or recording state.
+Supported source forms include Warehouse SQL, Lakehouse Python/Spark SQL and model-owned DAX. DAX reconciliation still requires its Expected Lakehouse/Warehouse and query permissions. Name/file-targeted runs collect diagnostics; item-wide runs normally report counts. `--dry-run` parses/resolves without evaluating queries or recording state, and lists what each item would run under **Run** in the [shared dry-run frame](../cli.md#dry-runs).
 
 ## Execution and outcomes
 
 Validations are independent: findings and node evaluation errors do not prevent later selected validations. Installed runs use configured resource limits. Source/file mode is serial by default; explicit `--concurrency N` uses scheduled execution with a total cap alongside resource ceilings. It does not Load data dependencies or refresh a model first.
 
-No edit-and-retry loop is offered. Non-interactive mode disables prompts/browser sign-in. Human output/JSON distinguish `passed`, `failed`, `invalid`, `planned`, with missing/unexpected Test counts, Assumption violations and available diagnostic rows. Python returns completed reports including findings; `weaver.test` has no strict-mode argument. CLI exits `0` for passed/planned, `1` for failed/invalid or command error, `2` for parser usage errors.
+No edit-and-retry loop is offered. Non-interactive mode disables prompts/browser sign-in. JSON distinguishes `passed`, `failed`, `invalid`, `planned`, with missing/unexpected Test counts, Assumption violations and available diagnostic rows. Python returns completed reports including findings; `weaver.test` has no strict-mode argument. CLI exits `0` for passed/planned, `1` for failed/invalid or command error, `2` for parser usage errors.
 
 ## Examples
 

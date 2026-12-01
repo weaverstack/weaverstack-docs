@@ -69,9 +69,9 @@ Repeat `--item ITEM[=TARGET]` for exact logical bindings, item-type selectors or
 
 ## Execution modes
 
-- Normal Build deploys selected changes and can create missing selected model and Report targets. Selected semantic models deploy and verify even when unchanged; unchanged source items and catalogue-backed Report-only Builds can skip work.
-- `--dry-run` reads state and returns the canonical preview without mutations, target creation or a retained bundle. Suitable existing targets are required.
-- `--bundle-only` writes a frozen executable bundle without installing. `--bundle-path` requires this mode and an absent or empty destination. It does not create missing targets.
+- Normal Build deploys selected changes and can create missing selected model/Report targets. Selected semantic models deploy/verify even when unchanged; source-item fixed points and catalogue-backed Report-only fixed points differ.
+- `--dry-run` reads state and returns the canonical preview without mutations, target creation or a retained bundle. Suitable existing targets are required. The text says, item by item, what is dropped with its data, dropped as a definition only, created, updated or protected, in the [shared dry-run frame](../cli.md#dry-runs); `--json` gives every action.
+- `--bundle-only` retains a frozen executable bundle without installing. `--bundle-path` requires this mode and an absent/empty destination. It does not provision missing targets.
 
 Dry run and bundle-only are mutually exclusive. Install runs a retained bundle without reopening source, replanning or retargeting. `--concurrency N` caps total scheduled actions alongside configured resource limits without editing configuration. `--data-source Expression=Warehouse/Name` overrides supported typed shared-expression mappings; `--bind-data-sources` binds existing connections and does not create credentials.
 

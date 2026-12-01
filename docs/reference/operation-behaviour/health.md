@@ -37,8 +37,10 @@ The severity order is **Green**, **Amber**, **Red**. A section with no findings 
 Installed Tables, Folders and registered semantic-model refresh roots are Load subjects. Views and generated runtime artefacts are not, although a View's Build-established time can affect descendants.
 
 - **Green:** the current installed generation was processed successfully, is not older than `as_of`, and is not behind a managed ancestor.
-- **Amber:** no load has processed the object since Build; the latest result contains tolerated rejects or another non-failure state; the last clean completion is older than `as_of`; or a managed ancestor has not been processed in its current generation or was established later.
+- **Amber:** no load has processed the object since Build; the latest result contains tolerated rejects or another non-failure state; the last clean completion is older than `as_of`; a managed ancestor's latest load failed, errored or was blocked, or has not run in its current generation (`load_ancestor_unestablished`); or a managed ancestor was established later.
 - **Red:** the current result is failed, errored or blocked.
+
+A Load run records nothing for a load it [pruned](load.md#fault-tolerance) beneath a failure, so that load keeps its last real outcome. Health reads the pruned chain from ancestry: each load beneath the failed one is Amber `load_ancestor_unestablished`, and its `detail.caused_by` names the failed ancestor. A load that ran on a failed load's last published state reads the same way.
 
 Load times are not compared between members of a dependency cycle, because each reads what another last loaded. A member's own failed, Pending or overdue state is still reported, and a member that has processed nothing makes the others Amber.
 
@@ -89,13 +91,13 @@ Each finding has a nullable `detail`: the evidence the catalogue already holds a
 | `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present only when the current status is the subject's own failure. |
 | `rule` | null, or `kind`, `description` and `primary_key` of a Test or Assumption | `_.TestDictionary` |
 | `counts` | non-zero `failure_count`, `missing_count`, `unexpected_count`, `violation_count` and `rows_rejected` | `_.TestStatus` `Failure count`, overlaid by the counts the `_.Log` row records |
-| `caused_by` | `object_id` and `status` of the upstream object whose state left this one without data | Health's own ancestry over current Load state, for blocked loads and validations and for `load_ancestor_unestablished` |
-| `messages` | up to 5 recorded warnings and errors, each `severity`, `code` and `message`, for example `dependency_blocked` or `load_ancestor_unestablished` | the `_.Log` row's recorded messages; errors already given as `error` are left out |
+| `caused_by` | `object_id` and `status` of the upstream object whose state left this one without data | Health's own ancestry over current Load state, for blocked loads and validations and for `load_ancestor_unestablished`, including a load a run pruned |
+| `messages` | up to 5 recorded warnings and errors, each `severity`, `code` and `message`, for example `dependency_blocked` | the `_.Log` row's recorded messages; errors already given as `error` are left out |
 | `truncated` | `true` when the size cap removed something | |
 
 The catalogue records no traceback and no failing rows, so `trace` holds only the lines the run recorded after the error's first line, and a detail never contains sample rows.
 
-Every text in a detail is scrubbed before it is reported. Scrubbing replaces `abfss`, `wasbs` and `adl` URIs, OneLake, ADLS and Fabric URLs, `/lakehouse/default/...` paths, SQL endpoint hosts, GUIDs, `Bearer` tokens and JSON Web Tokens, `sig=`, `key=`, `token=`, `code=` and other SAS query values, connection-string values such as `AccountKey`, `Password`, `Server` and `Database`, and any run of 40 or more letters and digits, with placeholders such as `<path>`, `<guid>`, `<token>` and `<redacted>`. Each text is capped at 500 characters. A whole detail is capped at 4,096 characters of JSON: Health drops `trace` first, then messages from the last, then shortens the error's first line and the rule's description, and sets `truncated`.
+Each text in a detail is the text `_.Log` recorded, unchanged: paths, GUIDs and error codes come through as the run wrote them. Anyone who can run Health can already read that table. Each text is capped at 500 characters. A whole detail is capped at 4,096 characters of JSON: Health drops `trace` first, then messages from the last, then shortens the error's first line and the rule's description, and sets `truncated`.
 
 Human output adds one short line under a finding when its detail has something the message does not already say: the error's first line, else the counts, else the first cause, else the first recorded message.
 
@@ -126,7 +128,9 @@ Repeating `--catalogue` (Python `catalogue=[...]`) with more than one value read
 
 Without `--item`, every catalogue is reported with its whole installed estate. With `--item`, only catalogues with a named item, and any catalogue that could not be read, are reported; the others are read for their graph and load state and are not inventoried.
 
-**Assessment.** Each reported catalogue is assessed as one catalogue is, with managed ancestry through the others: a foreign ancestor that failed, has not processed, or was established after the reader makes the reader Amber. Load times are not compared between members of a cycle, whichever catalogues hold them. A mirrored catalogue's load state comes from its configured source. See [remote mirrored catalogues](#remote-mirrored-catalogues) for the working-configuration requirement.
+**Assessment.** Each reported catalogue is assessed as one catalogue is, with managed ancestry through the others: a foreign ancestor that failed, has not processed, or was established after the reader makes the reader Amber. A Load run records nothing for a load it [pruned](load.md#fault-tolerance) beneath a failure, so that load keeps its last real outcome. Health reads the pruned chain from ancestry: each load beneath the failed one is Amber `load_ancestor_unestablished`, and its `detail.caused_by` names the failed ancestor. A load that ran on a failed load's last published state reads the same way.
+
+Load times are not compared between members of a cycle, whichever catalogues hold them. A mirrored catalogue's load state comes from its configured source. See [remote mirrored catalogues](#remote-mirrored-catalogues) for the working-configuration requirement.
 
 **Failures.** A catalogue that cannot be read, interpreted or assessed, or whose selected targets cannot be inventoried, keeps its place with the error and no report. It counts as Amber. An object that reads into a catalogue that could not be read, or whose load state could not be interpreted, has an Amber `load_ancestor_unobserved` finding: whether it is current is unverified. These are not command errors.
 

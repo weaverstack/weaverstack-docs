@@ -143,7 +143,7 @@ Plain named Reload runs only the matched Tables; adding `--ancestors` or `--desc
 
 ## Continue partial work only when its output is usable
 
-`--fault-tolerant` lets independent branches continue after a failure and lets a Table or Folder publish valid rows or files while setting rejected ones aside. Downstream nodes can still run after an upstream execution failure (reading whatever data is currently in the upstream table), whereas unresolved or invalid upstream nodes still block their descendants. Loads with rejects do not advance the bookmark, so review the run report before using partial output.
+`--fault-tolerant` lets independent work continue and can publish valid rows/files alongside retained rejects, up to each object's reject threshold. It does not turn failures into success. By default a descendant runs after an upstream load fails and reads what that load last published; a Table or Folder that declares `Fault tolerance: block` keeps everything beneath it out of the run instead, and unresolved upstream work always does. Review node outcomes before using partial output. Rejecting loads do not establish a clean bookmark boundary.
 
 ```bash
 weaver load Warehouse/Operations --stale --fault-tolerant --workspace-config workspace-development.yml
@@ -155,7 +155,7 @@ Stability-threshold breaches still refuse the load even with `--fault-tolerant`.
 weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --ignore-stability-threshold --workspace-config workspace-development.yml
 ```
 
-Null and unique-key checks still apply even with `--ignore-stability-threshold` and `--fault-tolerant`. See [Partial failures, rejected data and stability thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#outcomes-and-failure-policy) for the full rules.
+This flag does not waive the reject threshold or null and unique-key checks, change definitions or reset bookmarks. An incremental merge violating an existing unique key is fatal even with fault tolerance. See [rejected data and thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#fault-tolerance) before choosing continuation.
 
 ## Rerun validation
 
@@ -187,9 +187,10 @@ These commands assume the Parcel model and Report are in the project and configu
 
 ## Refresh a mirrored baseline
 
-Re-mirror **empties and reconstructs the destination catalogue and every selected destination target**, replacing local materialisations in that boundary. The source items remain untouched. Use it only to replace a mirrored development estate with a fresh source baseline. Run it with the mirror configuration from [Develop using Mirror](../mirror/index.md), not the estate's own configuration:
+Re-mirror **empties and reconstructs the destination catalogue and every selected destination target**, replacing local materialisations in that boundary. The source items remain untouched. Use it only to replace a mirrored development estate with a fresh source baseline. Run it with the mirror configuration from [Develop using Mirror](../mirror/index.md), not the estate's own configuration. Preview what each destination loses and borrows first; the dry run checks the source and changes nothing:
 
 ```bash
+weaver mirror --dry-run --workspace-config workspace-mirror.yml
 weaver mirror --workspace-config workspace-mirror.yml
 ```
 
@@ -243,7 +244,7 @@ Mirror complete
 </figure>
 <!-- /cli-capture -->
 
-Mirror shows the source catalogue, destination catalogue and target bindings before it asks. Confirm only if that boundary is correct. It has no dry-run mode; declining leaves the destinations unchanged.
+Mirror shows its plan before it asks: what each destination loses, what it borrows from the source, and what is kept. Confirm only if that boundary is correct; declining leaves the destinations unchanged.
 
 Any object that had become local in OperationsDev is borrowed again, so its development-only changes are gone. Run Health against the mirror configuration, then Build any project changes that should become local again:
 
