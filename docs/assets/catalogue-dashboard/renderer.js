@@ -772,7 +772,7 @@ if (seeds.length) ranked.slice(0, whole ? ranked.length : BUDGET.NODES).forEach(
 else within.forEach(function (k) { if (m.nodes.has(k)) lineage.set(k, 0); });
 var shown = new Set(lineage.keys()), added = new Set();
 (expanded || []).forEach(function (k) {
-if (m.nodes.has(k) && !shown.has(k) && added.size < BUDGET.EXPANDED) { shown.add(k); added.add(k); }
+if (m.nodes.has(k) && (!within || within.has(k)) && !shown.has(k) && added.size < BUDGET.EXPANDED) { shown.add(k); added.add(k); }
 });
 var edges = [], plain = [];
 shown.forEach(function (d) {
@@ -788,7 +788,8 @@ edges = edges.concat(plain).slice(0, whole ? edgeTotal : BUDGET.EDGES);
 var more = new Map(), hidden = new Set();
 shown.forEach(function (k) {
 var n = m.nodes.get(k);
-var up = n.vup.filter(function (j) { return !shown.has(j); }), down = n.vdown.filter(function (j) { return !shown.has(j); });
+var outside = function (j) { return !shown.has(j) && (!within || within.has(j)); };
+var up = n.vup.filter(outside), down = n.vdown.filter(outside);
 up.concat(down).forEach(function (j) { hidden.add(j); });
 if (up.length || down.length) more.set(k, { up: up, down: down });
 });
@@ -1098,7 +1099,7 @@ this.fitRect({ x: 0, y: 0, w: this.lay.width, h: this.lay.height }, 1.1, animate
 };
 /* Zoom to what is shown: the window's own layout, or the estate. */
 GraphView.prototype.fitWindow = function (animate) {
-if (!this.win) return this.fitAll(animate);
+if (!this.win || !this.win.shown.size) return this.fitAll(animate);
 this.fitKeys(Array.from(this.win.shown), animate);
 };
 /* Keep a node where it is on screen across a change of layout. */
@@ -1286,17 +1287,32 @@ el("div", { "class": "wd-muted", text: "Select to show " + (h.marker.keys.length
 } else if (key) {
 var n = this.m.nodes.get(key), s = isValidation(n) ? n.test : effectiveLoad(n);
 this.showTip(cx, cy, [el("b", { text: n.label }), el("div", { "class": "wd-muted", text: n.kind + " · " + shownItem(n.item) }),
-s ? el("div", {}, [chip(s.result), " " + (s.completed ? stamp(s.completed) : "")]) : null]);
+s ? el("div", {}, [chip(s.result), " " + (s.completed ? stamp(s.completed) : "")]) : null]
+.concat(lineageText(this.m, n).map(function (line) { return el("div", { "class": "wd-tip-lineage", text: line }); })));
 } else this.hideTip();
 if (key !== this.hover) { this.hover = key; this.draw(); }
 };
+var TIP_NAMES = 3;
+/* What an object reads and what reads it, as the details card lists them
+(Tests and Assumptions apart), a few names per line. */
+function lineageText(m, n) {
+function names(keys) {
+var labels = keys.filter(function (k) { return !isValidation(m.nodes.get(k)); })
+.map(function (k) { return m.nodes.get(k).label; }).sort(compare);
+return labels.length <= TIP_NAMES ? labels.join(", ")
+: labels.slice(0, TIP_NAMES).join(", ") + " and " + fmt(labels.length - TIP_NAMES) + " more";
+}
+var reads = names(n.vup), readBy = names(n.vdown);
+if (!reads && !readBy) return ["No recorded lineage"];
+return [reads ? "Reads " + reads : null, readBy ? "Read by " + readBy : null].filter(Boolean);
+}
 GraphView.prototype.showTip = function (cx, cy, children) {
 var box = this.host.getBoundingClientRect(), tip = this.tip;
 tip.textContent = "";
 children.forEach(function (c) { if (c) tip.appendChild(c); });
 tip.hidden = false;
 tip.style.left = Math.min(box.width - 250, cx - box.left + 14) + "px";
-tip.style.top = Math.min(box.height - 70, cy - box.top + 14) + "px";
+tip.style.top = Math.max(0, Math.min(box.height - (tip.offsetHeight || 70) - 4, cy - box.top + 14)) + "px";
 };
 GraphView.prototype.hideTip = function () { this.tip.hidden = true; };
 function el(tag, attrs, children) {
@@ -1703,9 +1719,11 @@ return keys;
 /* The key above the first table or list of a page that draws object marks. */
 function pageKey(m) { return el("div", { "class": "wd-legend wd-page-key" }, objectKey(m)); }
 /* plain leaves the item out, for a table that shows it in a column of its own. */
-function nodeLink(m, key, onOpen, plain) {
-var n = m.nodes.get(key);
-return el("button", { "class": "wd-link" + changeClass(n), type: "button", title: shownItem(n.item) + " · " + qualified(n), onclick: function () { onOpen(key); } },
+function nodeLink(m, key, onOpen, plain, within) {
+var n = m.nodes.get(key), active = !within || within.has(key);
+var attrs = { "class": (active ? "wd-link" : "wd-reference") + changeClass(n), title: shownItem(n.item) + " · " + qualified(n) + (active ? "" : " · Outside selected items") };
+if (active) { attrs.type = "button"; attrs.onclick = function () { onOpen(key); }; }
+return el(active ? "button" : "span", attrs,
 [kindMark(n.kind), n.label, changeMark(n), plain ? null : el("span", { "class": "wd-link-meta", text: shownName(n.item) })]);
 }
 function details(panel, m, key, options) {
@@ -1714,6 +1732,7 @@ panel.textContent = "";
 var n = m.nodes.get(key);
 if (!n) { panel.appendChild(empty(options.emptyText || "Select an object to see its details.")); return; }
 var open = options.onOpen || function () {};
+function link(k) { return nodeLink(m, k, open, false, options.within); }
 panel.appendChild(el("div", { "class": "wd-eyebrow" }, [kindMark(n.kind), " " + n.kind]));
 panel.appendChild(el("h2", { "class": "wd-detail-title", text: n.label }));
 panel.appendChild(el("div", { "class": "wd-mono wd-muted", text: shownItem(n.item) + " · " + qualified(n) }));
@@ -1734,10 +1753,10 @@ fact("Readiness", el("span", {}, [el("span", { "class": "wd-chip wd-" + readines
 ready.waitingOn.length ? " waiting on " + ready.waitingOn.slice(0, 3).map(function (w) { return w.label; }).join(", ") + (ready.waitingOn.length > 3 ? " and " + (ready.waitingOn.length - 3) + " more" : "") : ""]));
 }
 var FROM = { borrowed: "Borrowed from", changed: "Changed from" }, IN = { borrowed: "Borrowed by", changed: "Changed in" };
-if (n.original) fact(FROM[n.change] || "Same code as", nodeLink(m, n.original.key, open));
+if (n.original) fact(FROM[n.change] || "Same code as", link(n.original.key));
 else if (n.change === CHANGE.BORROWED) fact("Borrowed from", el("span", { "class": "wd-muted", text: "Its source's catalogue is not read" }));
 else if (n.change === CHANGE.ADDED) fact("Added", el("span", { "class": "wd-muted", text: "Not in the catalogue mirrored" }));
-(n.copies || []).forEach(function (c) { fact(IN[c.change] || "Rebuilt in", nodeLink(m, c.key, open)); });
+(n.copies || []).forEach(function (c) { fact(IN[c.change] || "Rebuilt in", link(c.key)); });
 if (n.built) fact("Built", stamp(n.built));
 if (n.isStatic) fact("Static", "Loaded once");
 panel.appendChild(facts);
@@ -1755,7 +1774,7 @@ if (validations.length) {
 panel.appendChild(el("h3", { "class": "wd-h3", text: "Tests and Assumptions" }));
 panel.appendChild(el("ul", { "class": "wd-list" }, validations.map(function (d) {
 var t = m.nodes.get(d);
-return el("li", {}, [nodeLink(m, d, open), el("span", { "class": "wd-grow" }), carries ? chip(t.test ? t.test.result : null, t.test ? null : "Not run") : null]);
+return el("li", {}, [link(d), el("span", { "class": "wd-grow" }), carries ? chip(t.test ? t.test.result : null, t.test ? null : "Not run") : null]);
 })));
 }
 [["Reads", n.vup.filter(function (u) { return !isValidation(m.nodes.get(u)); })],
@@ -1763,7 +1782,7 @@ return el("li", {}, [nodeLink(m, d, open), el("span", { "class": "wd-grow" }), c
 if (!pair[1].length) return;
 var sorted = pair[1].slice().sort(function (a, b) { return compare(m.nodes.get(a).label, m.nodes.get(b).label); });
 panel.appendChild(el("h3", { "class": "wd-h3", text: pair[0] + " · " + pair[1].length }));
-panel.appendChild(el("ul", { "class": "wd-list" }, sorted.slice(0, 40).map(function (k) { return el("li", {}, [nodeLink(m, k, open)]); })
+panel.appendChild(el("ul", { "class": "wd-list" }, sorted.slice(0, 40).map(function (k) { return el("li", {}, [link(k)]); })
 .concat(sorted.length > 40 ? [el("li", { "class": "wd-muted", text: (sorted.length - 40) + " more" })] : [])));
 });
 if (n.missing.length) {
@@ -1844,11 +1863,12 @@ derived readiness ringed. */
 function graphWorkspace(body, m, options) {
 var s = pageState(options.page);
 var estate = layoutEstate(m), scoped = options.items ? keysOf(m, options.items) : [];
+var within = options.items ? new Set(scoped) : null, searchable = within ? subModel(m, within) : m;
 scopeSelection(m, s, options.items || null);
 if (s.up === undefined) s.up = 1;
 if (s.down === undefined) s.down = 1;
 var matched = new Map();
-function matches(q) { if (!matched.has(q)) matched.set(q, nodeMatches(m, q)); return matched.get(q); }
+function matches(q) { if (!matched.has(q)) matched.set(q, nodeMatches(searchable, q)); return matched.get(q); }
 /* The selected objects and every match of each wildcard term. */
 function seeds() {
 if (!s.selection.length && !s.patterns.length && scoped.length) return scoped.slice();
@@ -1862,6 +1882,7 @@ var view, f = workspaceFrame(s, function () { if (view) view.resize(); });
 var host = f.host, side = f.side, line = f.line, legendHost = f.legend;
 /* A plain choice replaces the selection; Shift, Ctrl or ⌘ adds or removes. */
 function select(key, adding) {
+if (key && within && !within.has(key)) return;
 if (!key) { s.selection = []; s.patterns = []; }
 else if (adding) {
 var at = s.selection.indexOf(key);
@@ -1891,19 +1912,21 @@ view.pin(marker.key, screen);
 }
 function moved(key, p) { s.moved[key] = { x: p.x, y: p.y }; saveState(); }
 function apply(refit) {
-var seed = seeds(), win = seed.length ? focusWindow(m, seed, s.up, s.down, s.expanded, null, !s.selection.length && !s.patterns.length) : null;
+var seed = seeds(), filtering = !!(s.selection.length || s.patterns.length);
+var bounds = filtering && !seed.length ? new Set() : within;
+var win = seed.length || bounds ? focusWindow(m, seed, s.up, s.down, s.expanded, bounds, !filtering) : null;
 var lay = win ? layoutEstate(subModel(m, win.shown), WINDOW_GEOMETRY) : layoutEstate(m);
 Object.keys(s.moved).forEach(function (k) { var p = lay.pos.get(k); if (p) { p.x = s.moved[k].x; p.y = s.moved[k].y; } });
 view.setWindow(win, lay);
 status(win);
 renderChips();
-details(side, m, s.focus, { onOpen: select, health: health, emptyText: options.empty });
+details(side, m, s.focus, { onOpen: select, within: within, health: health, emptyText: options.empty });
 if (refit) { if (win) view.fitWindow(true); else view.fitAll(true); }
 saveState();
 }
 function renderChips() {
 selectionChips(f.chips, s.selection, s.focus, function (key) { var n = m.nodes.get(key); return { kind: n.kind, label: n.label, title: n.item + " · " + qualified(n) }; },
-function (key) { s.focus = key; details(side, m, key, { onOpen: select, health: health }); renderChips(); view.fitKeys([key], true); }, select,
+function (key) { s.focus = key; details(side, m, key, { onOpen: select, within: within, health: health }); renderChips(); view.fitKeys([key], true); }, select,
 { list: s.patterns, count: function (q) { return matches(q).length; }, remove: removePattern });
 }
 function status(win) {
@@ -1922,7 +1945,7 @@ parts.forEach(function (p, i) { if (i) line.appendChild(document.createTextNode(
 if (options.above) body.appendChild(options.above);
 f.mount(body, [
 options.chooser,
-nodeSearch(m, select, addPattern),
+nodeSearch(searchable, select, addPattern),
 segmented("Up", DEPTHS, s.up, function (d) { s.up = d; s.expanded = []; s.moved = {}; apply(true); }, depthLabel),
 segmented("Down", DEPTHS, s.down, function (d) { s.down = d; s.expanded = []; s.moved = {}; apply(true); }, depthLabel),
 segmented("Colour", ["load", "kind"], s.mode, function (v) {
@@ -1956,9 +1979,12 @@ s.expanded = (s.expanded || []).filter(function (k) { return m.nodes.has(k); });
 s.moved = s.moved || {};
 s.patterns = s.patterns || [];
 var scope = items ? items.slice().sort().join("\n") : null;
-if (s.scope !== undefined && s.scope !== scope && items) {
-var inside = new Set(keysOf(m, items));
+var inside = items ? new Set(keysOf(m, items)) : null;
+if (inside) {
 s.selection = s.selection.filter(function (k) { return inside.has(k); });
+s.expanded = s.expanded.filter(function (k) { return inside.has(k); });
+}
+if (s.scope !== undefined && s.scope !== scope && items) {
 s.patterns = s.patterns.filter(function (q) { return nodeMatches(m, q).some(function (k) { return inside.has(k); }); });
 s.expanded = []; s.moved = {};
 }
@@ -2406,7 +2432,8 @@ function entitiesPage(body, m) {
 var s = pageState("entities"), md = metadata(m);
 s.kind = s.kind || "All"; s.query = s.query || ""; s.er = s.er || {};
 var pick = pageItems(m, "entities", DETAIL_KINDS, false), chosen = pick.set;
-var entries = dictionaryEntries(m).filter(function (e) {
+var detailEntries = dictionaryEntries(m);
+var entries = detailEntries.filter(function (e) {
 return ENTITY_KINDS.indexOf(e.kind) > 0 && chosen.has(e.item);
 });
 var counts = {};
@@ -2433,13 +2460,20 @@ var facets = el("div", { "class": "wd-facets", role: "radiogroup", "aria-label":
 var input = el("input", { "class": "wd-search wd-search-wide", type: "search", value: s.query, placeholder: "Filter " + fmt(browsed.length) + " entries by name, kind or description; choose Column for columns · * matches any text", "aria-label": "Filter the dictionary", autocomplete: "off", spellcheck: "false" });
 var list = el("div", { "class": "wd-entry-list", role: "listbox" }), detail = el("div", { "class": "wd-entry-detail" }), note = el("div", { "class": "wd-status-line" });
 body.appendChild(section("Dictionary", [el("div", { "class": "wd-toolbar" }, [input]), facets, note, pageKey(m), el("div", { "class": "wd-dictionary" }, [list, detail])]));
-function tableEntry(id) { return entries.filter(function (e) { return e.ref && e.ref.key && e.ref.id === id; })[0] || null; }
+function tableEntry(id) {
+var entry = detailEntries.filter(function (e) { return e.ref && e.ref.key && e.ref.id === id; })[0];
+var parts = id.split("|");
+return entry || { kind: "Table reference", label: parts.slice(1).join("."), item: parts[0], id: id };
+}
 function tableOf(e) {
 if (e.ref && e.ref.key) return e.ref.id;
 if (e.kind === "Column") return identityKey(e.ref.item, e.ref.schema, e.ref.object);
 return null;
 }
-function current() { return entries.filter(function (e) { return entryId(e) === s.selected; })[0] || null; }
+function current() {
+return detailEntries.filter(function (e) { return entryId(e) === s.selected; })[0] ||
+(s.selected && s.selected.indexOf("table|") === 0 ? tableEntry(s.selected.slice(6)) : null);
+}
 function renderFacets() {
 facets.textContent = "";
 ENTITY_KINDS.forEach(function (k) {
@@ -2489,6 +2523,7 @@ input.addEventListener("input", function () { s.query = input.value; renderList(
 renderFacets(); renderList(); renderDetail();
 }
 function entryId(e) {
+if (e.kind === "Table reference") return "table|" + e.id;
 if (e.kind === "Item") return "item|" + e.item;
 if (e.ref && e.ref.key) return "node|" + e.ref.key;
 if (e.kind === "Column") return "col|" + identityKey(e.ref.item, e.ref.schema, e.ref.object) + "|" + e.ref.column;
@@ -2497,6 +2532,12 @@ return e.kind + "|" + e.item + "|" + (e.table ? e.table.name : "") + "|" + e.lab
 }
 function entryDetail(panel, m, md, e, select) {
 panel.textContent = "";
+if (e.kind === "Table reference") {
+panel.appendChild(el("h2", { "class": "wd-detail-title", text: e.label }));
+panel.appendChild(el("div", { "class": "wd-muted", text: e.item }));
+panel.appendChild(el("p", { "class": "wd-note", text: "No catalogue metadata is available for this table." }));
+return;
+}
 var entries = dictionaryEntries(m);
 function find(kind, test) { return entries.filter(function (x) { return x.kind === kind && test(x); })[0]; }
 function openNode(key) {
@@ -2978,7 +3019,7 @@ return { boxes: boxes, bounds: { x: left - 80, y: -80, w: right - left + 160, h:
 /* The ER page's workspace, framed as the Orchestration graph is: s holds
 the selection, depths, expansions and viewport. options.item limits it to the
 relationships of a set of items; options.tools come first in its toolbar; options.onPick
-hears a table chosen in the diagram, options.describe fills the details, and
+hears a table chosen in the diagram or a selection chip, options.describe fills the details, and
 options.matches(term) lists the tables a wildcard term selects. */
 function erWorkspace(body, m, s, options) {
 var g = erGraph(m, options.item);
@@ -3000,7 +3041,7 @@ s.patterns.forEach(function (q) { matches(q).forEach(function (id) { if (!seen.h
 return out;
 }
 var f = workspaceFrame(s, function () {}), drawing = el("div", { "class": "wd-er-drawing" }), zoom = null, notice = null;
-function focus() { return s.selection[s.selection.length - 1] || null; }
+function focus() { return g.nodes.has(s.focus) ? s.focus : s.selection[s.selection.length - 1] || null; }
 function setPatterns(list) { s.patterns = list; s.expanded = []; s.moved = {}; s.view = null; notice = null; draw(); saveState(); }
 /* A plain choice replaces the selection; Shift, Ctrl or ⌘ adds or removes. */
 function select(id, adding) {
@@ -3009,6 +3050,7 @@ else if (adding) {
 var at = s.selection.indexOf(id);
 if (at >= 0) s.selection.splice(at, 1); else s.selection.push(id);
 } else s.selection = [id];
+s.focus = s.selection[s.selection.length - 1] || null;
 s.expanded = []; s.moved = {}; s.view = null; notice = null;
 draw();
 saveState();
@@ -3037,7 +3079,7 @@ parts.forEach(function (p, i) { if (i) f.line.appendChild(document.createTextNod
 }
 function renderChips() {
 selectionChips(f.chips, s.selection, focus(), function (id) { var n = g.nodes.get(id); return { kind: n.owner ? n.owner.kind : "Table", label: n.label, title: n.item + " · " + n.label }; },
-function (id) { if (options.onPick) options.onPick(id); if (zoom) zoom.fitBoxes([id]); }, function (id, adding) { select(id, adding); if (id && options.onPick && s.selection.indexOf(id) >= 0) options.onPick(id); },
+function (id) { focusBox(id, true); }, function (id, adding) { select(id, adding); if (id && options.onPick && s.selection.indexOf(id) >= 0) options.onPick(id); },
 { list: s.patterns, count: function (q) { return matches(q).length; }, remove: function (q) { setPatterns(s.patterns.filter(function (p) { return p !== q; })); } });
 }
 /* An edge's path and its two cardinality marks, from where its boxes are now. */
@@ -3092,7 +3134,7 @@ if (d.many) { d.many.setAttribute("x", r.from[0]); d.many.setAttribute("y", r.fr
 }
 boxes.forEach(function (box, id) {
 var n = g.nodes.get(id), seed = w.seeds.has(id);
-var group = sv("g", { "class": "wd-er-box" + (seed ? " wd-er-box-focus" : "") + changeClass(n.owner) + (id === current ? " wd-er-box-current" : ""), transform: "translate(" + box.x + " " + box.y + ")", tabindex: "0", role: "button", "aria-label": n.label });
+var group = sv("g", { "class": "wd-er-box" + (seed ? " wd-er-box-focus" : "") + changeClass(n.owner) + (id === current ? " wd-er-box-current" : ""), "data-er-id": id, transform: "translate(" + box.x + " " + box.y + ")", tabindex: "0", role: "button", "aria-label": n.label });
 group.appendChild(sv("rect", { width: ER.BOX, height: box.h, rx: 9 }));
 group.appendChild(sv("rect", { "class": "wd-er-head", width: ER.BOX, height: ER.HEAD - 6, rx: 9 }));
 group.appendChild(sv("text", { "class": "wd-er-title", x: 12, y: 17 }, [clipText(n.label, 28)]));
@@ -3108,7 +3150,7 @@ var more = w.more.get(id);
 if (more && more.up.length) group.appendChild(marker(box, id, "up", more.up.length));
 if (more && more.down.length) group.appendChild(marker(box, id, "down", more.down.length));
 draggable(group, box, id, reroute);
-group.addEventListener("keydown", function (ev) { if (ev.key === "Enter") pickBox(id, ev.shiftKey || ev.metaKey || ev.ctrlKey); });
+group.addEventListener("keydown", function (ev) { if (ev.key === "Enter") focusBox(id); });
 stage.appendChild(group);
 });
 drawing.appendChild(svg);
@@ -3116,7 +3158,7 @@ zoom = panZoom(svg, stage, s, lay.bounds, boxes);
 if (pin && screen) zoom.pin(pin, screen);
 }
 /* A mouse or pen drag moves a box and the edges meeting it; a press that
-does not move selects it. */
+does not move opens its details without changing the graph's selection. */
 function draggable(group, box, id, reroute) {
 var drag = null;
 group.addEventListener("pointerdown", function (ev) {
@@ -3141,7 +3183,7 @@ drag = null;
 group.classList.remove("wd-dragging");
 if (ev.type !== "pointerup") return;
 if (was.moved) { s.moved[id] = { x: box.x, y: box.y }; saveState(); }
-else pickBox(id, ev.shiftKey || ev.metaKey || ev.ctrlKey);
+else focusBox(id);
 }
 group.addEventListener("pointerup", end);
 group.addEventListener("pointercancel", end);
@@ -3156,9 +3198,13 @@ badge.addEventListener("click", function (ev) { ev.stopPropagation(); expand(id,
 badge.addEventListener("keydown", function (ev) { ev.stopPropagation(); if (ev.key === "Enter") expand(id, side); });
 return badge;
 }
-function pickBox(id, adding) {
-select(id, adding);
-if (options.onPick && s.selection.indexOf(id) >= 0) options.onPick(id);
+function focusBox(id, explicitZoom) {
+s.focus = id;
+drawing.querySelectorAll(".wd-er-box").forEach(function (box) { box.classList.toggle("wd-er-box-current", box.getAttribute("data-er-id") === id); });
+renderChips();
+if (zoom) zoom.fitBoxes([id], !explicitZoom);
+if (options.onPick) options.onPick(id);
+saveState();
 }
 f.mount(body, (options.tools || []).concat([
 segmented("Parents", DEPTHS, s.up, function (d) { s.up = d; s.expanded = []; s.moved = {}; s.view = null; draw(); saveState(); }, depthLabel),
@@ -3205,10 +3251,14 @@ return e;
 }
 /* Pan and zoom for an SVG stage, with the same gestures as the graph. */
 function panZoom(svg, stage, s, bounds, boxes) {
+var tallest = 0;
+boxes.forEach(function (b) { tallest = Math.max(tallest, b.h); });
 function box() { return svg.getBoundingClientRect(); }
 function apply() { stage.setAttribute("transform", "translate(" + s.view.x + " " + s.view.y + ") scale(" + s.view.k + ")"); }
-function fitRect(r) {
-var b = box(), k = Math.min(1.1, Math.max(0.15, Math.min(b.width / r.w, b.height / r.h)));
+function fitScale(b, w, h) { return Math.min(1.1, Math.max(0.15, Math.min(b.width / w, b.height / h))); }
+function fitRect(r, onlyIfSmall) {
+var b = box(), k = fitScale(b, r.w, r.h);
+if (onlyIfSmall && s.view && s.view.k >= Math.min(0.8, fitScale(b, ER.BOX + 400, tallest + 320))) return;
 s.view = { k: k, x: b.width / 2 - (r.x + r.w / 2) * k, y: b.height / 2 - (r.y + r.h / 2) * k };
 apply();
 }
@@ -3240,10 +3290,10 @@ zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - b.left, e.clientY - b.top);
 return {
 fit: fit,
 zoomBy: function (f) { if (!s.view) return; var b = box(); zoomAt(f, b.width / 2, b.height / 2); },
-fitBoxes: function (ids) {
+fitBoxes: function (ids, onlyIfSmall) {
 var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
 ids.forEach(function (id) { var b = boxes.get(id); if (b) { x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + ER.BOX); y1 = Math.max(y1, b.y + b.h); } });
-if (x0 < Infinity) fitRect({ x: x0 - 200, y: y0 - 160, w: x1 - x0 + 400, h: y1 - y0 + 320 });
+if (x0 < Infinity) fitRect({ x: x0 - 200, y: y0 - 160, w: x1 - x0 + 400, h: y1 - y0 + 320 }, onlyIfSmall);
 },
 screenOf: function (id) { var b = boxes.get(id); return b && s.view ? { x: b.x * s.view.k + s.view.x, y: b.y * s.view.k + s.view.y } : null; },
 pin: function (id, screen) { var b = boxes.get(id); if (!b || !s.view) return; s.view = { k: s.view.k, x: screen.x - b.x * s.view.k, y: screen.y - b.y * s.view.k }; apply(); }
@@ -3288,7 +3338,7 @@ var pick = pageItems(m, "gantt", ITEM_TYPES, true);
 var s = pageState("gantt"), all = logRows(m).filter(function (r) { return pick.all || r.envelope || !r.item || pick.set.has(r.item); }), flows = m.workflows || [];
 var included = new Map((m.tables.logflows || []).map(function (r) { return [r.workflow, { records: num(r.records), included: num(r.included) }]; }));
 if (!flows.length) { body.appendChild(empty("No workflow has processed a record in the last 7 days. Run weaver load to see its timeline.")); return; }
-if (!s.workflow || !flows.some(function (w) { return w.id === s.workflow; }) || s.follow !== false) s.workflow = flows[0].id;
+s.workflow = followLatest(flows.map(function (w) { return w.id; }), s.workflow, s.follow);
 s.scope = s.scope || "objects";
 var side = el("aside", { "class": "wd-drawer", hidden: "hidden" });
 function openNode(key) {
@@ -3324,12 +3374,11 @@ var record = el("div", {}, [el("h3", { "class": "wd-h3", text: "This record" }),
 side.insertBefore(record, side.children[3] || null);
 side.insertBefore(closeButton(), side.firstChild);
 }
-var select = el("select", { "class": "wd-select", "aria-label": "Workflow", onchange: function () {
-s.workflow = this.value; s.follow = this.selectedIndex === 0; s.zoom = null; s.pick = null; side.hidden = true; render(); saveState();
-} }, flows.map(function (w, i) {
-return el("option", { value: w.id, selected: w.id === s.workflow ? "selected" : null,
-text: (i === 0 ? "Latest · " : "") + stamp(w.started).slice(0, 16) + " · " + duration((w.completed || 0) - (w.started || 0)) + " · " + fmt(w.records) + " records" + (w.failed ? " · " + w.failed + " failed" : "") + " · " + w.id.slice(0, 8) });
-}));
+var select = workflowSelect(flows.map(function (w) {
+return { id: w.id, started: w.started, elapsed: (w.completed || 0) - (w.started || 0), records: w.records, failed: w.failed };
+}), s.workflow, function (id, latest) {
+s.workflow = id; s.follow = latest; s.zoom = null; s.pick = null; side.hidden = true; render(); saveState();
+});
 var host = el("div", { "class": "wd-overview-main" });
 body.appendChild(el("div", { "class": "wd-toolbar" }, [pick.chooser, select,
 segmented("Show", ["objects", "all"], s.scope, function (v) { s.scope = v; render(); saveState(); }, function (v) { return v === "objects" ? "Objects" : "All records"; }),
@@ -3367,6 +3416,20 @@ var kept = s.pick ? shown.filter(function (r) { return r.id === s.pick; })[0] : 
 if (kept) openRecord(kept); else { s.pick = null; side.hidden = true; }
 }
 render();
+}
+/* The run a page shows: the latest while the reader follows it, or the one
+chosen while it is still offered. `ids` are newest first. */
+function followLatest(ids, chosen, follow) {
+if (!ids.length) return null;
+return follow === false && ids.indexOf(chosen) >= 0 ? chosen : ids[0];
+}
+/* The Workflow selector the Gantt and Performance share. Runs are newest
+first; choosing the first follows whatever run is latest. */
+function workflowSelect(runs, chosen, onPick) {
+return el("select", { "class": "wd-select", "aria-label": "Workflow", onchange: function () { onPick(this.value, this.selectedIndex === 0); } }, runs.map(function (w, i) {
+return el("option", { value: w.id, selected: w.id === chosen ? "selected" : null,
+text: (i === 0 ? "Latest · " : "") + stamp(w.started).slice(0, 16) + " · " + duration(w.elapsed) + " · " + fmt(w.records) + " records" + (w.failed ? " · " + w.failed + " failed" : "") + " · " + w.id.slice(0, 8) });
+}));
 }
 function ganttChart(rows, sum, s, m, select) {
 var wrap = el("div", { "class": "wd-gantt", style: "height:" + (GANTT.AXIS + rows.length * GANTT.ROW + 8) + "px" });
@@ -3559,6 +3622,11 @@ started: started !== null ? started : completed, completed: completed !== null ?
 label: node ? node.label : qualified({ item: item, schema: r.schema, object: r.object }) };
 }).filter(function (r) { return !(r.item && isInternal(m, r.item, r.schema)) && r.started !== null; });
 return m.runObjects;
+}
+/* The carried object records of one run, under the page's Task filter and the
+items chosen. */
+function runRecords(m, workflow, task, keep) {
+return runObjectRows(m).filter(function (r) { return r.workflow === workflow && (task === "all" || r.task === task) && (!keep || keep(r.item)); });
 }
 var WINDOW_LABEL = { day: "last 24 hours", week: "last 7 days", month: "last 30 days" };
 var UNKNOWN = "Not recorded";
@@ -3889,11 +3957,12 @@ if (!s.card) { side.textContent = ""; return; }
 drawPerformanceCard(side, performanceCard(m, s.card, s.window), function () { pick(null); });
 }
 function pick(choice) { s.card = choice; card(); saveState(); }
-var host = el("div", { "class": "wd-overview-main" });
+var host = el("div", { "class": "wd-overview-main" }), runPick = el("span");
 var deadlines = [el("option", { value: "", selected: s.deadline === "" ? "selected" : null, text: "No deadline" })];
 for (var h = 0; h < 24; h++) deadlines.push(el("option", { value: String(h), selected: s.deadline === String(h) ? "selected" : null, text: (h < 10 ? "0" : "") + h + ":00 " + zone }));
 body.appendChild(el("div", { "class": "wd-toolbar" }, [
 shown.chooser,
+runPick,
 segmented("Window", ["day", "week", "month"], s.window, function (v) { s.window = v; render(); saveState(); }, function (v) { return { day: "Last 24 hours", week: "Last 7 days", month: "Last 30 days" }[v]; }),
 segmented("Task", ["all", "load", "test"], s.task, function (v) { s.task = v; render(); saveState(); }, function (v) { return { all: "All", load: "Load", test: "Test" }[v]; }),
 segmented("Axis", ["fit", "day"], s.axis, function (v) { s.axis = v; render(); saveState(); }, function (v) { return v === "fit" ? "Fit runs" : "24 hours"; }),
@@ -3912,11 +3981,18 @@ keyed = false;
 host.textContent = "";
 var from = m.at - WINDOW_DAYS[s.window] * DAY;
 var views = runsOf(m).filter(function (r) { return r.completed >= from && (shown.all || Array.from(r.items).some(chosenItem)); }).map(function (r) { return runView(r, s.task); }).filter(Boolean);
-if (!views.some(function (v) { return v.run.id === s.run; })) s.run = views.length ? views[0].run.id : null;
+var ids = views.map(function (v) { return v.run.id; });
+s.run = followLatest(ids, s.run, s.follow);
+/* Choosing the latest run follows whichever run is latest from then on. */
+function choose(id) { s.run = id; s.follow = id === ids[0]; render(); saveState(); }
+runPick.textContent = "";
+if (views.length) runPick.appendChild(workflowSelect(views.map(function (v) {
+return { id: v.run.id, started: v.started, elapsed: v.elapsed, records: v.run.records, failed: v.run.failed };
+}), s.run, choose));
 var elapsed = views.map(function (v) { return v.elapsed; }), latest = views[0] || null;
 var longest = views.reduce(function (a, v) { return !a || v.elapsed > a.elapsed ? v : a; }, null);
 var typical = median(elapsed), failedRuns = views.filter(function (v) { return v.run.failed > 0; }).length;
-var chart = runChart(views, s, m, function (id) { s.run = id; render(); saveState(); });
+var chart = runChart(views, s, m, choose);
 var late = chart.deadline === null ? null : views.filter(function (v) { return chart.shown.indexOf(v) >= 0 && chart.endOffset(v) > chart.deadline; }).length;
 host.appendChild(el("div", { "class": "wd-tiles" }, [
 tile("Runs", views.length, failedRuns ? failedRuns + " with failed records" : "none with failed records", failedRuns ? "bad" : "none"),
@@ -3941,7 +4017,7 @@ var runColumns = [
 { key: "records", title: "Records", value: function (v) { return v.run.records; }, render: function (v) { return fmt(v.run.records); }, numeric: true },
 { key: "failed", title: "Failed", value: function (v) { return v.run.failed; }, render: function (v) { return v.run.failed ? chip("Failed", fmt(v.run.failed)) : "0"; }, numeric: true }
 ];
-host.appendChild(section("Runs · " + fmt(views.length), [dataTable(runColumns, views, { limit: 200, sort: "started", onRow: function (v) { s.run = v.run.id; render(); saveState(); }, emptyText: "No workflow ran in this window." })]));
+host.appendChild(section("Runs · " + fmt(views.length), [dataTable(runColumns, views, { limit: 200, sort: "started", onRow: function (v) { choose(v.run.id); }, emptyText: "No workflow ran in this window." })]));
 var picked = views.filter(function (v) { return v.run.id === s.run; })[0] || null;
 if (picked) host.appendChild(runObjects(picked));
 function itemFilter(r) { return chosenItem(r.item); }
@@ -3989,9 +4065,9 @@ return el("span", { "class": "wd-object" }, [kind ? kindMark(kind) : null, label
 }
 function runObjects(v) {
 var title = "Objects in the run of " + stamp(v.started).slice(0, 16);
-var carried = runObjectRows(m).filter(function (r) { return r.workflow === v.run.id; });
-if (!carried.length) return section(title, [empty("Objects are listed for the 8 latest runs. Select a newer run, or find this one in the Gantt.")]);
-var rows = carried.filter(function (r) { return (s.task === "all" || r.task === s.task) && chosenItem(r.item); });
+var carried = runRecords(m, v.run.id, "all");
+if (!carried.length) return section(title, [empty("Objects are listed for the 8 latest runs. Choose a newer run in Workflow, or find this one in the Gantt.")]);
+var rows = runRecords(m, v.run.id, s.task, chosenItem);
 var columns = [
 { key: "label", title: "Object", value: function (r) { return r.label; }, render: function (r) { return objectCell(r.node, r.label, r.task); } },
 { key: "item", title: "Item", value: function (r) { return shownItem(r.item); } },
@@ -4320,7 +4396,7 @@ var api = {
 parsePayload: parsePayload, buildModel: buildModel, assessHealth: assessHealth, readiness: readiness,
 layoutEstate: layoutEstate, WINDOW_GEOMETRY: WINDOW_GEOMETRY, subModel: subModel, focusWindow: focusWindow, searchNodes: searchNodes, nodeMatches: nodeMatches, dictionaryEntries: dictionaryEntries,
 searchEntries: searchEntries, metadata: metadata, modelTables: modelTables, busMatrix: busMatrix, erGraph: erGraph,
-erWindow: erWindow, erLayout: erLayout, ER: ER, ganttSummary: ganttSummary, clockTicks: clockTicks, clockLabel: clockLabel, canvasRatio: canvasRatio, duration: duration, stamp: stamp, wallOf: wallOf, instantOf: instantOf, zoneLabel: zoneLabel, logRows: logRows, perfRows: perfRows, performanceCard: performanceCard, largestRows: largestRows, runStatRows: runStatRows, sortRows: sortRows, taskRank: taskRank, runsOf: runsOf, runObjectRows: runObjectRows, runView: runView, dayStartHour: dayStartHour, testRows: testRows, recordKind: recordKind, tone: tone, BUDGET: BUDGET,
+erWindow: erWindow, erLayout: erLayout, ER: ER, ganttSummary: ganttSummary, clockTicks: clockTicks, clockLabel: clockLabel, canvasRatio: canvasRatio, duration: duration, stamp: stamp, wallOf: wallOf, instantOf: instantOf, zoneLabel: zoneLabel, logRows: logRows, perfRows: perfRows, performanceCard: performanceCard, largestRows: largestRows, runStatRows: runStatRows, sortRows: sortRows, taskRank: taskRank, runsOf: runsOf, runObjectRows: runObjectRows, runRecords: runRecords, followLatest: followLatest, lineageText: lineageText, runView: runView, dayStartHour: dayStartHour, testRows: testRows, recordKind: recordKind, tone: tone, BUDGET: BUDGET,
 estateTopology: estateTopology, loopsOf: loopsOf, topologyColumns: topologyColumns,
 joinCatalogues: joinCatalogues, components: components, keysOf: keysOf, scopeSelection: scopeSelection, eligibleItems: eligibleItems, chosenItems: chosenItems, stableItem: stableItem, shownItem: shownItem, storeKey: storeKey,
 FIELD: FIELD, ROW: ROW, TABLE: TABLE, LESS: LESS, OWNER: OWNER

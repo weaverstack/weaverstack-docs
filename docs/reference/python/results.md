@@ -380,10 +380,11 @@ HealthFinding(
     started_at: datetime | None = None,
     completed_at: datetime | None = None,
     failure_count: int | None = None,
+    detail: FindingDetail | None = None,
 )
 ```
 
-One health finding. `severity` is `green`, `amber`, or `red`; `status` is the underlying runtime status when available. `sort_key` orders worse findings first, then by code, target, and object. `to_mapping()` emits ISO datetime strings.
+One health finding. `severity` is `green`, `amber`, or `red`; `status` is the underlying runtime status when available. `detail` is the scrubbed, capped evidence the catalogue recorded about the finding, or `None`; see [finding detail](../operation-behaviour/health.md#finding-detail). `FindingDetail` is not exported from `weaver`; read it through `detail.to_mapping()` or the finding's own `to_mapping()`. `sort_key` orders worse findings first, then by code, target, and object. `to_mapping()` emits ISO datetime strings.
 
 ### `HealthSection`
 

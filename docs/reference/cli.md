@@ -127,7 +127,7 @@ Installation executes the bundle in its frozen workspace/targets/runtime without
 
 ## Load, test and health selection
 
-`load --name` is repeatable whole-name case-insensitive regex selection. Without `--ancestors`/`--descendants` expansion it skips dependency ordering. Both recursive directions start from original seeds and stay within requested items. In a Lakehouse, qualify ambiguous names as `Tables/Schema.Object` or `Files/Schema.Object`; a Warehouse uses `Schema.Object`.
+`load --name` is repeatable whole-name case-insensitive regex selection. Without `--ancestors`/`--descendants` expansion only the matches run, still in dependency order. Both recursive directions start from original seeds and stay within requested items. In a Lakehouse, qualify ambiguous names as `Tables/Schema.Object` or `Files/Schema.Object`; a Warehouse uses `Schema.Object`.
 
 `load --stale` selects objects whose load health is not Green. `--as-of` changes its freshness cutoff and is valid only with `--stale`. `--reload` reconstructs each selected table and cannot be combined with `--stale`. `--dry-run` reports the plan without running it.
 

@@ -14,7 +14,8 @@ Health reads:
 
 - catalogue installations, Registry certification, Table, Folder and Test dictionaries, dependencies, Shortcuts and mirror records;
 - current LoadStatus and TestStatus;
-- only LoadStatistic rows matching the workflow and logical identity in current LoadStatus; and
+- only LoadStatistic rows matching the workflow and logical identity in current LoadStatus;
+- only the Log rows behind a current LoadStatus or TestStatus row (same task, workflow, schema and object) whose result is not Succeeded or Skipped, or whose details record `load_ancestor_unestablished`, for [finding detail](#finding-detail); and
 - by default, physical inventory for selected targets.
 
 Older Log and LoadStatistic rows remain history but are not the current Health activity window. A partial run may leave current objects correlated with different workflows; blocked work can have current status without a LoadStatistic row.
@@ -73,11 +74,30 @@ The cutoff applies to Load age only. It does not replace dependency freshness: a
 
 ## Report and exit behaviour
 
-The report contains Load, Tests and Build sections, subject and outcome counts, non-Green findings and any `dependency_cycle` finding, selected targets, `generated_at`, `as_of`, current Load workflow/timing summary and matching Load activity where available. A finding includes a condition code and may include logical identity, physical target, runtime outcome, workflow, times and failure count.
+The report contains Load, Tests and Build sections, subject and outcome counts, non-Green findings and any `dependency_cycle` finding, selected targets, `generated_at`, `as_of`, current Load workflow/timing summary and matching Load activity where available. A finding includes a condition code and may include logical identity, physical target, runtime outcome, workflow, times, failure count and a [detail](#finding-detail).
 
 The Python operation returns `HealthReport`; `is_healthy` is true only for Green. The CLI exits `0` only for Green. Amber, Red and command errors exit `1`. Human output conveys status without requiring terminal colour.
 
 `--json` emits the current report mapping with an explicit `format_version`. The source does not promise that field set, ordering or format-version compatibility remains unchanged; consumers must not infer a broader stability guarantee from the current representation.
+
+### Finding detail
+
+Each finding has a nullable `detail`: the evidence the catalogue already holds about why the finding was raised. It is null when the catalogue records nothing to add. Health adds no catalogue write to produce it. For borrowed objects the Log rows come from the source catalogue, as current Load state does.
+
+| Field | Holds | Read from |
+| --- | --- | --- |
+| `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present only when the current status is the subject's own failure. |
+| `rule` | null, or `kind`, `description` and `primary_key` of a Test or Assumption | `_.TestDictionary` |
+| `counts` | non-zero `failure_count`, `missing_count`, `unexpected_count`, `violation_count` and `rows_rejected` | `_.TestStatus` `Failure count`, overlaid by the counts the `_.Log` row records |
+| `caused_by` | `object_id` and `status` of the upstream object whose state left this one without data | Health's own ancestry over current Load state, for blocked loads and validations and for `load_ancestor_unestablished` |
+| `messages` | up to 5 recorded warnings and errors, each `severity`, `code` and `message`, for example `dependency_blocked` or `load_ancestor_unestablished` | the `_.Log` row's recorded messages; errors already given as `error` are left out |
+| `truncated` | `true` when the size cap removed something | |
+
+The catalogue records no traceback and no failing rows, so `trace` holds only the lines the run recorded after the error's first line, and a detail never contains sample rows.
+
+Every text in a detail is scrubbed before it is reported. Scrubbing replaces `abfss`, `wasbs` and `adl` URIs, OneLake, ADLS and Fabric URLs, `/lakehouse/default/...` paths, SQL endpoint hosts, GUIDs, `Bearer` tokens and JSON Web Tokens, `sig=`, `key=`, `token=`, `code=` and other SAS query values, connection-string values such as `AccountKey`, `Password`, `Server` and `Database`, and any run of 40 or more letters and digits, with placeholders such as `<path>`, `<guid>`, `<token>` and `<redacted>`. Each text is capped at 500 characters. A whole detail is capped at 4,096 characters of JSON: Health drops `trace` first, then messages from the last, then shortens the error's first line and the rule's description, and sets `truncated`.
+
+Human output adds one short line under a finding when its detail has something the message does not already say: the error's first line, else the counts, else the first cause, else the first recorded message.
 
 Health never writes current state or history. It reports partial state left by other operations; rerunning Health only rereads that state and does not repair, retry or roll it back.
 

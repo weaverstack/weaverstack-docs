@@ -235,6 +235,7 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 - Search for an object and press Enter to select it. Shift adds to the selection.
 - A term containing `*` adds every match: `Parcel.*` selects every object in the `Parcel` schema. Terms combine.
 - **Up** and **Down** set how many dependency levels to show either side of the selection. `‹‹ N` and `N ››` markers expand the neighbours not shown.
+- Hover a node for its name, kind and item, what it reads and what reads it, up to three names a line and then `and N more`. Tests and Assumptions are left out of those lines, and an object with neither says `No recorded lineage`.
 - Drag nodes, zoom, and use ⤢ to fill the page. The side panel shows the selected object's last load, readiness, findings, validations, and what it reads and is read by.
 
 <div class="dashboard-demo"><iframe src="../../assets/catalogue-dashboard/orchestration.html" title="Catalogue Dashboard demo: Orchestration" loading="lazy"></iframe></div>
@@ -244,7 +245,9 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 
 Did the run finish in time. Each workflow is one vertical bar in a column for its day, from the time it started at the bottom to the time it finished at the top, with the time of day up the side in the page's time zone. The bar is drawn in blue for the Load part and violet for the Test part, and outlined in red when a record failed. Runs that overlap are never added together. Set a deadline, an hour of that zone, to see which runs ended after it.
 
-Choose a window of 24 hours, 7 days or 30 days, a task and the items. Select a run, in the chart or its table, to list its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
+Choose a window of 24 hours, 7 days or 30 days, a task and the items. The **Workflow** selector lists every run in that window under the chosen task and items, newest first, each with its start, elapsed time, records, failures and short ID; the first is labelled `Latest`. Choosing it follows whichever run is latest. Choosing another keeps that run while the window, task and items still include it, and otherwise returns to the latest. Selecting a run's bar in the chart or its row in the table chooses the same run. The page remembers its choice separately from the Gantt's, because the Gantt offers only the 12 latest workflows.
+
+The chosen run lists its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
 
 The Loads and Tests tables give each object's number of loads or executions over the window. Select one to see its latest loads or executions one by one. The largest loads of the last 7 days are listed each by its own counts.
 
