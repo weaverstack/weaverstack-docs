@@ -53,9 +53,9 @@ Managed audit, signature and identity columns are physically non-null and do not
 
 ## Comparison columns decide whether a matched row changed
 
-A keyed Table compares matched rows using its comparison columns. By default, that set is every business column outside the primary key. `Comparison columns` can narrow the set when another business column should not cause an update.
+A keyed Table compares matched rows using its comparison columns. By default, that set is every business column outside the primary key. `Comparison columns` names the set instead. `Comparison exclusions` keeps the default and leaves out the named columns, which suits a provenance column such as a source-file name or extraction time that changes on every Load. A Table declares at most one of the two.
 
-Weaver computes and stores a managed row signature over that set. A matching key with a different signature is an update; changing a column excluded from the comparison set does not make the row an update. The primary key and Weaver-managed columns are not part of the digest.
+Weaver computes and stores a managed row signature over that set. A matching key with a different signature is an update; changing a column excluded from the comparison set does not make the row an update. Such a row keeps every stored value, including the old value of the excluded column. When a compared column does change, the update writes every non-key column, so an excluded column takes its new value too. The primary key and Weaver-managed columns are not part of the digest.
 
 The signature is local bookkeeping for one physical Table. Lakehouse and Warehouse representations need not contain the same bytes, and applications should not compare, author or populate it.
 

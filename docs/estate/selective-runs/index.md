@@ -1,6 +1,6 @@
 # Run part of an estate
 
-A correction to one Table may not need a full estate Load. Named selection narrows the work, while ancestor and descendant expansion can include its producers or consumers. The distinction matters: plain named Load does not automatically add dependencies or order multiple matches. This example shows the selection in a preview before running it.
+A correction to one Table may not need a full estate Load. Named selection narrows the work, while ancestor and descendant expansion can include its producers or consumers. The distinction matters: plain named Load runs several matches in dependency order but does not add their producers or consumers. This example shows the selection in a preview before running it.
 
 The starting project is [Landing → Operations](../connected-items/index.md), with `workspace-development.yml` from [workspace mappings](../environments/index.md). Landing’s Folder supplies Event, which feeds CurrentStatus. Operations exposes Event through a Shortcut and loads the additional LakehouseCurrentStatus Table.
 
@@ -36,7 +36,7 @@ Plan
 </figure>
 <!-- /cli-capture -->
 
-The plan selects only `Tables/Parcel.Event`. No data is loaded by `--dry-run`. Read the selected identities before running; plain named Load does not add producers or infer their ordering. The `[.]` matches a literal dot in this whole-name selector; `Tables/` identifies the Table rather than a Folder.
+The plan selects only `Tables/Parcel.Event`. No data is loaded by `--dry-run`. Read the selected identities before running; plain named Load does not add producers. The `[.]` matches a literal dot in this whole-name selector; `Tables/` identifies the Table rather than a Folder.
 
 ## Include the work before or after it
 
@@ -110,7 +110,7 @@ Plan
 | Ancestors | Folder `Parcel.Events`, then Table `Parcel.Event` |
 | Descendants | Table `Parcel.Event`, then Table `Parcel.CurrentStatus` |
 
-Expansion uses the **installed** dependencies, not edited source files. It restores dependency ordering within the selected graph. It never adds an unnamed item: Operations remains outside these requests, and the Shortcut itself has no Load; its consuming Table is selected only when Operations is named. A descendant run omits the Folder and therefore relies on its staged CSV already being current.
+Expansion uses the **installed** dependencies, not edited source files. It runs the selected graph in dependency order. It never adds an unnamed item: Operations remains outside these requests, and the Shortcut itself has no Load; its consuming Table is selected only when Operations is named. A descendant run omits the Folder and therefore relies on its staged CSV already being current.
 
 ## Run the selection you inspected
 
@@ -364,7 +364,7 @@ Name the logical items you intend to run. Dependencies never add an unnamed item
 weaver load Warehouse/Operations --name 'Parcel[.]Events' --dry-run --workspace-config workspace-development.yml
 ```
 
-This selects only `Parcel.Events`. Plain named Load is a deliberate operator override: multiple matches do not imply dependency expansion or ordering between them.
+This selects only `Parcel.Events`. Plain named Load adds no dependencies; when several names match, they run in dependency order between themselves.
 
 ## 3. Inspect the preview
 

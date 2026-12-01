@@ -94,7 +94,7 @@ weaver.plan_mirror(items: str | Sequence[str] | None=None, *, no_item: bool=Fals
 ### `weaver.plan_unbind`
 
 ```python
-weaver.plan_unbind(targets: str | Iterable[str], *, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, session=None) -> UnbindPlan
+weaver.plan_unbind(targets: str | Iterable[str], *, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, prune_log: bool=False, session=None) -> UnbindPlan
 ```
 
 ### `weaver.plan_wipe`
@@ -112,7 +112,7 @@ weaver.test(items: str | Sequence[str] | None=None, *, names: str | Sequence[str
 ### `weaver.unbind`
 
 ```python
-weaver.unbind(targets: str | Iterable[str]=(), *, plan: UnbindPlan | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, dry_run: bool=False, session=None) -> UnbindResult
+weaver.unbind(targets: str | Iterable[str]=(), *, plan: UnbindPlan | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, prune_log: bool=False, dry_run: bool=False, session=None) -> UnbindResult
 ```
 
 ### `weaver.wipe`

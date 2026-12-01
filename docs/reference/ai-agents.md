@@ -102,19 +102,19 @@ Successful commands exit `0`. Unsuccessful reports, handled Weaver errors, missi
 | `load` | `requested`, `status`, `dry_run`, `fault_tolerant`, `reload`, `ignore_stability_threshold`, `workspace`, `workflow_id`, `started_at`, `finished_at`, `order`, `edges`, `nodes`, `messages` | `0` for `succeeded` or `succeeded_with_rejects`; otherwise `1`. |
 | `test` | `status`, `nodes`, `totals`, `workflow_id`, `started_at`, `finished_at` | `0` for a completed passing or planned report; failed or invalid validation returns `1` while still emitting the report. |
 | `health` | `format_version`, `generated_at`, `as_of`, `status`, `targets`, `sections`, `current_load`, `load_activity` | `0` only for Green; Amber or Red returns `1`. |
-| `execute` | `status`, `engine`, `item`, `target`, `limit`, `seconds`, `result_sets`, and `output` where Python printed any | `0` after the request returns; a handled error returns `1` through the error envelope. |
+| `execute` | `status`, `engine`, `item`, `target`, `limit`, `result_sets`, `seconds`, and for Python `output` and `output_truncated` | `0` after the request returns; a handled error returns `1` through the error envelope. |
 | `catalogue-dashboard` | `workspace`, `catalogue`, `catalogues`, `mode`, `name`, `items`, `sources`, `dry_run`, `status`, `errors`, `warnings` | `0` when `status` is `succeeded`; otherwise `1`. |
 | `catalogue-dashboard export` | `workspace`, `name`, `path`, `pages` | `0` after the pages are written; a handled error returns `1`. |
 | `wipe --dry-run` | `workspace`, `targets`, `catalogue`, `catalogue_action`, `unbound` | `0` after reporting the settled plan. |
 | `wipe` | `workspace`, `plan`, `items`, `unbound`, `dry_run` | `0` after the operation returns; refusal or a handled operation error returns `1`. |
-| `unbind --dry-run` | `workspace`, `catalogue`, `targets` | `0` for a settled plan, `1` for refusal/error. |
-| `unbind` | `workspace`, `catalogue`, `targets`, `unbound`, `dry_run` | `0` for a completed plan/deletion, `1` for refusal/error. |
+| `unbind --dry-run` | `workspace`, `catalogue`, `targets`, `prune_log`, `runtime_rows` | `0` for a settled plan, `1` for refusal/error. |
+| `unbind` | `workspace`, `catalogue`, `targets`, `prune_log`, `runtime_rows`, `unbound`, `dry_run` | `0` for a completed plan/deletion, `1` for refusal/error. |
 | `mirror` | `workspace`, `source_catalogue`, `destination_catalogue`, `wiped`, `copied`, `uncopied`, `items`, `mirrored`, `status` | `0` after the operation returns; refusal or a handled operation error returns `1`. |
 | `fabric environment publish` | `workspace_id`, `workspace_name`, `environment_id`, `environment_name`, `weaver_requirement`, `mode`, `action`, `published`, `publish_status`, `timings` and mode-specific publication details | `0` for successful publication or an already matching definition; errors return non-zero. |
 | `fabric notebook push` | `workspace`, `notebook`, `notebook_id`, `source`, `action` | `0` after create or update; handled errors return `1`. |
 | `fabric notebook run` | `workspace`, `notebook`, `notebook_id`, `job_url`, `status`, `exit_value` | Waited runs return `0` when completed or deduped. `--no-wait` returns `0` for the accepted job. A handled failure returns `1`. |
 
-Only `health` currently includes a top-level `format_version` (`2`). A `build` result's `bundle_id` identifies the bundle contents; it is not the bundle manifest and has no result format version.
+Only `health` currently includes a top-level `format_version` (`3`). A `build` result's `bundle_id` identifies the bundle contents; it is not the bundle manifest and has no result format version.
 
 ### Commands without JSON result mode
 
@@ -157,9 +157,9 @@ A Test result adds `missing_count`, `unexpected_count`, and nullable `error_mess
 
 #### Health
 
-`sections` is an object with `load`, `tests`, and `build`. Each section has `status`, `subjects`, `counts`, and `findings`. A finding has `area`, `code`, `severity`, nullable `status`, `message`, nullable `object_id`, nullable `target`, nullable `workflow_id`, nullable timestamps, and nullable `failure_count`.
+`sections` is an object with `load`, `tests`, and `build`. Each section has `status`, `subjects`, `counts`, and `findings`. A finding has `area`, `code`, `severity`, nullable `status`, `message`, nullable `object_id`, nullable `target`, nullable `workflow_id`, nullable timestamps, nullable `failure_count`, and nullable `detail`. `detail` has `error`, `rule`, `counts`, `caused_by`, `messages` and `truncated`; see [finding detail](operation-behaviour/health.md#finding-detail) for what each holds, how its text is scrubbed and how it is capped.
 
-`current_load` is null or has `workflow_ids`, nullable timestamps, and `counts`. `load_activity[]` has object and target identity, workflow and timing fields, row counts, `is_reload`, and `is_static_skip`. Health timestamps are ISO 8601 strings. `format_version: 2` versions this report only; it says nothing about the other command documents.
+`current_load` is null or has `workflow_ids`, nullable timestamps, and `counts`. `load_activity[]` has object and target identity, workflow and timing fields, row counts, `is_reload`, and `is_static_skip`. Health timestamps are ISO 8601 strings. `format_version: 3` versions this report only; it says nothing about the other command documents.
 
 Given more than one `--catalogue`, Health writes a joined document instead: `format_version` `1`, `generated_at`, `as_of`, `status`, `complete`, `catalogues` and `cycles`. Each `catalogues[]` entry has `label`, `catalogue`, `status`, nullable `error`, and nullable `report`, which is that catalogue's ordinary Health document above. `complete` is false when a catalogue could not be read or assessed. `cycles[]` lists each dependency cycle once, as its member node IDs. The exit code follows the joined `status`.
 

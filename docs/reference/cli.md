@@ -127,7 +127,7 @@ weaver install ./dist/parcel-bundle
 
 ## Load, test and health selection
 
-`load --name` accepts repeatable case-insensitive regular expressions matching full object names. Without `--ancestors` or `--descendants`, it runs only the matching objects without dependency ordering; with either flag, expansion starts from the matched seeds and stays inside the requested items. In a Lakehouse, qualify ambiguous names as `Tables/Schema.Object` or `Files/Schema.Object`; in a Warehouse, use `Schema.Object`.
+`load --name` accepts repeatable case-insensitive regular expressions matching full object names. Without `--ancestors` or `--descendants`, it runs only the matching objects, still in dependency order; with either flag, expansion starts from the matched seeds and stays inside the requested items. In a Lakehouse, qualify ambiguous names as `Tables/Schema.Object` or `Files/Schema.Object`; in a Warehouse, use `Schema.Object`.
 
 `load --stale` selects objects whose Load health is not Green (`--as-of` adjusts the freshness cutoff and requires `--stale`). `--reload` empties and reloads each selected Table and cannot be combined with `--stale`. `--dry-run` prints the plan without executing it.
 

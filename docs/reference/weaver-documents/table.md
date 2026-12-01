@@ -27,6 +27,7 @@ A Table accepts the [shared keys](common-metadata.md#shared-metadata-keys) plus 
 | `Not null` | No | YAML list of distinct column names | Empty. Do not repeat primary-key columns. |
 | `Identity` | No | One column name | Absent. Adds a Weaver-managed, engine-generated, not-null `bigint` surrogate outside `Schema` and query output. |
 | `Comparison columns` | No | One comma-separated, ordered column set | Every non-key business column. With an inferred SQL shape, the runtime derives that default from the built target. Requires a primary key and cannot include key columns. |
+| `Comparison exclusions` | No | One comma-separated column set | Empty. The compared set is every non-key business column except these. With an inferred SQL shape, the runtime removes them from the built target's columns. Requires a primary key, cannot include key columns and cannot be declared with `Comparison columns`. Excluding every non-key column is accepted; matched rows then never update. |
 | `Incremental` | No | Boolean | `false`. `true` requires a primary key. |
 | `Has load procedure` | No | Boolean | `true`. `false` is accepted only for Spark SQL and T-SQL Tables; Weaver installs structure but no generated load or row-signature column. |
 | `Delete percentage threshold` | No | Whole integer from `0` through `100` | `5`. |
@@ -45,13 +46,16 @@ The stability percentages are strict upper bounds checked before writes on keyed
 
 - `Incremental: true` without `Primary key`.
 - `Comparison columns` without a primary key, or containing a primary-key column.
+- `Comparison exclusions` without a primary key, or containing a primary-key column.
+- Both `Comparison columns` and `Comparison exclusions`.
+- `Comparison columns` or `Comparison exclusions` written as a YAML list rather than one comma-separated set.
 - A `Not null` entry that repeats a primary-key column.
 - An `Identity` that appears in `Schema`, is the primary key, appears in the query result, or collides with a Weaver-managed audit or signature name.
 - An authored business column colliding case-insensitively with a managed audit or signature name.
 - `Has load procedure: false` on a Python Table.
 - A non-incremental body or Python return that supplies explicit deletes.
 
-When `Schema` is declared, all locally named columns in keys, `Not null`, `Comparison columns` and `Column notes` must exist. With an inferred SQL shape, Build performs the same check. Duplicate or case-only query columns are invalid.
+When `Schema` is declared, all locally named columns in keys, `Not null`, `Comparison columns`, `Comparison exclusions` and `Column notes` must exist. With an inferred SQL shape, Build performs the same check. Duplicate or case-only query columns are invalid.
 
 Explicit Delta reader and writer versions are included in declaration signatures. When omitted, Build applies its creation defaults when creating the table, so upgrading Weaver does not rebuild unchanged Tables just to raise their protocol version. Existing data and destructive replacement still follow Build protection. These keys do not apply to Warehouse Tables.
 

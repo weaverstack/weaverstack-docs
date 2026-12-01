@@ -500,6 +500,7 @@ The generated table reference below lists every physical column, including audit
 | `Not null columns` | `varchar(1000)` | nullable | Columns declared not null, beyond the primary key. |
 | `Identity column` | `varchar(128)` | nullable | Weaver's managed surrogate column, when one is declared. |
 | `Comparison columns` | `varchar(max)` | nullable | Columns an author named to drive an upsert. Null where none were named, which is every eligible non-key column. |
+| `Comparison exclusions` | `varchar(max)` | nullable | Columns an author left out of comparison, so a change to them alone does not update a row. Null where none were named. |
 | `Is incremental` | `bit` | nullable | Whether load accumulates rows rather than replacing them. |
 | `Is static` | `bit` | nullable | Whether the object is loaded once rather than refreshed. |
 | `Prohibit rebuild` | `bit` | nullable | Whether build may drop and recreate this object. |

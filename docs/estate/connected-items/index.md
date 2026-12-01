@@ -255,7 +255,7 @@ Python imports and supported Warehouse SQL references supply dependencies automa
 
 When you run an item-wide Load across both `Landing` and `Operations`, Weaver loads producers before consumers and automatically waits for OneLake publication and SQL endpoint readiness between engines. The Shortcut View has no Load step of its own, while its consuming `LakehouseCurrentStatus` Table does.
 
-Dependencies never pull in items you did not select: Build rebuilds affected descendants only inside selected items, and Load runs only within selected items. Plain `--name` Load runs just the matching objects without adding upstream or downstream dependencies; see [Run part of an estate](../selective-runs/index.md) for `--ancestors` and `--descendants`.
+Dependencies never pull in items you did not select: Build rebuilds affected descendants only inside selected items, and Load runs only within selected items. Plain `--name` Load runs just the matching objects, in dependency order and with the readiness waits their reads need; see [Run part of an estate](../selective-runs/index.md) for adding producers or consumers with `--ancestors` and `--descendants`.
 
 A physical Shortcut or a direct reference to an external table points to data Weaver does not manage, so it has no managed producer to build or order. See [Shortcuts and existing data](../../lakehouse/shortcuts.md) and [Dependencies](dependencies.md).
 

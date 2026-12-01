@@ -24,7 +24,7 @@ weaver load [-h] [--item ITEM] [--name NAME] [--source SOURCE] [--concurrency N]
 : Legacy spelling for a positional Weaver item.
 
 `--name NAME`
-: Select installed objects whose whole name matches this regular expression: Tables/Schema.Object or Files/Schema.Object in a Lakehouse, Schema.Object in a Warehouse. A bare Schema.Object is accepted where it names one object. Repeat to select more.
+: Select installed objects whose whole name matches this regular expression: Tables/Schema.Object or Files/Schema.Object in a Lakehouse, Schema.Object in a Warehouse. A bare Schema.Object is accepted where it names one object. Repeat to select more. The selected objects run in dependency order.
 
 `--source SOURCE`
 : Project folder, or an abfss location inside a Fabric session. Defaults to the current directory or Notebook Resources.
@@ -80,9 +80,9 @@ weaver load [-h] [--item ITEM] [--name NAME] [--source SOURCE] [--concurrency N]
 
 Load runs installed Table/Folder work or refreshes semantic models. Reports do not Load. Positional items and repeatable legacy `--item` define a hard scope. With a catalogue omission selects installed items except Reports; without a catalogue name semantic models explicitly or use `PowerBI[/project]` with source context.
 
-Repeat `--name` for case-insensitive whole-name regular expressions, not globs/substrings; every pattern must match. Use `[.]` for literal dots. In Lakehouses qualify ambiguous names with `Tables/` or `Files/`. Plain named selection is an unordered operator override without inferred dependency/barrier edges.
+Repeat `--name` for case-insensitive whole-name regular expressions, not globs/substrings; every pattern must match. Use `[.]` for literal dots. In Lakehouses qualify ambiguous names with `Tables/` or `Files/`. Only the matches run, in dependency order: a match waits for any other match it reads, directly or through objects that do not run, with the endpoint refresh or OneLake publication that read needs.
 
-`--ancestors`/`--descendants` recursively expand original seeds separately inside requested installed items; the union restores dependency ordering and required barriers. Newly reached descendants do not add all their other ancestors. Select both items explicitly for cross-item expansion. These are Load options, not Build/Test options.
+`--ancestors`/`--descendants` recursively expand original seeds separately inside requested installed items; the union runs in dependency order with required barriers. Newly reached descendants do not add all their other ancestors. Select both items explicitly for cross-item expansion. These are Load options, not Build/Test options.
 
 `--stale` selects non-Green work; `--as-of` requires it and a zoned ISO-8601 cutoff (default 24 hours before the run). `--reload` and `--stale` conflict. Catalogue-free refresh offers no installed name/stale/reload/recursive selection and records no Weaver history. `--source` supplies project context for Power BI group selectors, not changed source Load code.
 

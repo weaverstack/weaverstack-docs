@@ -59,7 +59,7 @@ Build updates the changed definitions and affected downstream objects inside the
 
 Because Load and catalogue-mode Test run what is installed in Fabric, a source-data change only needs Load, while editing a project file requires Build first. File-mode Test (`--file`) lets you run an edited validation directly from disk without updating catalogue history.
 
-An item-wide Load is usually the easiest default because it follows the item's dependency graph automatically. Named Load (`--name`) runs only the matching objects unless you ask for upstream or downstream dependencies; see [Run part of an estate](selective-runs/index.md) for selective runs and previews. If a run fails partway through, completed work stays in place — see [Recover failed work](recovery/index.md).
+An item-wide Load is usually the easiest default because it follows the item's dependency graph automatically. Named Load (`--name`) runs only the matching objects, in dependency order, and adds nothing they read or feed unless you ask for upstream or downstream dependencies; see [Run part of an estate](selective-runs/index.md) for selective runs and previews. If a run fails partway through, completed work stays in place — see [Recover failed work](recovery/index.md).
 
 ## Include semantic models and Reports
 

@@ -2393,6 +2393,13 @@
           "vocabulary": null
         },
         {
+          "name": "Comparison exclusions",
+          "notes": "Columns an author left out of comparison, so a change to them alone does not update a row. Null where none were named.",
+          "required": false,
+          "type": "varchar(max)",
+          "vocabulary": null
+        },
+        {
           "name": "Is incremental",
           "notes": "Whether load accumulates rows rather than replacing them.",
           "required": false,

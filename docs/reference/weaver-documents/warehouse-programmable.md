@@ -37,7 +37,7 @@ Path: `Warehouse/Reporting/programmables/Parcel.RefreshSummary.sql`.
 ## Operations and managed state
 
 - **Check** validates location, suffix, filename shape, UTF-8 text, the single `CREATE OR ALTER PROCEDURE` declaration, name agreement and reserved schema.
-- **Build** creates a new procedure, replaces one whose source changed, leaves an unchanged one alone and drops a removed managed procedure. It is installed as managed Warehouse structure with role `Programmable`.
+- **Build** creates a new procedure, replaces one whose source changed, leaves an unchanged one alone and drops a removed managed procedure. It also drops procedures in the Warehouse that neither the project nor `_.Registry` accounts for, so a procedure created by hand in an item schema or in `_` does not survive a Build; see [Build behaviour](../operation-behaviour/build.md#source-item-reconciliation). It is installed as managed Warehouse structure with role `Programmable`.
 - **Load** and **Test** do not invoke authored programmables. Callers run them outside Weaver's Load and Test scheduler.
 
 `_.Registry` records the procedure identity, physical type `Stored procedure`, role `Programmable`, source signature and Build publication state. There is no separate programmable dictionary, Load status, Test status or Weaver-managed result column for its body.
