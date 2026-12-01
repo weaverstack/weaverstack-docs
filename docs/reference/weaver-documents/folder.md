@@ -21,6 +21,8 @@ A Folder accepts the [shared keys](common-metadata.md#shared-metadata-keys) plus
 | `Folder ID` | Yes | `Schema.Object` | No default. |
 | `File key` | Yes | One non-empty glob string or a non-empty YAML list of glob strings | No default. Patterns are relative to the Folder, use `/`, and cannot be absolute or contain a `..` path component. Backslashes are normalised to `/`. |
 | `Incremental` | No | Boolean | **`true`**. Incremental reconciliation preserves managed files omitted from staging unless `read()` explicitly deletes them. `false` makes staging a complete snapshot of the managed file set. |
+| `Reject percentage threshold` | No | Whole integer from `0` through `100` | `5`. The largest share of staged files a load may reject and still publish the rest. |
+| `Fault tolerance` | No | `continue`, `block` or `stop` | Not declared: the run decides. What a failed load of this Folder does to the rest of a fault-tolerant run; see [fault tolerance](../operation-behaviour/load.md#fault-tolerance). |
 
 A snapshot Folder must therefore declare `Incremental: false`; omitting the key selects incremental behaviour.
 
@@ -41,7 +43,7 @@ Returning a raw `Path`, a string, another `StagingFolder` instance or any stagin
 
 `files_to_delete` is a sequence of exact relative file-name strings. Each name must match `File key`; it cannot be absolute, contain `..` or backslashes, name a directory, contain glob characters, enter `_changes/`, or also be staged. A single string is not a sequence for this contract.
 
-A Load resets staging before `read()`. Successful publication removes staging; failure retains it for inspection. Rejected staged files are kept in the sibling `<Object>_Reject` folder. With fault tolerance disabled, any rejection leaves the destination unmodified; with it enabled, accepted files publish and rejected files do not.
+A Load resets staging before `read()`. Successful publication removes staging; failure retains it for inspection. Rejected staged files, including staged files that match no `File key` pattern, are kept in the sibling `<Object>_Reject` folder. With fault tolerance disabled, any rejection leaves the destination unmodified. With it enabled, accepted files publish and rejected files do not, unless rejected files are more than `Reject percentage threshold` percent of the staged files; then the load refuses and the destination is unchanged. See [rejects and thresholds](../operation-behaviour/load.md#rejects-and-thresholds).
 
 ## Complete example
 

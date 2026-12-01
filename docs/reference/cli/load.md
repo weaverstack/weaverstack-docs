@@ -88,13 +88,13 @@ Repeat `--name` for case-insensitive whole-name regular expressions, not globs/s
 
 ## Execution and warnings
 
-`--dry-run` resolves the plan without dispatch, endpoint refresh or catalogue writes. `--reload` empties each reached selected Table and resets progress before loading. It is destructive; expansion can enlarge its scope. Folders cannot reload. Static Tables run again after reload. A reached failed reconstruction is not rolled back.
+`--dry-run` resolves the plan without dispatch, endpoint refresh or catalogue writes, and prints it in the [shared dry-run frame](../cli.md#dry-runs): what each item loads, what each load does to the data already there, and what it waits for. `--reload` empties each reached selected Table and resets progress before loading. It is destructive; expansion can enlarge its scope. Folders cannot reload. Static Tables run again after reload. A reached failed reconstruction is not rolled back.
 
-`--fault-tolerant` continues independent work under the Load policy; final failures still fail the run. `--ignore-stability-threshold` waives only declared delete/update gates for that invocation, not null/unique checks, selection or failure policy. Use it only when the large change is intended. `--concurrency N` caps total simultaneous scheduled nodes alongside per-resource limits.
+`--fault-tolerant` continues independent work, lets each Table's and Folder's `Fault tolerance` decide what its failure does, and publishes accepted rows or files alongside rejects up to each object's `Reject percentage threshold`. Without it, any failure stops the run and any reject refuses its load. Final failures still fail the run. See [fault tolerance](../operation-behaviour/load.md#fault-tolerance). `--ignore-stability-threshold` waives only declared delete/update gates for that invocation, not the reject threshold, null/unique checks, selection or failure policy. Use it only when the large change is intended. `--concurrency N` caps total simultaneous scheduled nodes alongside per-resource limits.
 
 ## Interaction and outcomes
 
-Supported interactive load failures can offer retry. JSON/non-interactive invocations make one attempt; non-interactive also disables browser sign-in. Human output lists nodes/status/counts; JSON emits the report or error with available partial report. Exit is `0` for succeeded/succeeded-with-rejects, `1` for partial/failed/invalid or command failures, `2` for parser usage errors. Model refresh has no invented row counts.
+Supported interactive load failures can offer retry. JSON/non-interactive invocations make one attempt; non-interactive also disables browser sign-in. Human output lists nodes/status/counts, including nodes `not run beneath a failure`; JSON emits the report or error with available partial report. Exit is `0` for succeeded/succeeded-with-rejects, `1` for partial/failed/invalid or command failures, `2` for parser usage errors. Model refresh has no invented row counts.
 
 ## Examples
 

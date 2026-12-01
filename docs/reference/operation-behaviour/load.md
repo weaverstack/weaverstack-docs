@@ -29,7 +29,44 @@ A dependency cycle is not rejected. Load places the members of each cycle in a f
 
 `--dry-run` reads catalogue state, builds the selected graph and resolves each selected primitive and target. It does not dispatch authored work, refresh an endpoint, wait for publication, open a run record, write Log, LoadStatus or LoadStatistic, reset a bookmark, or change a target.
 
-Dry-run nodes are `validated`, `invalid` or `blocked`. The report is `succeeded` only when the plan validates; an empty stale plan also succeeds. Otherwise it is `invalid`. A reload dry run reports reload mode and validates the Table-only restriction without resetting or emptying anything.
+Dry-run nodes are `validated`, `invalid` or `blocked`. The report is `succeeded` only when the plan validates; an empty stale plan also succeeds. Otherwise it is `invalid`. A reload dry run validates the Table-only restriction without resetting or emptying anything.
+
+The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Loaded** and semantic models under **Refreshed**. Each group says what a load does to the data already there, from the object's write mode, and each object names the loads it waits for:
+
+```text
+Load plan (dry run) — Workspace Parcel Development
+
+Lakehouse/Landing → Landing_Dev
+  Loaded
+    1 folder, new files added
+      Parcel.Manifest
+    1 table, matched on key; rows gone from the source are deleted
+      Parcel.Event (after Parcel.Manifest)
+
+Warehouse/Operations → Operations_Dev
+  Loaded
+    1 table, merged on key
+      Parcel.CurrentStatus (after Lakehouse/Landing)
+
+Totals
+  Loaded      3
+
+Warehouse/Operations waits for the SQL endpoint of Landing_Dev to refresh.
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
+```
+
+| Write mode | Declaration | Shown as |
+| --- | --- | --- |
+| `replace` | No primary key, not incremental (a non-incremental Folder) | replaced each load |
+| `sync` | Primary key, not incremental | matched on key; rows gone from the source are deleted |
+| `merge` | Primary key, incremental | merged on key |
+| `append` | No primary key, incremental (an incremental Folder) | new rows appended; new files added for a Folder |
+| `static` | `Static: true` | loaded once only |
+
+Endpoint refreshes and OneLake publications are not listed as work; a note names each wait. With `--reload`, every selected Table is also under **Dropped, data lost** ("emptied and reloaded from the start"), and a warning says that its rows and load progress are lost. `--stale` counts what it leaves out as up to date; `--name`, `--ancestors` and `--descendants` count what they leave out as not selected. `--json` returns the full report, in which each node carries its `write_mode`.
 
 ## Execution
 
@@ -37,14 +74,25 @@ Load schedules ready nodes under installed dependency ordering and resource limi
 
 Static means load once for the installed generation. An ordinary run that reaches an already-loaded static object records a static skip and does not call its authored source or advance its bookmark. An established static object is Green regardless of age and is therefore excluded by `--stale`. Reload resets the generation state first, so a selected static Table runs again.
 
-Rows or files that violate the installed key, null or file-key rules are rejects:
+## Rejects and thresholds
 
-- without `--fault-tolerant`, a rejecting primitive refuses before modifying its target and the node fails;
-- with `--fault-tolerant`, valid rows or files are published, rejects are retained as evidence, and the node is `succeeded_with_rejects`;
-- a declared delete/update stability-threshold breach never modifies the target; fault tolerance changes whether that refusal is raised or returned, not whether the change is applied; and
-- an incremental merge that would violate an existing unique key is fatal regardless of fault tolerance and does not modify the target.
+A fault is anything that keeps a load from publishing everything it staged: an error, a stability breach, or rejected rows or files. Each Table's and Folder's declared thresholds decide whether that one object publishes. Its [fault tolerance](#fault-tolerance) decides what its failure does to the rest of the run.
 
-`--ignore-stability-threshold` / Python `ignore_stability_threshold=True` waives declared delete/update thresholds for this invocation only. Use it only when the large change is intended. It does not waive null/unique-key checks, change fault tolerance, selection, declarations or bookmarks. Without that override the refusal above applies.
+Rows that violate the installed key or null rules, and staged files that violate the Folder's `File key`, are rejects. They are kept with their reasons, whatever happens to the load. Then:
+
+- without `--fault-tolerant`, any reject refuses the load before it modifies its target, and the node fails;
+- with `--fault-tolerant`, the load refuses when rejected ÷ staged × 100 is over the object's `Reject percentage threshold` (default `5`; staged rows for a Table, staged files for a Folder). A refused load writes nothing and the node fails, with a message such as `1 of 10 rows were rejected, 10.0%, over the 5% reject threshold; the target was not modified`;
+- otherwise the accepted rows or files are published and the node is `succeeded_with_rejects`.
+
+The reject threshold applies to every load however small; `Stability row threshold` does not gate it and nothing waives it. `0` refuses any reject and `100` never refuses for rejects. To publish a load it refuses, fix the source or change the declared threshold and rebuild.
+
+A declared delete/update stability-threshold breach also never modifies the target. Fault tolerance changes whether that refusal is raised or returned, not whether the change is applied. An incremental merge that would violate an existing unique key is fatal regardless of fault tolerance and does not modify the target.
+
+`--ignore-stability-threshold` / Python `ignore_stability_threshold=True` waives declared delete/update thresholds for this invocation only. Use it only when the large change is intended. It does not waive the reject threshold or null/unique-key checks, and does not change fault tolerance, selection, declarations or bookmarks. Without that override the refusal above applies.
+
+### Upgrading to 0.12
+
+Weaver 0.12 changes the Warehouse load procedures, so the next Build reinstalls every generated Warehouse load procedure and Weaver's `_.Load` and `_.Test`. No Table is rebuilt for it. A fault-tolerant load that rejects more than 5% of what it staged now refuses instead of publishing the rest; declare a higher `Reject percentage threshold` on any Table or Folder that should keep publishing at that rate. A Warehouse refusal whose message contains `%` is now raised with that message, not as an empty syntax error.
 
 ## Reload
 
@@ -52,25 +100,44 @@ Rows or files that violate the installed key, null or file-key rules are rejects
 
 Reload itself adds no descendants; an explicit ancestor/descendant expansion can enlarge the final destructive selection. A node never reached retains its previous target, bookmark and status. A failed reached reload is not rolled back: its target may be empty or partially reconstructed, its bookmark remains at the initial boundary and its current state records the failure. A later ordinary load starts from that reset boundary; rerun with `--reload` when full reconstruction is still required.
 
-## Outcomes and failure policy
+## Fault tolerance
 
-Executed nodes use `succeeded`, `succeeded_with_rejects`, `failed`, `blocked`, `skipped` and `pending`:
+`--fault-tolerant` / Python `fault_tolerant=True` decides how much of the run may continue after a failure, and each Table's or Folder's `Fault tolerance` decides what its own failure does. A failure is a failed load (an error, or a refusal at any threshold) or a node that could not be resolved.
 
-- `blocked` means unresolved or unsatisfied upstream work prevented execution;
-- `pending` means fail-fast stopped scheduling before otherwise-ready work began; and
+| Run | `Fault tolerance` of the failed load | Effect on the rest of the run |
+| --- | --- | --- |
+| Not fault tolerant | Anything | `stop` |
+| Fault tolerant | Not declared, or `continue` | `continue` |
+| Fault tolerant | `block` | `block` |
+| Fault tolerant | `stop` | `stop` |
+
+- **`continue`:** the load's readers run on what it last published. The run report adds a `load_ancestor_unestablished` warning naming each reader that ran on a failed load's last state, directly or through another load that did.
+- **`block`:** everything beneath the failure is pruned, transitively and through endpoint refreshes and OneLake publications. Independent branches run. A pruned node is reported `pruned`, with a `dependency_pruned` message naming the failed node that caused it.
+- **`stop`:** nothing new starts anywhere. Work already running finishes and settles; work not started is reported `pending`, or `pruned` when it reads the failed load directly.
+
+The run can make a declaration stricter, never looser: without `--fault-tolerant` every failure stops the run, and any reject refuses its load. Undeclared objects take the run's choice, so a project that declares nothing schedules as before.
+
+A failed endpoint refresh or OneLake publication wait, or a node that could not be resolved, prunes its readers whatever their producers declare: they would read data that is not there. An endpoint refresh or publication shared by several loads runs past a failed or pruned load, and each reader behind it is judged by the loads it reads, so one `block` failure does not prune an unrelated reader of a shared refresh.
+
+Fault tolerance does not turn a failed node or run into success. Tests and Assumptions are never pruned: [`weaver test`](test.md) checks the data as its loads last published it.
+
+## Outcomes
+
+Executed nodes use `succeeded`, `succeeded_with_rejects`, `failed`, `pruned`, `skipped` and `pending`:
+
+- `pruned` means a failure upstream kept the node out of the run, and nothing was recorded for it;
+- `pending` means a stopped run did not start otherwise-ready work; and
 - `skipped` records policy or host behaviour such as a static skip.
 
-Without `--fault-tolerant`, the first failed node stops new scheduling. Its dependants are blocked and other unreached ready nodes remain pending. Weaver records the complete planned report and then raises `LoadError` carrying that report.
+When a run without `--fault-tolerant` fails, Weaver records the run and then raises `LoadError` carrying the complete report.
 
-With `--fault-tolerant`, independent branches continue. A descendant may run after an upstream execution failure has settled and sees whatever state that failure left. An unresolved or invalid upstream still blocks its descendants. Fault tolerance does not turn a failed node or run into success.
-
-The execution report is `succeeded`, `succeeded_with_rejects`, `partially_succeeded` or `failed`. An empty execution succeeds. The CLI exits `0` only for the two successful statuses; failed, partial and invalid dry-run reports exit `1`. Pre-plan catalogue, selection or capability errors have no run report. For an intolerant execution failure, the CLI renders the carried partial report before the error.
+The execution report is `succeeded`, `succeeded_with_rejects`, `partially_succeeded` or `failed`. A pruned node counts as not completed. An empty execution succeeds. The CLI exits `0` only for the two successful statuses; failed, partial and invalid dry-run reports exit `1`. Its summary counts pruned nodes as `not run beneath a failure`. Pre-plan catalogue, selection or capability errors have no run report. For an intolerant execution failure, the CLI renders the carried partial report before the error.
 
 ## Persistent state and partial effects
 
-In catalogue mode every node in an executed plan, including barriers, blocked and pending nodes, receives one append-only Log row. Each logical loadable receives current LoadStatus; executed primitives also write LoadStatistic. Required catalogue writes are flushed before a completed report is returned or an intolerant failure is raised. A catalogue write failure is an operation failure.
+In catalogue mode every node in an executed plan, including barriers and pending nodes, receives one append-only Log row. A pruned node receives none, and its LoadStatus keeps its last real outcome; Health reads the pruned chain from ancestry. Each other logical loadable receives current LoadStatus; executed primitives also write LoadStatistic. Required catalogue writes are flushed before a completed report is returned or an intolerant failure is raised. A catalogue write failure is an operation failure.
 
-A bookmark advances only when executed work establishes a clean successful boundary. Rejecting, failed, blocked, pending and static-skip outcomes do not advance it. Dry runs write no state.
+A bookmark advances only when executed work establishes a clean successful boundary. Rejecting, failed, pruned, pending and static-skip outcomes do not advance it. Dry runs write no state.
 
 Load has no operation-wide transaction or rollback. Earlier successful nodes, tolerated valid rows/files, failure evidence and partial target changes remain when later work fails. Rerunning selects from the installed graph and current state again; `--stale` is the state-based catch-up mode.
 
@@ -90,7 +157,7 @@ With no items, the run covers the working workspace's configured catalogue if it
 
 **Reading.** Each catalogue is read once before planning. A catalogue that cannot be read refuses the run before any work; there is no run report.
 
-**Barriers.** A physical Shortcut onto another catalogue's Warehouse Table adds that Table's OneLake publication before the reader's SQL endpoint refresh. When the run does not load that Table, the publication waits for the commits of the Table's last successful load, read from its catalogue; with no such load that wrote rows, it does not wait. A requested Lakehouse read through its SQL endpoint is refreshed before its readers even when nothing that fills it runs. A failed refresh or publication blocks its readers, including with `--fault-tolerant`.
+**Barriers.** A physical Shortcut onto another catalogue's Warehouse Table adds that Table's OneLake publication before the reader's SQL endpoint refresh. When the run does not load that Table, the publication waits for the commits of the Table's last successful load, read from its catalogue; with no such load that wrote rows, it does not wait. A requested Lakehouse read through its SQL endpoint is refreshed before its readers even when nothing that fills it runs. A failed refresh or publication prunes its readers, including with `--fault-tolerant`.
 
 **Execution and records.** Each node runs in its catalogue's workspace with the working workspace's Environment, and is recorded in its own catalogue. Every record in the run carries one workflow ID. Warehouse lanes are per workspace and Warehouse; `--concurrency` caps the whole invocation. A run with Spark work is sent to Fabric once, to the workspace of the first catalogue, in the order given, with a requested Lakehouse. Each report node carries its catalogue's label as `catalogue`, and the report lists `catalogues` in the order given.
 

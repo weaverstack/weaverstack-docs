@@ -360,6 +360,20 @@
           "vocabulary": null
         },
         {
+          "name": "Reject percentage threshold",
+          "notes": "The largest percentage of staged files a fault-tolerant load may reject and still publish the rest; over it the folder is left unchanged. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Fault tolerance",
+          "notes": "What a failed load does to the rest of the run: continue runs its dependants on its last published state, block leaves everything beneath it out of the run, stop starts no new work. Null where it was not declared, so the run decides, or where nothing is loaded.",
+          "required": false,
+          "type": "varchar(128)",
+          "vocabulary": null
+        },
+        {
           "name": "Signature",
           "notes": "Content hash of the object's source file, so a change can be detected.",
           "required": true,
@@ -2418,6 +2432,41 @@
           "notes": "Whether build may drop and recreate this object.",
           "required": false,
           "type": "bit",
+          "vocabulary": null
+        },
+        {
+          "name": "Delete percentage threshold",
+          "notes": "The largest percentage of the target's rows a load may delete before it refuses. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Update percentage threshold",
+          "notes": "The largest percentage of the target's rows a load may update before it refuses. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Stability row threshold",
+          "notes": "How many rows the target holds before the delete and update thresholds apply. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Reject percentage threshold",
+          "notes": "The largest percentage of staged rows a fault-tolerant load may reject and still publish the rest; over it the table is left unchanged. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Fault tolerance",
+          "notes": "What a failed load does to the rest of the run: continue runs its dependants on its last published state, block leaves everything beneath it out of the run, stop starts no new work. Null where it was not declared, so the run decides, or where nothing is loaded.",
+          "required": false,
+          "type": "varchar(128)",
           "vocabulary": null
         },
         {

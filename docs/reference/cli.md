@@ -139,7 +139,7 @@ Test accepts repeated regex `--name` and repeated `--file` paths/directories/glo
 
 `wipe --dry-run` displays the settled plan. Named source targets plus a resolved catalogue normally empty both the targets and that catalogue; `--unbind` keeps the catalogue but still empties targets. Semantic-only named Wipe retains the catalogue, resets model definitions and removes claims. Reports cannot Wipe. Standalone `unbind` removes only claims, leaving all physical items unchanged. Unscoped Wipe uses recorded installations only when configuration still binds those same targets. See [Wipe behaviour](operation-behaviour/wipe.md).
 
-`mirror` also empties destination items. Inspect its plan and require `--yes` for unattended execution. The source catalogue is read before Weaver changes the destination, and the settled plan names the destination items it will empty.
+`mirror` also empties destination items. Preview it with `mirror --dry-run`, and require `--yes` for unattended execution. The source catalogue is read before Weaver changes the destination, and the settled plan names the destination items it will empty.
 
 ## Shared CLI behaviour
 
@@ -180,6 +180,69 @@ In human mode, normal command results and requested reports are written to stdou
 For a command that supports `--json`, stdout contains one JSON result or failure document after parsing succeeds. Prompts are not allowed to contaminate that document; a required authorisation becomes a JSON failure unless it was supplied. Progress remains on stderr or is suppressed. Parser help and parser errors occur before this JSON boundary and retain parser output semantics.
 
 JSON is a rendering mode, not approval, non-interactive credentials or a compatibility promise. The exact current fields, nesting and format versions belong to the command and Python result Reference pages. A command that always returns a machine document, or exposes no `--json`, is identified on its own Reference page.
+
+## Dry runs
+
+`--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind`, `mirror` and `catalogue-dashboard` reads what the command needs, settles its plan and changes nothing. Every one prints its plan in the same frame:
+
+```text
+Build plan (dry run) — Workspace Parcel Development
+
+Lakehouse/Landing → Landing_Dev
+  Dropped, data lost
+    1 table, recreated empty for the next load to refill
+      Parcel.Event
+  Updated
+    1 view
+      Parcel.InTransit
+  Weaver runtime: 6 objects refreshed
+
+Warehouse/Operations → Operations_Dev
+  Dropped, definition only
+    1 procedure
+      Parcel.OldReport
+  Created
+    1 table
+      Parcel.DepotSummary
+  Weaver runtime: 4 objects refreshed
+
+Totals
+  Dropped, data lost            1
+  Dropped, definition only      1
+  Created                       1
+  Updated                       1
+
+12 objects left out (unchanged or not selected).
+
+Run weaver build without --dry-run to apply this plan, then weaver load to refill what it empties.
+Nothing was changed.
+--json gives every action.
+```
+
+- The heading names the command and workspace.
+- Each item is shown as its logical name → its physical Fabric item.
+- Under each item, changes are grouped by what happens to them. Each group starts with a count per kind of object, with any detail that changes what it means, then lists at most 10 names and "and N more".
+- Weaver's own objects in the `_` schema collapse to one line per item, such as `Weaver runtime: 6 objects refreshed`.
+- Warnings a reader must see first come next, then the totals, notes such as what the selection left out, and the command that applies the plan.
+- Every dry run ends `Nothing was changed.` and `--json gives every action.`
+
+The groups always appear in this order:
+
+| Group | Meaning |
+| --- | --- |
+| Dropped, data lost | Removed or emptied, with its rows or files. A Build that recreates a Table or Folder says so; the next Load refills it. |
+| Dropped, definition only | Removed with no data lost: a View, procedure, file, schema or catalogue record, or a Shortcut whose source data is kept. |
+| Created | Added. |
+| Updated | A definition replaced or refreshed while its content is kept. Where a semantic model is redeployed, the group says Fabric may clear its data until the next refresh. |
+| Loaded | Loaded by `weaver load`, with what the load does to the data already there. |
+| Refreshed | A semantic model Fabric refreshes. |
+| Run | A Test or Assumption `weaver test` runs. |
+| Materialised (source kept) | A borrowed object copied into the destination; the source is kept. |
+| Borrowed (read from the source in place) | Read from a mirror's source through Shortcuts or Views. |
+| Kept | Left as it is, such as the item and its data when Unbind removes Weaver's record of it. |
+| Protected | Kept by `Prohibit rebuild`. A removal that would reach one is a warning. |
+
+`wipe`, `unbind` and `mirror` show the same plan before they ask for confirmation, without "(dry run)" in the heading and without the two closing lines. `--json` writes each command's full document instead of this text; see [JSON output](ai-agents.md#json-output). In Python, each dry-run result's `summary()` returns this text; see [Python results](python/results.md).
 
 ## Status and exit semantics
 

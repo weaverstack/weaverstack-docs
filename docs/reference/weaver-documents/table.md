@@ -33,6 +33,8 @@ A Table accepts the [shared keys](common-metadata.md#shared-metadata-keys) plus 
 | `Delete percentage threshold` | No | Whole integer from `0` through `100` | `5`. |
 | `Update percentage threshold` | No | Whole integer from `0` through `100` | `20`. |
 | `Stability row threshold` | No | Whole integer of at least `0` | `1000000`. |
+| `Reject percentage threshold` | No | Whole integer from `0` through `100` | `5`. The largest share of staged rows a load may reject and still publish the rest. |
+| `Fault tolerance` | No | `continue`, `block` or `stop` | Not declared: the run decides. What a failed load of this Table does to the rest of a fault-tolerant run. |
 | `Delta minReaderVersion` | Lakehouse only, optional | integer from `1` through `3`, not Boolean | creation default `3`; required Table features may raise it |
 | `Delta minWriterVersion` | Lakehouse only, optional | integer from `1` through `7`, not Boolean | creation default `7`; required Table features may raise it |
 
@@ -41,6 +43,10 @@ A `Schema` declaration is authoritative. A SQL query must return every declared 
 Primary, unique and foreign column sets preserve declaration order. Unique-key declaration order also controls the order in which Load rejects incoming duplicates.
 
 The stability percentages are strict upper bounds checked before writes on keyed targets at or above `Stability row threshold`. They do not apply to empty targets or unkeyed wholesale replacement. A value of `100` disables that percentage gate. A load invocation may explicitly waive both gates; see [Python authored objects](../python/objects.md) and [Load](../operation-behaviour/load.md).
+
+`Reject percentage threshold` is measured on every load as rejected rows ÷ staged rows × 100. A load whose share is over the threshold writes nothing and is Failed: with the default `5`, one reject in 20 publishes and one in 10 refuses. `0` refuses any reject and `100` never refuses for rejects. `Stability row threshold` does not gate it, and `--ignore-stability-threshold` does not waive it. A run without fault tolerance refuses any rejected row whatever is declared. See [rejects and thresholds](../operation-behaviour/load.md#rejects-and-thresholds).
+
+`Fault tolerance` applies only in a fault-tolerant run, and only to make it stricter: `continue` lets the Table's readers run on what it last published, `block` leaves everything beneath it out of the run, and `stop` starts no new work anywhere. A run without fault tolerance stops on any failure. See [fault tolerance](../operation-behaviour/load.md#fault-tolerance).
 
 ### Incompatible combinations
 

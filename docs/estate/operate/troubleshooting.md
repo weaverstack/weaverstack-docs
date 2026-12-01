@@ -33,7 +33,7 @@ The rerun reconciles the state Weaver finds; it does not resume the previous rep
 
 ## Load fails
 
-The Load report distinguishes failed, blocked and pending work. Correct the reported data, code, runtime or permission condition, then preview and rerun the intended item boundary:
+The Load report distinguishes failed, pruned and pending work. Correct the reported data, code, runtime or permission condition, then preview and rerun the intended item boundary:
 
 ```bash
 weaver load \
@@ -44,7 +44,7 @@ weaver load \
   --workspace-config workspace-development.yml
 ```
 
-A retry is a new Load against the state the previous run left. If you changed source during the correction, Build it first. Without fault tolerance, the first execution failure stops new scheduling; completed work remains applied. See [Recover failed work](../recovery/index.md) for stale catch-up and deliberate Table reconstruction.
+A retry is a new Load against the state the previous run left. If you changed source during the correction, Build it first. Without fault tolerance, the first execution failure stops new scheduling; completed work remains applied. With it, work beneath a failure runs on the failed load's last published state or is pruned, according to that load's `Fault tolerance`. See [Recover failed work](../recovery/index.md) for stale catch-up and deliberate Table reconstruction.
 
 ## Test cannot run
 
@@ -77,7 +77,7 @@ A rebuilt Table or Folder remains Pending until Load settles. A rebuilt validati
 
 Read the section and finding that caused Red:
 
-- **Load**: correct the failed or blocked work, then rerun the intended Load boundary.
+- **Load**: correct the failed or blocked work, then rerun the intended Load boundary. A load beneath a failure is Amber until the failed load succeeds and it runs again.
 - **Tests**: correct the data or validation expectation, then rerun Test.
 - **Build**: reconcile the source and physical installation with Build; missing or contradictory catalogue state is not repaired by Load or Test.
 

@@ -921,6 +921,11 @@
           "required": false
         },
         {
+          "help": "Check the source and show what each destination loses and gains.",
+          "invocation": "--dry-run",
+          "required": false
+        },
+        {
           "help": "Authorise emptying the destinations without asking.",
           "invocation": "--yes",
           "required": false
@@ -937,7 +942,7 @@
         }
       ],
       "positionals": [],
-      "synopsis": "weaver mirror [-h] [--item ITEM[=TARGET]] [--no-item] [--mirror CATALOGUE] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [--yes] [--json] [--non-interactive]"
+      "synopsis": "weaver mirror [-h] [--item ITEM[=TARGET]] [--no-item] [--mirror CATALOGUE] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [--dry-run] [--yes] [--json] [--non-interactive]"
     },
     {
       "command": "session",

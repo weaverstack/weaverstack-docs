@@ -12,7 +12,7 @@ The plan also counts the runtime rows the unbind removes, per catalogue table, w
 
 ## Confirmation and execution
 
-The CLI displays the settled plan. It asks for confirmation if at least one selected item still exists in Fabric; claims for absent targets alone do not require it. Review and confirm the scope if correct. In unattended execution use `--yes` when authorisation is required. `--dry-run` returns the plan, including the runtime row counts, without deleting anything.
+The CLI displays the settled plan in the [shared dry-run frame](../cli.md#dry-runs), and shows the same plan before confirmation. It asks for confirmation if at least one selected item still exists in Fabric; claims for absent targets alone do not require it. Review and confirm the scope if correct. In unattended execution use `--yes` when authorisation is required. `--dry-run` returns the plan, including the runtime row counts and the history kept, without deleting anything. The history count is read in the same query and is not in the JSON plan.
 
 Execution removes selected installation, certification, dictionary, dependency, semantic metadata and operational-state claims through catalogue DML. Runtime rows are removed as follows:
 

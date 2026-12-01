@@ -2,7 +2,9 @@
 
 Operations return frozen result and report values. Import every type on this page from `weaver`; nested implementation types named in annotations are not additional public import paths.
 
-The constructors below describe the returned shape and are useful in tests. Normal application code receives these values from the corresponding operation. Use `report()` for a consistent Notebook display. It delegates to the result's existing representation; existing `to_mapping()` and `as_dict()` names remain unchanged. These representations do not promise a version-independent JSON schema. See [How Weaver works](../../getting-started/how-weaver-works/index.md) for lifecycle semantics and the operation's [CLI reference](../cli.md) for command behaviour.
+The constructors below describe the returned shape and are useful in tests. Normal application code receives these values from the corresponding operation.
+
+A dry run's result has `summary()`, which returns the same text the CLI prints for `--dry-run`, in the [shared dry-run frame](../cli.md#dry-runs); `str()` of a dry-run result returns it too. This holds for `initialise`, `build` (through `result.preview.summary()`), `load`, `test`, `wipe`, `unbind`, `mirror` and `deploy_catalogue_dashboard`. Use `report()` for a consistent Notebook display. It delegates to the result's existing representation; existing `to_mapping()` and `as_dict()` names remain unchanged. These representations do not promise a version-independent JSON schema. See [How Weaver works](../../getting-started/how-weaver-works/index.md) for lifecycle semantics and the operation's [CLI reference](../cli.md) for command behaviour.
 
 <!-- BEGIN GENERATED PYTHON -->
 
@@ -72,10 +74,13 @@ InitialiseReport(
     environment_publication: str = "deferred",
     environment_definition: str = "written",
     builds: tuple[str, ...] = ("build",),
+    catalogue_configured: bool = True,
+    guidance: tuple[str, ...] = (),
+    publish_requested: bool = False,
 )
 ```
 
-Returned by `initialise()`. `resources` reports requested Fabric items; `files` lists generated or planned project paths. `created` contains `Role/Name` strings for created resources. `succeeded` is always `True` for a returned report because initialisation raises instead of returning a failed report. `next_commands` supplies the standard workflow, build, load, test, and health commands. `to_mapping()` includes these derived fields.
+Returned by `initialise()`. `resources` reports requested Fabric items; `files` lists generated or planned project paths. `created` contains `Role/Name` strings for created resources. `succeeded` is always `True` for a returned report because initialisation raises instead of returning a failed report. `next_commands` supplies the standard workflow, build, load, test, and health commands. `to_mapping()` includes these derived fields. `publish_requested` records `--publish-environment` for a dry run's text and is not in `to_mapping()`.
 
 See [`weaver initialise`](../cli/initialise.md) for creation and dry-run behaviour.
 
@@ -100,7 +105,7 @@ BuildResult(
 )
 ```
 
-Returned by `build()`. `installation` distinguishes installed execution from preview/bundle-only preparation. `dry_run` identifies preview and `preview.to_mapping()` contains the canonical read-only plan. `report_path` retains a direct Build installation report outside the temporary bundle. `bundle_path` is populated for a retained bundle and otherwise `None`. `succeeded` is true only when `status == "succeeded"`.
+Returned by `build()`. `installation` distinguishes installed execution from preview/bundle-only preparation. `dry_run` identifies preview; `preview.to_mapping()` contains the canonical read-only plan and `preview.summary()` its text. `report_path` retains a direct Build installation report outside the temporary bundle. `bundle_path` is populated for a retained bundle and otherwise `None`. `succeeded` is true only when `status == "succeeded"`.
 
 Each value in `errors` exposes `action_id`, `error_type`, `message`, `artefact`, and `source_path`. `selection` and `installation_report` retain detailed in-memory evidence but are omitted by `to_mapping()`; the mapping contains source, items, bundle identity, installation mode, path, status and errors. It adds action counts/report path when an installation report exists and `dry_run`/`preview` for a read-only preview.
 
@@ -137,7 +142,7 @@ MirrorResult(
 )
 ```
 
-Returned after `mirror()` completes. `wiped` names emptied destinations in execution order. `copied` maps catalogue table names to copied row counts, and `rows` is their sum. `uncopied` names historical catalogue tables rebuilt without copied rows. `items` names mirrored logical items; `mirrored` carries each item's source, target, and operation-specific counts. `to_mapping()` converts tuples and mappings to transport shapes.
+Returned after `mirror()` completes. `mirror(..., dry_run=True)` instead stops after checking the source and returns a preview, which is not exported from `weaver`: `summary()` gives the plan text, and `to_mapping()` gives the workspace, catalogues, the destinations it would empty, the catalogue tables it would copy and leave uncopied, and each item's relations, with `dry_run: true`. A dry run reads only what `check_mirror()` reads. `wiped` names emptied destinations in execution order. `copied` maps catalogue table names to copied row counts, and `rows` is their sum. `uncopied` names historical catalogue tables rebuilt without copied rows. `items` names mirrored logical items; `mirrored` carries each item's source, target, and operation-specific counts. `to_mapping()` converts tuples and mappings to transport shapes.
 
 See [`weaver mirror`](../cli/mirror.md) and [Development cycle](../../estate/development-cycle.md).
 
@@ -216,10 +221,13 @@ UnbindPlan(
     targets: tuple[WipeTarget, ...],
     installed: Mapping[str, tuple[str, ...]] = {},
     present: frozenset[str] = frozenset(),
+    prune_log: bool = False,
+    runtime_rows: Mapping[str, int] = {},
+    history_rows: Mapping[str, int] = {},
 )
 ```
 
-`installed` lists logical claims by physical target; `present` identifies targets that still exist. `still_in_fabric` returns their typed names. `describe()` shows what is forgotten and the preserved catalogue; `to_mapping()` returns workspace, catalogue and target entries with `target`, `items`, `in_fabric`.
+`installed` lists logical claims by physical target; `present` identifies targets that still exist. `runtime_rows` counts the catalogue rows Unbind removes, by table; `history_rows` counts the Log and LoadStatistic rows it keeps, and is not in `to_mapping()`. `still_in_fabric` returns their typed names. `describe()` shows the plan shown before confirmation; `to_mapping()` returns workspace, catalogue and target entries with `target`, `items`, `in_fabric`.
 
 ### `UnbindResult`
 
@@ -231,7 +239,7 @@ UnbindResult(
 )
 ```
 
-Returned by `unbind`. `logical_items` are removed catalogue claims, not deleted physical items. `to_mapping()` adds `unbound` and `dry_run` to the plan mapping. A dry run changes nothing. See [Unbind behaviour](../operation-behaviour/unbind.md).
+Returned by `unbind`. `logical_items` are removed catalogue claims, not deleted physical items. `to_mapping()` adds `unbound` and `dry_run` to the plan mapping. A dry run changes nothing; `summary()` gives its text. See [Unbind behaviour](../operation-behaviour/unbind.md).
 
 ## Load
 
@@ -294,10 +302,12 @@ LoadNodeReport(
     result: LoadResult | SemanticRefreshResult | None = None,
     started_at: str | None = None,
     finished_at: str | None = None,
+    catalogue: str | None = None,
+    write_mode: str | None = None,
 )
 ```
 
-One planned or executed node. `executed` is true only when work touched the target. `succeeded` is true for `succeeded` and dry-run `validated` statuses; a `succeeded_with_rejects` node is not cleanly successful. `result` carries primitive row counts or semantic refresh evidence; model refresh has no invented row counts. `to_mapping()` and `from_mapping(payload)` round-trip the report shape.
+One planned or executed node. `executed` is true only when work touched the target. `succeeded` is true for `succeeded` and dry-run `validated` statuses; a `succeeded_with_rejects` node is not cleanly successful. `status` is `pruned` for a node a failure upstream kept out of the run. `write_mode` is `replace`, `sync`, `merge`, `append` or `static` for a Table or Folder load, and `None` otherwise; see [Load dry run](../operation-behaviour/load.md#dry-run). `catalogue` labels the node's catalogue in a run over several. `result` carries primitive row counts or semantic refresh evidence; model refresh has no invented row counts. `to_mapping()` and `from_mapping(payload)` round-trip the report shape.
 
 ### `LoadRunReport`
 
@@ -317,10 +327,13 @@ LoadRunReport(
     started_at: str | None = None,
     finished_at: str | None = None,
     workspace: str | None = None,
+    catalogues: tuple[str, ...] = (),
+    left_out: tuple[str, ...] = (),
+    left_out_reason: str | None = None,
 )
 ```
 
-Returned by `load()`. `requested` preserves the requested item strings. `nodes`, `edges`, and `order` describe the settled run graph. `by_node` maps node IDs to reports. `succeeded` is true for `succeeded` and `succeeded_with_rejects` run statuses. Dry runs use the same shape, with `dry_run=True` and no execution evidence. `to_mapping()` and `from_mapping(payload)` round-trip the report.
+Returned by `load()`. `requested` preserves the requested item strings. `nodes`, `edges`, and `order` describe the settled run graph. `by_node` maps node IDs to reports. `succeeded` is true for `succeeded` and `succeeded_with_rejects` run statuses. Dry runs use the same shape, with `dry_run=True` and no execution evidence; `left_out` and `left_out_reason` record what the selection left out, and `summary()` gives the plan text. `to_mapping()` and `from_mapping(payload)` round-trip the report.
 
 See [`weaver load`](../cli/load.md), [Incremental loading](../incremental-loading.md), and [Fault tolerance](../../estate/recovery/fault-tolerance.md).
 
@@ -356,10 +369,13 @@ ValidationRunReport(
     workflow_id: str | None = None,
     started_at: str | None = None,
     finished_at: str | None = None,
+    catalogues: tuple[str, ...] = (),
+    dry_run: bool = False,
+    workspace: str | None = None,
 )
 ```
 
-Returned by `test()`. `succeeded` is true for `passed` and `planned`. `failed_nodes` and `invalid_nodes` filter the two unsuccessful status classes. `node(name)` performs a case-insensitive lookup by the trailing logical `Schema.Object` and raises `KeyError` when absent. `totals()` returns planned, executed, passed, failed, and invalid node counts plus missing, unexpected, and violation totals. `to_mapping()` includes those totals; `from_mapping(payload)` reconstructs the report.
+Returned by `test()`. `dry_run` and `workspace` serve `summary()` and are not in `to_mapping()`. `succeeded` is true for `passed` and `planned`. `failed_nodes` and `invalid_nodes` filter the two unsuccessful status classes. `node(name)` performs a case-insensitive lookup by the trailing logical `Schema.Object` and raises `KeyError` when absent. `totals()` returns planned, executed, passed, failed, and invalid node counts plus missing, unexpected, and violation totals. `to_mapping()` includes those totals; `from_mapping(payload)` reconstructs the report.
 
 See [`weaver test`](../cli/test.md) and [Add Tests and Assumptions](../../warehouse/tests.md).
 
@@ -384,7 +400,7 @@ HealthFinding(
 )
 ```
 
-One health finding. `severity` is `green`, `amber`, or `red`; `status` is the underlying runtime status when available. `detail` is the scrubbed, capped evidence the catalogue recorded about the finding, or `None`; see [finding detail](../operation-behaviour/health.md#finding-detail). `FindingDetail` is not exported from `weaver`; read it through `detail.to_mapping()` or the finding's own `to_mapping()`. `sort_key` orders worse findings first, then by code, target, and object. `to_mapping()` emits ISO datetime strings.
+One health finding. `severity` is `green`, `amber`, or `red`; `status` is the underlying runtime status when available. `detail` is the capped evidence the catalogue recorded about the finding, as it was recorded, or `None`; see [finding detail](../operation-behaviour/health.md#finding-detail). `FindingDetail` is not exported from `weaver`; read it through `detail.to_mapping()` or the finding's own `to_mapping()`. `sort_key` orders worse findings first, then by code, target, and object. `to_mapping()` emits ISO datetime strings.
 
 ### `HealthSection`
 

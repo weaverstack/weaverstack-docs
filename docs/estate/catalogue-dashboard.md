@@ -91,7 +91,7 @@ catalogue_dashboard: Catalogue Dashboard
 ```
 
 - A name that `targets:` deploys a model or Report to is refused, and so is an existing model or Report of that name that is not a Catalogue Dashboard.
-- `--dry-run` reads the catalogues and resolves the Dashboard's items, and changes nothing.
+- `--dry-run` reads the catalogues, says whether the model and Report would be created or updated, and changes nothing. In Import mode it also warns when an update would clear the model's imported data.
 - Run the command again after upgrading Weaver. It replaces the model and Report definitions, so save your own changes under another name.
 - To remove the Dashboard, delete its SemanticModel and Report in Fabric.
 

@@ -2,25 +2,38 @@
 
 Fault tolerance controls what Weaver attempts after part of an operation fails. It does not make failed work successful, erase completed work or turn an operation into a transaction.
 
-Weaver distinguishes three kinds of remaining work:
+A fault is anything that keeps a load from publishing everything it staged: an error, a stability breach, or rejected rows or files. Two decisions follow from it, and Weaver keeps them apart:
 
-- **blocked work** cannot proceed because required upstream work did not establish usable state;
+- **thresholds** on each Table and Folder decide whether that one object publishes; and
+- **fault tolerance** decides what its failure does to the rest of the run.
+
+Weaver distinguishes three kinds of remaining work after a failure:
+
+- **pruned work** sits beneath the failure and was left out of the run, so nothing was recorded for it;
 - **independent work** does not depend on the failure and may still be able to run;
-- **pending work** was otherwise runnable but was not started after fail-fast execution stopped scheduling new work.
+- **pending work** was otherwise runnable but was not started after the run stopped.
 
 These distinctions describe the state left by an operation, not just its terminal message.
 
-> **Design background:** [The fault-tolerance principle](https://principlesofdataengineering.org/docs/quality-reliability/fault-tolerance/) treats containment as preserving usable work while surfacing failures clearly. Weaver represents that containment through blocked, independent, pending, failed and completed states rather than treating a mixed result as success.
+> **Design background:** [The fault-tolerance principle](https://principlesofdataengineering.org/docs/quality-reliability/fault-tolerance/) treats containment as preserving usable work while surfacing failures clearly. Weaver represents that containment through pruned, independent, pending, failed and completed states rather than treating a mixed result as success.
 
-## Fail-fast and fault-tolerant execution
+## Choose what a failure does
 
-Fail-fast execution stops scheduling otherwise-ready work after the first execution failure. Work downstream of an unsatisfied dependency is blocked; unrelated work that has not started remains pending.
+A Load without `--fault-tolerant` stops at the first failure: nothing new starts, work already running finishes, and any rejected row or file refuses its load.
 
-A fault-tolerant Load keeps scheduling work after a failure. Independent branches can complete, and settled execution failures do not by themselves prevent later selected work from being attempted. Work that could not be resolved or validated before execution still blocks its descendants. Fault tolerance therefore increases the amount of useful work attempted; it does not remove dependency or validity boundaries.
+A fault-tolerant Load lets each Table and Folder say what its own failure does, with `Fault tolerance`:
 
-The final operation still reports the failure. A run in which some work succeeded and some failed or was blocked leaves partial state rather than being converted into success.
+- **`continue`**, the default when nothing is declared: its readers run on what it last published, and the run report names each one that did. Use it when yesterday's data is still useful to the readers.
+- **`block`**: everything beneath it is left out of the run, and independent branches complete. Use it when readers must not publish anything built on a failed input, such as a ledger or a regulatory return.
+- **`stop`**: nothing new starts anywhere in the run. Use it for a load whose failure means the rest of the run is not worth doing.
 
-Fault tolerance also applies within supported Table and Folder loads when incoming rows or files can be rejected while accepted input is published. That is separate from graph continuation: a target-invalidating change or another non-recoverable condition can still fail the individual load. The [Load reference](../../reference/operation-behaviour/load.md) defines the exact distinction.
+The run option can make a declaration stricter, never looser. A failed endpoint refresh or OneLake publication, or work that could not be resolved, always keeps its readers out, because they would read data that is not there. Tests and Assumptions are never left out; they check the data as its loads last published it, which is how a failure shows up as a finding.
+
+The final operation still reports the failure. A run in which some work succeeded and some failed or was pruned leaves partial state rather than being converted into success. Health shows a pruned chain as Amber, naming the failed load it waits on.
+
+## Thresholds decide whether one object publishes
+
+Within a load, rejected rows or files are kept with their reasons. A fault-tolerant load publishes the rest unless the rejects are more than the object's `Reject percentage threshold` of what it staged (5% by default); over it, the load writes nothing and fails. Delete and update thresholds refuse a load that would change too much of an established Table. A target-invalidating change or another non-recoverable condition fails the load whatever the run option. See [rejected data and thresholds](partial-failures.md) and the [Load reference](../../reference/operation-behaviour/load.md#rejects-and-thresholds) for the exact rules.
 
 ## Policies belong to operations
 

@@ -6,15 +6,15 @@ A Load can encounter failure at three different levels: one execution node, work
 
 An item-wide Load runs the installed dependency graph. When a node fails after its work has been resolved and dispatched, the target and catalogue may already contain effects from that attempt. Earlier nodes also remain completed. Weaver does not roll the operation back as one transaction.
 
-The execution policy you choose decides what Weaver attempts next:
+The run option and the failed object's `Fault tolerance` decide what Weaver attempts next:
 
-- fail-fast execution stops scheduling otherwise-ready nodes;
-- fault-tolerant execution continues independent selected branches; and
-- fault-tolerant execution may attempt a selected descendant after an upstream execution failure has settled.
+- without fault tolerance, no new node starts;
+- with fault tolerance, independent selected branches continue; and
+- beneath the failure, readers run on its last published state (`continue`), are left out of the run (`block`), or the whole run stops (`stop`).
 
-That last case is deliberate. The descendant reads the state the failed execution left; Weaver does not pretend that the upstream node succeeded. It is worth choosing only when downstream work can produce useful evidence or useful partial output from that state.
+Reading past a failure is deliberate. The reader sees what the failed load last published; Weaver does not pretend that the upstream node succeeded, and the run report names each reader that did this. Declare `block` on an object whose readers must not publish anything built on its last state.
 
-A node that cannot be resolved or validated before dispatch has a different boundary. Its descendants remain blocked because Weaver has no valid installed work to continue through. Fault tolerance can still run unrelated valid branches.
+A node that cannot be resolved before dispatch, and a failed endpoint refresh or OneLake publication, always keep their readers out, because Weaver has no data to continue through. Fault tolerance can still run unrelated valid branches.
 
 Selection remains in force throughout. Continuation does not add another item, infer extra named work or repair an invalid installed graph. See [Fault tolerance](fault-tolerance.md) for the conceptual model and [Load behaviour](../../reference/operation-behaviour/load.md) for exact selection and outcomes.
 
@@ -22,20 +22,22 @@ Selection remains in force throughout. Continuation does not add another item, i
 
 For supported keyed Tables, Weaver can separate unusable incoming rows from rows eligible for reconciliation. Folder loads similarly separate staged files that do not match the Folder's file key.
 
-Without fault tolerance, any such reject refuses that object's reconciliation before Weaver modifies its target through that path. Reject evidence remains available for diagnosis. With fault tolerance, Weaver excludes the rejected rows or files and can publish the accepted input. A tolerated reject does not make the input valid; it records that only part of the proposed input was applied.
+Without fault tolerance, any such reject refuses that object's reconciliation before Weaver modifies its target through that path. Reject evidence remains available for diagnosis. With fault tolerance, Weaver excludes the rejected rows or files and publishes the accepted input, as long as the rejects are no more than the object's `Reject percentage threshold` of what it staged. The default is 5%: one bad row in 20 is tolerated, one in 10 is not. Over the threshold the load writes nothing and fails, exactly as a stability breach does. A tolerated reject does not make the input valid; it records that only part of the proposed input was applied.
 
-This object-level policy and graph continuation use the same fault-tolerance choice but answer different questions:
+Set the threshold from what a partial result means for that object. `0` suits a Table that must never publish a partial result; a feed that routinely carries a few malformed rows may need more than 5%. Nothing waives the reject threshold for one run: fix the source, or change the declaration and rebuild.
 
-- **input tolerance** decides whether accepted input from one node may be published alongside rejects;
-- **graph continuation** decides which other selected nodes may be attempted after a node failure.
+The reject threshold and graph continuation answer different questions:
 
-A tolerated reject does not block a downstream node. An intolerant reject is a node failure and follows the graph policy.
+- **the threshold** decides whether accepted input from one node may be published alongside rejects;
+- **fault tolerance** decides which other selected nodes may be attempted after a node failure.
+
+A tolerated reject does not hold back a downstream node. A refused load is a node failure and follows its `Fault tolerance`.
 
 ## Stability thresholds guard target-wide change
 
 You can declare limits on a keyed Table for the percentage of established target rows that one load would delete or update, together with the target size at which those limits begin to apply. Weaver calculates the proposed change before target mutation. Weaver refuses a change over an active limit without applying the proposed target change through that path.
 
-Stability checks are not row-rejection rules. Fault tolerance does not waive them, and Weaver also refuses an incremental change that would leave a declared unique key invalid, regardless of the fault-tolerance setting. You can waive the stability limits for one run to permit an intended large update/deletion. At the invocation level, `--ignore-stability-threshold` reaches only the selected Load work and waives its declared update/delete percentage limits; it does not change the stored declarations, key checks, selection, bookmarks or fault-tolerance policy.
+Stability checks are not row-rejection rules, and `Stability row threshold` does not gate the reject threshold. Fault tolerance does not waive them, and Weaver also refuses an incremental change that would leave a declared unique key invalid, regardless of the fault-tolerance setting. You can waive the stability limits for one run to permit an intended large update/deletion. At the invocation level, `--ignore-stability-threshold` reaches only the selected Load work and waives its declared update/delete percentage limits; it does not change the stored declarations, key checks, selection, bookmarks or fault-tolerance policy.
 
 > **Design background:** [Load mechanics](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-mechanics/) frames staging, comparison with the current target, rejects and stability thresholds as separate controls over proposed change. Weaver applies those ideas through the reject and threshold behaviours described here; the reference pages define its exact mechanics.
 
@@ -57,10 +59,10 @@ After a mixed run, inspect each affected branch rather than reading only the top
 
 1. identify work that completed and may have changed data;
 2. distinguish execution failures from work that could not be resolved;
-3. find dependants that were blocked and independent work that was never scheduled;
+3. find dependants that were pruned and independent work that was never started;
 4. inspect reject evidence and target contents for nodes that accepted only part of their input; and
 5. use Health and catalogue history to decide what is failed, stale or still established.
 
-Bookmarks advance only after clean successful loads. A tolerated reject can publish accepted data without advancing the bookmark, so a later run still starts from the last clean boundary. A failed or blocked node likewise leaves its recorded state available for recovery.
+Bookmarks advance only after clean successful loads. A tolerated reject can publish accepted data without advancing the bookmark, so a later run still starts from the last clean boundary. A failed node likewise leaves its recorded state available for recovery, and a pruned node keeps the state its last load recorded.
 
 Recovery is a new operation against this partial estate: you correct the source, declaration, credentials or platform condition, then rerun the appropriate scope. Weaver does not resume an invisible transaction or automatically undo useful work from independent branches. See [Fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) for the exact node and run terms used in reports.

@@ -121,6 +121,8 @@ The generated inventory includes every physical column, including audit columns.
 | `Is incremental` | `bit` | nullable | Whether load accumulates rows rather than replacing them. |
 | `Is static` | `bit` | nullable | Whether the object is loaded once rather than refreshed. |
 | `Prohibit rebuild` | `bit` | nullable | Whether build may drop and recreate this object. |
+| `Reject percentage threshold` | `bigint` | nullable | The largest percentage of staged files a fault-tolerant load may reject and still publish the rest; over it the folder is left unchanged. Null where nothing is loaded. |
+| `Fault tolerance` | `varchar(128)` | nullable | What a failed load does to the rest of the run: continue runs its dependants on its last published state, block leaves everything beneath it out of the run, stop starts no new work. Null where it was not declared, so the run decides, or where nothing is loaded. |
 | `Signature` | `varchar(128)` | required | Content hash of the object's source file, so a change can be detected. |
 | `Row insert datetime` | `datetime2(6)` | required | UTC row audit timestamp |
 | `Row update datetime` | `datetime2(6)` | required | UTC row audit timestamp |
@@ -504,6 +506,11 @@ The generated inventory includes every physical column, including audit columns.
 | `Is incremental` | `bit` | nullable | Whether load accumulates rows rather than replacing them. |
 | `Is static` | `bit` | nullable | Whether the object is loaded once rather than refreshed. |
 | `Prohibit rebuild` | `bit` | nullable | Whether build may drop and recreate this object. |
+| `Delete percentage threshold` | `bigint` | nullable | The largest percentage of the target's rows a load may delete before it refuses. Null where nothing is loaded. |
+| `Update percentage threshold` | `bigint` | nullable | The largest percentage of the target's rows a load may update before it refuses. Null where nothing is loaded. |
+| `Stability row threshold` | `bigint` | nullable | How many rows the target holds before the delete and update thresholds apply. Null where nothing is loaded. |
+| `Reject percentage threshold` | `bigint` | nullable | The largest percentage of staged rows a fault-tolerant load may reject and still publish the rest; over it the table is left unchanged. Null where nothing is loaded. |
+| `Fault tolerance` | `varchar(128)` | nullable | What a failed load does to the rest of the run: continue runs its dependants on its last published state, block leaves everything beneath it out of the run, stop starts no new work. Null where it was not declared, so the run decides, or where nothing is loaded. |
 | `Signature` | `varchar(128)` | required | Content hash of the object's source file, so a change can be detected. |
 | `Row insert datetime` | `datetime2(6)` | required | UTC row audit timestamp |
 | `Row update datetime` | `datetime2(6)` | required | UTC row audit timestamp |
@@ -580,4 +587,4 @@ For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Book
 
 Read-only SQL over `_` is the supported inspection path. Direct writes, triggers, replacement procedures, or dependencies on Weaver's statement ordering are not supported.
 
-The catalogue has no schema-version row. Weaver checks the tables, columns, and stored vocabulary needed by an operation. A missing catalogue can be bootstrapped; state that cannot be interpreted or reconciled within the operation's authority is rejected. Some specifically introduced tables can be added by Build, but there is no general migration or cross-version compatibility promise for the inventory documented here.
+The catalogue has no schema-version row. Weaver checks the tables, columns, and stored vocabulary needed by an operation. A missing catalogue can be bootstrapped; state that cannot be interpreted or reconciled within the operation's authority is rejected. Some specifically introduced tables and columns can be added by Build to an older catalogue in place, such as the threshold and `Fault tolerance` columns of `_.TableDictionary` and `_.FolderDictionary`, but there is no general migration or cross-version compatibility promise for the inventory documented here.

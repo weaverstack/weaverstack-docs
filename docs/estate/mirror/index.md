@@ -22,7 +22,13 @@ targets:
 
 `mirror` names the source catalogue; `catalogue` and `targets` name the destinations. The source physical item, `Operations`, comes from the source catalogue's recorded binding, not from this file. Only the items listed under `targets` are rebound to development copies.
 
-In the Terminal, Weaver shows the source catalogue, destination catalogue and each target mapping, then asks once before emptying the destinations. Compare the plan with the names above; answer `y` only if they match. Declining changes nothing. In a Notebook, review the plan in the first cell before running the second. Mirror has no dry-run mode.
+Preview the mirror first. The dry run checks the source catalogue and shows what each destination loses, what it borrows from the source and what is kept, without changing anything:
+
+```bash
+weaver mirror --dry-run --workspace-config workspace-mirror.yml
+```
+
+In the Terminal, Weaver shows the same plan again and asks once before emptying the destinations. Compare the plan with the names above; answer `y` only if they match. Declining changes nothing. In a Notebook, review `weaver.mirror(..., dry_run=True).summary()` before running the mirror.
 
 Run Mirror:
 
