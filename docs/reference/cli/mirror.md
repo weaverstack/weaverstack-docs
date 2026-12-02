@@ -66,20 +66,20 @@ The destination catalogue is emptied and rebuilt from the source catalogue. Sele
 Mirror plan (dry run) — Workspace Parcel Development
 
 Warehouse/CatalogueDev (catalogue)
-  Dropped, data lost
+  Drop, data lost
     everything in it, emptied first, with its load and test history
-  Created
-    copied from Warehouse/Catalogue: Weaver's record of every item, with its load progress, load and test status
-  Kept
+  Create
+    every item's rows, copied from Warehouse/Catalogue, with their load progress, load and test status
+  Keep
     Warehouse/Catalogue, only read; its load and test history is not copied
 
 Lakehouse/Landing → LandingDev
-  Dropped, data lost
+  Drop, data lost
     everything in LandingDev, emptied first
-  Borrowed (read from the source in place)
+  Borrow from the source
     2 tables, as shortcuts to Landing
     1 folder, as shortcuts to Landing
-  Kept
+  Keep
     Lakehouse/Landing, which is only read
 
 Run weaver mirror without --dry-run to mirror; --yes skips the confirmation.

@@ -96,14 +96,14 @@ Human output lists each item as existing or created, states Environment publicat
 Initialise plan (dry run) — Workspace Parcel Development
 
 Fabric items
-  Created
+  Create
     1 Lakehouse: Landing
-  Kept
+  Keep
     Catalogue (already exists)
     Environment Weaver (already exists)
 
 Project files in ./parcel
-  Created
+  Create
     8 files: Environment/Weaver.Environment/.platform, Environment/Weaver.Environment/Libraries/PublicLibraries/environment.yml, Lakehouse/Landing/Files/.gitkeep, Lakehouse/Landing/Tables/.gitkeep, PowerBI/.gitkeep, README.md, workflow.yml, workspace-config.yml
 
 Environment Weaver is not published now; run weaver initialise --publish-environment (or publish later with weaver fabric environment publish).
