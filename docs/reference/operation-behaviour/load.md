@@ -31,25 +31,25 @@ A dependency cycle is not rejected. Load places the members of each cycle in a f
 
 Dry-run nodes are `validated`, `invalid` or `blocked`. The report is `succeeded` only when the plan validates; an empty stale plan also succeeds. Otherwise it is `invalid`. A reload dry run validates the Table-only restriction without resetting or emptying anything.
 
-The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Loaded** and semantic models under **Refreshed**. Each group says what a load does to the data already there, from the object's write mode, and each object names the loads it waits for:
+The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Load** and semantic models under **Refresh**, where Power BI reloads the model's data. Each object names the loads it waits for:
 
 ```text
 Load plan (dry run) — Workspace Parcel Development
 
 Lakehouse/Landing → Landing_Dev
-  Loaded
-    1 folder, new files added
+  Load
+    1 folder
       Parcel.Manifest
-    1 table, matched on key; rows gone from the source are deleted
+    1 table
       Parcel.Event (after Parcel.Manifest)
 
 Warehouse/Operations → Operations_Dev
-  Loaded
-    1 table, merged on key
+  Load
+    1 table
       Parcel.CurrentStatus (after Lakehouse/Landing)
 
 Totals
-  Loaded      3
+  Load      3
 
 Warehouse/Operations waits for the SQL endpoint of Landing_Dev to refresh.
 
@@ -58,15 +58,31 @@ Nothing was changed.
 --json gives every action.
 ```
 
-| Write mode | Declaration | Shown as |
-| --- | --- | --- |
-| `replace` | No primary key, not incremental (a non-incremental Folder) | replaced each load |
-| `sync` | Primary key, not incremental | matched on key; rows gone from the source are deleted |
-| `merge` | Primary key, incremental | merged on key |
-| `append` | No primary key, incremental (an incremental Folder) | new rows appended; new files added for a Folder |
-| `static` | `Static: true` | loaded once only |
+Endpoint refreshes and OneLake publications are not listed as work; a note names each wait. `--stale` counts what it leaves out as up to date; `--name`, `--ancestors` and `--descendants` count what they leave out as not selected.
 
-Endpoint refreshes and OneLake publications are not listed as work; a note names each wait. With `--reload`, every selected Table is also under **Dropped, data lost** ("emptied and reloaded from the start"), and a warning says that its rows and load progress are lost. `--stale` counts what it leaves out as up to date; `--name`, `--ancestors` and `--descendants` count what they leave out as not selected. `--json` returns the full report, in which each node carries its `write_mode`.
+With `--reload`, each selected Table is listed once, under **Drop, data lost**, as emptied and reloaded from the start, with the loads it waits for. A warning says that its rows and load progress are lost:
+
+```text
+Load plan (dry run) — Workspace Parcel Development
+
+Lakehouse/Landing → Landing_Dev
+  Drop, data lost
+    1 table, emptied and reloaded from the start
+      Parcel.Event
+
+--reload empties every selected table and resets its load progress, so each loads again from the start of its source. The rows there now are lost.
+
+Totals
+  Drop, data lost      1
+
+1 object left out (not selected).
+
+Run weaver load --reload without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
+```
+
+`--json` returns the full report.
 
 ## Execution
 

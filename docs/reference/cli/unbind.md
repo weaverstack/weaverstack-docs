@@ -9,29 +9,29 @@ weaver unbind Report/Parcel_Report_Dev --dry-run --workspace-config workspace-de
 weaver unbind Report/Parcel_Report_Dev --workspace-config workspace-dev.yml
 ```
 
-The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), shows each item as logical → physical and whether it is still in Fabric. Weaver's record of it, its load progress and its load and test status are dropped as definition only; the item and its data are kept, and so is its history, with the number of Log entries and load statistics `--prune-log` would remove:
+The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), shows each item as logical → physical and whether it is still in Fabric. The item's rows in the catalogue, its load progress and its load and test status are dropped as definition only. The item and its data are kept but no longer declared, and its history is kept too, with the number of Log entries and load statistics `--prune-log` would remove:
 
 ```text
 Unbind plan (dry run) — Workspace Parcel Development
 
 Lakehouse/Landing → Landing_Dev (still in Fabric)
-  Dropped, definition only
-    Weaver's record of it
+  Drop, definition only
+    its rows in Warehouse/Catalogue
     1 load progress record, the next load starts from scratch
     1 load status
-  Kept
-    the Lakehouse and all its data; Weaver stops managing it
+  Keep
+    the Lakehouse and all its data; it is no longer declared
     2 log entries, --prune-log removes them
     1 load statistic, --prune-log removes them
 
-Nothing in Fabric changes; only the catalogue's record does.
+Only rows in Warehouse/Catalogue change; the items themselves are not touched.
 
 Run weaver unbind without --dry-run to unbind these items; --yes skips the confirmation for an item still in Fabric.
 Nothing was changed.
 --json gives every action.
 ```
 
-With `--prune-log`, the history moves under **Dropped, data lost**. Unbind removes the items' current runtime state in `_.Bookmark`, `_.LoadStatus` and `_.TestStatus` and keeps their `_.Log` and `_.LoadStatistic` history; `--prune-log` removes that history too. `--json` reports the counts as `runtime_rows` and the choice as `prune_log`. Review it and confirm if correct; decline otherwise. Confirmation is required when any selected target still exists. Removing only claims for absent targets needs no confirmation. `--non-interactive` disables prompts; `--yes` supplies authorisation. A dry run changes nothing.
+With `--prune-log`, the history moves under **Drop, data lost**. Unbind removes the items' current runtime state in `_.Bookmark`, `_.LoadStatus` and `_.TestStatus` and keeps their `_.Log` and `_.LoadStatistic` history; `--prune-log` removes that history too. `--json` reports the counts as `runtime_rows` and the choice as `prune_log`. Review it and confirm if correct; decline otherwise. Confirmation is required when any selected target still exists. Removing only claims for absent targets needs no confirmation. `--non-interactive` disables prompts; `--yes` supplies authorisation. A dry run changes nothing.
 
 The catalogue itself cannot be unbound. An unclaimed target is an error. Claim removal does not make a later Build adopt the retained physical definition or data.
 

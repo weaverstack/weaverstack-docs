@@ -143,12 +143,12 @@ Only `health` currently includes a top-level `format_version` (`3`). A `build` r
 
 `order[]` contains node IDs and `edges[]` contains two-element node-ID arrays. `nodes[]` has:
 
-- `node_id`, nullable `logical_id`, `physical_target`, `primitive_kind`, nullable `write_mode`, and nullable `dispatch_location`;
+- `node_id`, nullable `logical_id`, `physical_target`, `primitive_kind`, and nullable `dispatch_location`;
 - `status`, `executed`, nullable `started_at`, and nullable `finished_at`;
 - nullable `rows`; and
 - `messages[]`.
 
-`write_mode` says what a Table or Folder load does to the data already there: `replace`, `sync` (matched on key; rows gone from the source are deleted), `merge`, `append` or `static`. It is null for endpoint refreshes, OneLake publication waits and semantic models. An execution `status` is one of `pending`, `succeeded`, `succeeded_with_rejects`, `failed`, `pruned` or `skipped`. A `pruned` node was left out beneath a failure and carries a `dependency_pruned` message naming the failed node; nothing was recorded for it in the catalogue. `totals` counts nodes by status, with `planned` and `executed`.
+An execution `status` is one of `pending`, `succeeded`, `succeeded_with_rejects`, `failed`, `pruned` or `skipped`. A `pruned` node was left out beneath a failure and carries a `dependency_pruned` message naming the failed node; nothing was recorded for it in the catalogue. `totals` counts nodes by status, with `planned` and `executed`.
 
 When present, `rows` is primitive result evidence. Data loads carry row counts; semantic refresh carries refresh evidence without invented row counts. Message objects currently carry `code`, `severity`, and `message`, with optional context fields supplied by the run representation. Status vocabulary differs between execution and dry run; do not infer another command's status set from it.
 

@@ -76,25 +76,22 @@ Human dry-run output uses the [shared dry-run frame](../cli.md#dry-runs):
 Wipe plan (dry run) — Workspace Parcel Development
 
 Lakehouse/Landing → Landing_Dev
-  Dropped, data lost
+  Drop, data lost
     2 tables
     1 folder
-  Dropped, definition only
+  Drop, definition only
     1 table shortcut, source data kept
-  Kept
-    the dbo schema and anything in it, which Fabric owns
-  Weaver runtime: 4 objects emptied
 
 Warehouse/Catalogue (catalogue, emptied last)
-  Dropped, data lost
-    all load and test history, and Weaver's record of every item; the next build starts as a first build
+  Drop, data lost
+    every item's rows in Warehouse/Catalogue, with all load and test history; the next build starts as a first build
 
 Run weaver wipe without --dry-run to empty these items; --yes skips the confirmation.
 Nothing was changed.
 --json gives every action.
 ```
 
-A Warehouse is described rather than counted. A semantic model keeps its item, and the parts of its definition that are dropped are counted by kind. With `--unbind`, the catalogue is kept, and the plan says which records and load state are dropped and that history stays. Human execution output shows the same plan, without the dry-run lines, before mutation, then reports one outcome per physical item.
+A Warehouse is described rather than counted. A semantic model keeps its item, and the parts of its definition that are dropped are counted by kind. With `--unbind`, the catalogue is kept, and the plan says that the items' rows in it and their load state are dropped and that their history stays. Human execution output shows the same plan, without the dry-run lines, before mutation, then reports one outcome per physical item.
 
 `--json --dry-run` writes one plan document to stdout. `--json --yes` writes one result document that includes the plan and item outcomes. Treat these as command output, not as a versioned schema guarantee.
 

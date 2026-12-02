@@ -187,28 +187,26 @@ Each command's reference page notes whether it supports `--json` (or always outp
 Build plan (dry run) — Workspace Parcel Development
 
 Lakehouse/Landing → Landing_Dev
-  Dropped, data lost
+  Drop, data lost
     1 table, recreated empty for the next load to refill
       Parcel.Event
-  Updated
+  Update
     1 view
       Parcel.InTransit
-  Weaver runtime: 6 objects refreshed
 
 Warehouse/Operations → Operations_Dev
-  Dropped, definition only
+  Drop, definition only
     1 procedure
       Parcel.OldReport
-  Created
+  Create
     1 table
       Parcel.DepotSummary
-  Weaver runtime: 4 objects refreshed
 
 Totals
-  Dropped, data lost            1
-  Dropped, definition only      1
-  Created                       1
-  Updated                       1
+  Drop, data lost            1
+  Drop, definition only      1
+  Create                     1
+  Update                     1
 
 12 objects left out (unchanged or not selected).
 
@@ -219,26 +217,27 @@ Nothing was changed.
 
 - The heading names the command and workspace.
 - Each item is shown as its logical name → its physical Fabric item.
-- Under each item, changes are grouped by what happens to them. Each group starts with a count per kind of object, with any detail that changes what it means, then lists at most 10 names and "and N more".
-- Weaver's own objects in the `_` schema collapse to one line per item, such as `Weaver runtime: 6 objects refreshed`.
-- Warnings a reader must see first come next, then the totals, notes such as what the selection left out, and the command that applies the plan.
+- Under each item, changes are grouped by what the command does to them. Each group starts with a count per kind of object, with any detail that changes what it means, then lists at most 10 names and "and N more".
+- Weaver's own objects in the `_` schema are not listed; `--json` carries them. A Build that changes only those objects says `No changes to the project's objects.`, and one that changes nothing says `No changes.`
+- Warnings a reader must see first come next, then the totals, notes such as what the selection left out, and the command that applies the plan. A total of zero is not printed.
 - Every dry run ends `Nothing was changed.` and `--json gives every action.`
 
 The groups always appear in this order:
 
 | Group | Meaning |
 | --- | --- |
-| Dropped, data lost | Removed or emptied, with its rows or files. A Build that recreates a Table or Folder says so; the next Load refills it. |
-| Dropped, definition only | Removed with no data lost: a View, procedure, file, schema or catalogue record, or a Shortcut whose source data is kept. |
-| Created | Added. |
-| Updated | A definition replaced or refreshed while its content is kept. Where a semantic model is redeployed, the group says Fabric may clear its data until the next refresh. |
-| Loaded | Loaded by `weaver load`, with what the load does to the data already there. |
-| Refreshed | A semantic model Fabric refreshes. |
+| Drop, data lost | Removed or emptied, with its rows or files. A Build that recreates a Table or Folder says so; the next Load refills it. |
+| Drop, definition only | Removed with no data lost: a View, procedure, file, schema or rows in the catalogue, or a Shortcut whose source data is kept. |
+| Create | Added. |
+| Update | A definition replaced or refreshed while its content is kept. Where a semantic model is redeployed, the group says Power BI may clear model data until the next refresh. |
+| Load | Loaded by `weaver load`, with the loads each object waits for. |
+| Refresh | A semantic model whose data Power BI reloads. |
 | Run | A Test or Assumption `weaver test` runs. |
-| Materialised (source kept) | A borrowed object copied into the destination; the source is kept. |
-| Borrowed (read from the source in place) | Read from a mirror's source through Shortcuts or Views. |
-| Kept | Left as it is, such as the item and its data when Unbind removes Weaver's record of it. |
-| Protected | Kept by `Prohibit rebuild`. A removal that would reach one is a warning. |
+| Materialise (source kept) | A borrowed object copied into the destination; the source is kept. |
+| Borrow from the source | Read from a mirror's source in place, through Shortcuts or Views. |
+| Keep | Left as it is, such as the item and its data when it is unbound and no longer declared. |
+
+A `Prohibit rebuild` object a Build would otherwise rebuild is under **Keep**, with the detail `Prohibit rebuild`. One that a removal reaches stays in its **Drop** group, listed first as `Name (Prohibit rebuild)`.
 
 `wipe`, `unbind` and `mirror` show the same plan before they ask for confirmation, without "(dry run)" in the heading and without the two closing lines. `--json` writes each command's full document instead of this text; see [JSON output](ai-agents.md#json-output). In Python, each dry-run result's `summary()` returns this text; see [Python results](python/results.md).
 

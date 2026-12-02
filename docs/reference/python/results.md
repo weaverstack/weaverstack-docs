@@ -303,11 +303,10 @@ LoadNodeReport(
     started_at: str | None = None,
     finished_at: str | None = None,
     catalogue: str | None = None,
-    write_mode: str | None = None,
 )
 ```
 
-One planned or executed node. `executed` is true only when work touched the target. `succeeded` is true for `succeeded` and dry-run `validated` statuses; a `succeeded_with_rejects` node is not cleanly successful. `status` is `pruned` for a node a failure upstream kept out of the run. `write_mode` is `replace`, `sync`, `merge`, `append` or `static` for a Table or Folder load, and `None` otherwise; see [Load dry run](../operation-behaviour/load.md#dry-run). `catalogue` labels the node's catalogue in a run over several. `result` carries primitive row counts or semantic refresh evidence; model refresh has no invented row counts. `to_mapping()` and `from_mapping(payload)` round-trip the report shape.
+One planned or executed node. `executed` is true only when work touched the target. `succeeded` is true for `succeeded` and dry-run `validated` statuses; a `succeeded_with_rejects` node is not cleanly successful. `status` is `pruned` for a node a failure upstream kept out of the run. `catalogue` labels the node's catalogue in a run over several. `result` carries primitive row counts or semantic refresh evidence; model refresh has no invented row counts. `to_mapping()` and `from_mapping(payload)` round-trip the report shape.
 
 ### `LoadRunReport`
 
