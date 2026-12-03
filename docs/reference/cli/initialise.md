@@ -90,28 +90,7 @@ The wizard offers None, Parcel or Sales and reviews all choices before making ch
 
 ## Output and exit behaviour
 
-Human output lists each item as existing or created, states Environment publication status, and gives the next lifecycle commands. A dry run uses the [shared dry-run frame](../cli.md#dry-runs), with Fabric items and project files as its two groups. Files already in the folder are counted as kept:
-
-```text
-Initialise plan (dry run) — Workspace Parcel Development
-
-Fabric items
-  Create
-    1 Lakehouse: Landing
-  Keep
-    Catalogue (already exists)
-    Environment Weaver (already exists)
-
-Project files in ./parcel
-  Create
-    8 files: Environment/Weaver.Environment/.platform, Environment/Weaver.Environment/Libraries/PublicLibraries/environment.yml, Lakehouse/Landing/Files/.gitkeep, Lakehouse/Landing/Tables/.gitkeep, PowerBI/.gitkeep, README.md, workflow.yml, workspace-config.yml
-
-Environment Weaver is not published now; run weaver initialise --publish-environment (or publish later with weaver fabric environment publish).
-
-Run weaver initialise without --dry-run to apply this plan.
-Nothing was changed.
---json gives every action.
-```
+Human output lists each item as existing or created, states Environment publication status, and gives the next lifecycle commands. A dry run uses the [shared dry-run frame](../cli.md#dry-runs), with Fabric items and project files as its two groups. Files already in the folder are counted as kept. A note says whether the Environment would be published.
 
 `weaver.initialise(dry_run=True)` returns a report whose `summary()` is the same text.
 

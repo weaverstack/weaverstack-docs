@@ -31,56 +31,48 @@ A dependency cycle is not rejected. Load places the members of each cycle in a f
 
 Dry-run nodes are `validated`, `invalid` or `blocked`. The report is `succeeded` only when the plan validates; an empty stale plan also succeeds. Otherwise it is `invalid`. A reload dry run validates the Table-only restriction without resetting or emptying anything.
 
-The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Load** and semantic models under **Refresh**, where Power BI reloads the model's data. Each object names the loads it waits for:
+The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Load** and semantic models under **Refresh**, where Power BI reloads the model's data. Each object names the loads it waits for. Here two `--name` patterns select three Tables in one Warehouse, and `Exercise.WithinGroupReader` waits for `Exercise.WithinGroup`:
 
-```text
+<!-- cli-capture: {"id": "202-load-named-dry-run", "title": "Load dry run · two names, in dependency order"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Load dry run · two names, in dependency order">
+<figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
+
+  Read catalogue                                                           3.1s
+Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Warehouse/Operations
+
+  Build run graph                                                          0.0s
+  Execute                                                                  0.1s
+<span class="terminal-status-green">✓ Load (dry run)                                                           3.1s</span>
+
 Load plan (dry run) — Workspace Parcel Development
 
-Lakehouse/Landing → Landing_Dev
+Warehouse/Operations → Operations
   Load
-    1 folder
-      Parcel.Manifest
-    1 table
-      Parcel.Event (after Parcel.Manifest)
-
-Warehouse/Operations → Operations_Dev
-  Load
-    1 table
-      Parcel.CurrentStatus (after Lakehouse/Landing)
+    3 tables
+      Exercise.DuplicateKey
+      Exercise.WithinGroup
+      Exercise.WithinGroupReader (after Exercise.WithinGroup)
 
 Totals
   Load      3
 
-Warehouse/Operations waits for the SQL endpoint of Landing_Dev to refresh.
+175 objects left out (not selected).
 
 Run weaver load without --dry-run to apply this plan.
 Nothing was changed.
 --json gives every action.
-```
+</code></pre>
+</figure>
+<!-- /cli-capture -->
 
-Endpoint refreshes and OneLake publications are not listed as work; a note names each wait. `--stale` counts what it leaves out as up to date; `--name`, `--ancestors` and `--descendants` count what they leave out as not selected.
+Endpoint refreshes and OneLake publications are not listed as work; a note names each wait, such as `Warehouse/Operations waits for the SQL endpoint of Landing to refresh.` `--stale` counts what it leaves out as up to date; `--name`, `--ancestors` and `--descendants` count what they leave out as not selected.
 
-With `--reload`, each selected Table is listed once, under **Drop, data lost**, as emptied and reloaded from the start, with the loads it waits for. A warning says that its rows and load progress are lost:
-
-```text
-Load plan (dry run) — Workspace Parcel Development
-
-Lakehouse/Landing → Landing_Dev
-  Drop, data lost
-    1 table, emptied and reloaded from the start
-      Parcel.Event
-
---reload empties every selected table and resets its load progress, so each loads again from the start of its source. The rows there now are lost.
-
-Totals
-  Drop, data lost      1
-
-1 object left out (not selected).
-
-Run weaver load --reload without --dry-run to apply this plan.
-Nothing was changed.
---json gives every action.
-```
+With `--reload`, each selected Table is listed once, under **Drop, data lost**, as emptied and reloaded from the start, with the loads it waits for. A warning says that its rows and load progress are lost.
 
 `--json` returns the full report.
 
@@ -96,8 +88,8 @@ A fault is anything that keeps a load from publishing everything it staged: an e
 
 Rows that violate the installed key or null rules, and staged files that violate the Folder's `File key`, are rejects. They are kept with their reasons, whatever happens to the load. Then:
 
-- without `--fault-tolerant`, any reject refuses the load before it modifies its target, and the node fails;
-- with `--fault-tolerant`, the load refuses when rejected ÷ staged × 100 is over the object's `Reject percentage threshold` (default `5`; staged rows for a Table, staged files for a Folder). A refused load writes nothing and the node fails, with a message such as `1 of 10 rows were rejected, 10.0%, over the 5% reject threshold; the target was not modified`;
+- without `--fault-tolerant`, any reject refuses the load before it modifies its target, and the node fails, with a message such as `1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified`;
+- with `--fault-tolerant`, the load refuses when rejected ÷ staged × 100 is over the object's `Reject percentage threshold` (default `5`; staged rows for a Table, staged files for a Folder). A refused load writes nothing and the node fails, with a message such as `20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified`;
 - otherwise the accepted rows or files are published and the node is `succeeded_with_rejects`.
 
 The reject threshold applies to every load however small; `Stability row threshold` does not gate it and nothing waives it. `0` refuses any reject and `100` never refuses for rejects. To publish a load it refuses, fix the source or change the declared threshold and rebuild.
@@ -128,7 +120,7 @@ Reload itself adds no descendants; an explicit ancestor/descendant expansion can
 | Fault tolerant | `stop` | `stop` |
 
 - **`continue`:** the load's readers run on what it last published. The run report adds a `load_ancestor_unestablished` warning naming each reader that ran on a failed load's last state, directly or through another load that did.
-- **`block`:** everything beneath the failure is pruned, transitively and through endpoint refreshes and OneLake publications. Independent branches run. A pruned node is reported `pruned`, with a `dependency_pruned` message naming the failed node that caused it.
+- **`block`:** everything beneath the failure is pruned, transitively and through endpoint refreshes and OneLake publications. Independent branches run. A pruned node is reported `pruned`, with a `dependency_pruned` warning naming the failed node that caused it, such as `Not run, and nothing recorded: Lakehouse/Landing/Tables/Exercise.Reading failed`.
 - **`stop`:** nothing new starts anywhere. Work already running finishes and settles; work not started is reported `pending`, or `pruned` when it reads the failed load directly.
 
 The run can make a declaration stricter, never looser: without `--fault-tolerant` every failure stops the run, and any reject refuses its load. Undeclared objects take the run's choice, so a project that declares nothing schedules as before.
@@ -147,7 +139,7 @@ Executed nodes use `succeeded`, `succeeded_with_rejects`, `failed`, `pruned`, `s
 
 When a run without `--fault-tolerant` fails, Weaver records the run and then raises `LoadError` carrying the complete report.
 
-The execution report is `succeeded`, `succeeded_with_rejects`, `partially_succeeded` or `failed`. A pruned node counts as not completed. An empty execution succeeds. The CLI exits `0` only for the two successful statuses; failed, partial and invalid dry-run reports exit `1`. Its summary counts pruned nodes as `not run beneath a failure`. Pre-plan catalogue, selection or capability errors have no run report. For an intolerant execution failure, the CLI renders the carried partial report before the error.
+The execution report is `succeeded`, `succeeded_with_rejects`, `partially_succeeded` or `failed`. A pruned node counts as not completed. An empty execution succeeds. The CLI exits `0` only for the two successful statuses; failed, partial and invalid dry-run reports exit `1`. Its summary counts pruned nodes as `pruned beneath a failure`. Pre-plan catalogue, selection or capability errors have no run report. For an intolerant execution failure, the CLI renders the carried partial report before the error.
 
 ## Persistent state and partial effects
 

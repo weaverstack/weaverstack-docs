@@ -70,26 +70,7 @@ Without `--yes`, an interactive invocation displays the plan and asks for confir
 
 ## Output and exit behaviour
 
-Human dry-run output uses the [shared dry-run frame](../cli.md#dry-runs):
-
-```text
-Wipe plan (dry run) — Workspace Parcel Development
-
-Lakehouse/Landing → Landing_Dev
-  Drop, data lost
-    2 tables
-    1 folder
-  Drop, definition only
-    1 table shortcut, source data kept
-
-Warehouse/Catalogue (catalogue, emptied last)
-  Drop, data lost
-    every item's rows in Warehouse/Catalogue, with all load and test history; the next build starts as a first build
-
-Run weaver wipe without --dry-run to empty these items; --yes skips the confirmation.
-Nothing was changed.
---json gives every action.
-```
+Human dry-run output uses the [shared dry-run frame](../cli.md#dry-runs). Each item lists what it loses under **Drop, data lost**, and its Shortcuts under **Drop, definition only**, with their source data kept. A catalogue that is removed comes last, `(catalogue, emptied last)`, and loses every item's rows with all load and test history, so the next Build starts as a first build.
 
 A Warehouse is described rather than counted. A semantic model keeps its item, and the parts of its definition that are dropped are counted by kind. With `--unbind`, the catalogue is kept, and the plan says that the items' rows in it and their load state are dropped and that their history stays. Human execution output shows the same plan, without the dry-run lines, before mutation, then reports one outcome per physical item.
 

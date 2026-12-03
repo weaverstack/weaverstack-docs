@@ -1,0 +1,41 @@
+Health
+
+  Read catalogue                                                          18.9s
+  Read the mirrored catalogue                                             17.6s
+  Check installed items                                                    0.1s
+  Read installed objects                                                   6.2s
+✓ Health                                                                  43.0s
+
+Weaver Health  Red
+
+Load    Red
+  Last load activity   0h 7m ago
+  3 failed · 2 pending · 2 rejected · 2 skipped · 480 succeeded
+  Red    Lakehouse/Landing/Tables/Exercise.Reading
+          the last load failed
+          20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified
+  Red    Warehouse/Operations/Exercise.DuplicateKey
+          the last load failed
+          10 of 110 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+  Red    Warehouse/Operations/Exercise.SmallReject
+          the last load failed
+          1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+  Amber  Lakehouse/Landing/Tables/Exercise.ReadingDaily
+          the last load of Lakehouse/Landing/Tables/Exercise.Reading failed
+  Amber  Warehouse/Operations/Exercise.DailyReadingSummary
+          the last load of Lakehouse/Landing/Tables/Exercise.Reading failed
+  Amber  Warehouse/Operations/Exercise.DuplicateKeyReader
+          no load has processed this object since it was built
+  Amber  Warehouse/Operations/Exercise.WithinGroupReader
+          no load has processed this object since it was built
+  Amber  Lakehouse/Landing/Files/Exercise.LandingCsv
+          the last load completed with rejected rows
+          1 of 21 staged files were rejected and left out; the rest were loaded
+  Amber  Lakehouse/Landing/Tables/Exercise.ReadingSmall
+          the last load completed with rejected rows
+          1 of 201 rows were rejected and left out; the rest were loaded
+  Amber  Lakehouse/Landing/Tables/Exercise.ReadingDaily
+          Lakehouse/Landing/Files/Exercise.LandingCsv has been established since this object was loaded
+  Amber  Warehouse/Operations/Exercise.DailyReadingSummary
+          Lakehouse/Landing/Files/Exercise.LandingCsv has been established since this object was loaded
+[404 lines omitted]

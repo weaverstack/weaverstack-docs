@@ -1,0 +1,54 @@
+Load
+
+  Read catalogue                                                           2.8s
+Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Lakehouse/Landing
+  Warehouse/Operations
+
+  Build run graph                                                          0.0s
+  Wait for Spark session                                                  42.0s
+[598 progress lines omitted]
+  Execute                                                                 5m24s
+  Record what the run did                                                  0.0s
+✗ Load                                                                    6m23s
+
+load partially_succeeded: Lakehouse/Landing, Warehouse/Operations
+
+  ✓ succeeded_with_rejects   load:Lakehouse/Landing/Files/Exercise.LandingCsv  (read 21, +0 ~0 -0 !1)
+      warning: load:Lakehouse/Landing/Files/Exercise.LandingCsv rejected 1 of 21 staged files and loaded the rest
+  ✗ failed                   load:Lakehouse/Landing/Tables/Exercise.Reading  (read 220, +0 ~0 -0 !20)
+      error: load:Lakehouse/Landing/Tables/Exercise.Reading refused the load: 20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified
+    pruned                   load:Lakehouse/Landing/Tables/Exercise.ReadingDaily
+      warning: Not run, and nothing recorded: Lakehouse/Landing/Tables/Exercise.Reading failed
+  ✓ succeeded_with_rejects   load:Lakehouse/Landing/Tables/Exercise.ReadingSmall  (read 201, +0 ~0 -0 !1)
+      warning: load:Lakehouse/Landing/Tables/Exercise.ReadingSmall rejected 1 of 201 rows and loaded the rest
+    pruned                   load:Warehouse/Operations/Exercise.DailyReadingSummary
+      warning: Not run, and nothing recorded: Lakehouse/Landing/Tables/Exercise.Reading failed
+  ✗ failed                   load:Warehouse/Operations/Exercise.DuplicateKey  (read 110, +0 ~0 -0 !10)
+      error: load:Warehouse/Operations/Exercise.DuplicateKey refused the load: 10 of 110 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified
+    pruned                   load:Warehouse/Operations/Exercise.DuplicateKeyReader
+      warning: Not run, and nothing recorded: Warehouse/Operations/Exercise.DuplicateKey failed
+  ✓ succeeded_with_rejects   load:Warehouse/Operations/Exercise.SmallReject  (read 101, +0 ~0 -0 !1)
+      warning: load:Warehouse/Operations/Exercise.SmallReject rejected 1 of 101 rows and loaded the rest
+
+Load summary
+  293 succeeded
+    3 succeeded with rejects
+    2 failed
+    3 pruned beneath a failure
+  Rows
+    read           7,023,559
+    inserted               0
+    updated                1
+    deleted                0
+    rejected              32
+  Files
+    read                  28
+    inserted               2
+    updated                5
+    deleted                0
+    rejected               1
+
+  Workflow: [workflow-id]

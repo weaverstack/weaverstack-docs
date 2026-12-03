@@ -1,0 +1,22 @@
+Read the installed estate
+
+✓ Read the installed estate                                                3.6s
+
+Unbind plan (dry run) — Workspace Parcel Development
+
+Lakehouse/Landing (still in Fabric)
+  Drop, definition only
+    its rows in Warehouse/Catalogue
+    311 load progress records, the next load starts from scratch
+    311 load statuses
+    6 test statuses
+  Keep
+    the Lakehouse and all its data; it is no longer declared
+    281 log entries, --prune-log removes them
+    261 load statistics, --prune-log removes them
+
+Only rows in Warehouse/Catalogue change; the items themselves are not touched.
+
+Run weaver unbind without --dry-run to unbind these items; --yes skips the confirmation for an item still in Fabric.
+Nothing was changed.
+--json gives every action.

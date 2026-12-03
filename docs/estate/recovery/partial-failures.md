@@ -24,6 +24,49 @@ For supported keyed Tables, Weaver can separate unusable incoming rows from rows
 
 Without fault tolerance, any such reject refuses that object's reconciliation before Weaver modifies its target through that path. Reject evidence remains available for diagnosis. With fault tolerance, Weaver excludes the rejected rows or files and publishes the accepted input, as long as the rejects are no more than the object's `Reject percentage threshold` of what it staged. The default is 5%: one bad row in 20 is tolerated, one in 10 is not. Over the threshold the load writes nothing and fails, exactly as a stability breach does. A tolerated reject does not make the input valid; it records that only part of the proposed input was applied.
 
+Without fault tolerance, one rejected row is enough. `Exercise.SmallReject` stages 101 rows, one of them with no key, so this Load refuses it and leaves the Table unchanged; the [fault-tolerant run](fault-tolerance.md#what-a-run-reports) publishes the other 100 rows:
+
+<!-- cli-capture: {"id": "205-intolerant-reject", "title": "Load without fault tolerance · one rejected row refuses the load"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Load without fault tolerance · one rejected row refuses the load">
+<figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Load
+
+  Read catalogue                                                           3.4s
+Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Warehouse/Operations
+
+  Build run graph                                                          0.0s
+→   Load Warehouse/Operations/Exercise.SmallReject
+<span class="terminal-status-red">✗   Load Warehouse/Operations/Exercise.SmallReject                         2.6s</span>
+  Execute                                                                  2.6s
+  Record what the run did                                                  1.0s
+<span class="terminal-status-red">✗ Load                                                                     7.1s</span>
+
+<span class="terminal-status-red">error: Load failed for Warehouse/Operations/Exercise.SmallReject; Load summary: 1 failed</span>
+  Workflow: [workflow-id]
+<span class="terminal-status-red">load failed: Warehouse/Operations</span>
+
+<span class="terminal-status-red">  ✗ failed                   load:Warehouse/Operations/Exercise.SmallReject  (read 101, +0 ~0 -0 !1)</span>
+<span class="terminal-status-red">      error: load:Warehouse/Operations/Exercise.SmallReject refused the load: 1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified</span>
+
+Load summary
+    0 succeeded
+<span class="terminal-status-red">    1 failed</span>
+  Rows
+    read                 101
+    inserted               0
+    updated                0
+    deleted                0
+    rejected               1
+
+  Workflow: [workflow-id]
+</code></pre>
+</figure>
+<!-- /cli-capture -->
+
 Set the threshold from what a partial result means for that object. `0` suits a Table that must never publish a partial result; a feed that routinely carries a few malformed rows may need more than 5%. Nothing waives the reject threshold for one run: fix the source, or change the declaration and rebuild.
 
 The reject threshold and graph continuation answer different questions:

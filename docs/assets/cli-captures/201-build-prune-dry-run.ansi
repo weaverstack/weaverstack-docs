@@ -1,0 +1,48 @@
+Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Lakehouse/Landing
+  Warehouse/Operations
+
+
+Build
+
+  Check target occupancy                                                   0.0s
+  Resolve semantic data sources                                            0.0s
+  Read catalogue                                                           2.8s
+    Read Warehouse/Operations inventory                                    0.9s
+    Read Warehouse/Catalogue inventory                                     0.1s
+    Read Lakehouse/Landing inventory  (39.2s waiting for Spark)           1m07s
+  Read target inventories                                                 1m08s
+  Read semantic sources                                                    0.0s
+  Prepare bundle                                                           1.4s
+✓ Build                                                                   1m14s
+
+Build plan (dry run) — Workspace Parcel Development
+
+Lakehouse/Landing → Landing
+  Prune
+    1 folder, data lost
+      Exercise.LandingCsv_Reject
+    4 tables, data lost
+      Exercise.Reading_Reject
+      Exercise.Reading_Staging
+      Exercise.ReadingSmall_Reject
+      Exercise.ReadingSmall_Staging
+
+Warehouse/Operations → Operations
+  Prune
+    4 tables, data lost
+      Exercise.DuplicateKey_Reject
+      Exercise.DuplicateKey_Staging
+      Exercise.SmallReject_Reject
+      Exercise.SmallReject_Staging
+
+Totals
+  Prune      9
+
+1497 objects left out (unchanged or not selected).
+
+Run weaver build without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
