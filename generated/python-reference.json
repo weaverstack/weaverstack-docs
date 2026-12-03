@@ -181,7 +181,7 @@
     {
       "kind": "function",
       "name": "check_mirror",
-      "signature": "(plan: MirrorPlan, *, session=None) -> ResolvedMirror"
+      "signature": "(plan: MirrorPlan, *, session=None, read_rows: bool=True) -> ResolvedMirror"
     },
     {
       "kind": "function",
