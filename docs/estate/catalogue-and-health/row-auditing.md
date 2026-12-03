@@ -28,7 +28,7 @@ The row signature used for keyed comparisons is also managed, but `dataframe()` 
 
 `_.Bookmark` contains the current incremental boundary for each loadable object. The boundary is the UTC instant immediately before its latest clean Load began. An object with no clean Load for its installed generation uses the initial boundary so incremental code asks for all available history.
 
-A clean Load advances the bookmark, including an incremental no-op. A failure, rejected-row result, blocked or pending node, or static skip does not. The row is current state: a later clean Load replaces the boundary for that logical object rather than appending another bookmark.
+A clean Load advances the bookmark, including an incremental no-op. A failure, rejected-row result, pruned or pending node, or static skip does not. The row is current state: a later clean Load replaces the boundary for that logical object rather than appending another bookmark.
 
 A Table and Folder with the same `Schema.Object` name remain distinct because their installed identities include the Lakehouse area.
 
@@ -42,9 +42,9 @@ Validating source files directly does not create installed Test history. Only ex
 
 ## `_.Log` and `_.LoadStatistic` answer “what happened?”
 
-`_.Log` receives evidence for settled units of installed Load or Test work, including unsuccessful, blocked and pending outcomes recorded for an executed plan. It is the broad history surface for reconstructing a run.
+`_.Log` receives evidence for settled units of installed Load or Test work, including unsuccessful and pending outcomes recorded for an executed plan. A Load node pruned beneath a failure is never dispatched and records nothing, so its current state stays what its last load left. It is the broad history surface for reconstructing a run.
 
-`_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A blocked node can therefore have a Log row and current Load status but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
+`_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A pending node can therefore have a Log row but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
 
 These tables are append-oriented history. The public operations do not expose time-based retention, compaction or manual pruning. If you need another retention policy, query them read-only and copy them elsewhere.
 

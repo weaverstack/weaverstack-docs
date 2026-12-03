@@ -60,7 +60,7 @@ Each positional `TARGET` is a physical `Lakehouse/Name`, `Warehouse/Name` or `Se
 
 Weaver resolves one plan before asking for confirmation and executes that same plan without rediscovering the estate. A Lakehouse wipe removes its selected physical contents; a Warehouse wipe empties the selected Warehouse. A semantic-model wipe retains the service item and resets its native definition. `--preserve-data-source` retains a supported hidden source shell, not the whole model, source data or credentials. This operation has no rollback; independent targets may already have changed when one fails. See [Wipe behaviour](../operation-behaviour/wipe.md) for accepted source-preservation forms and catalogue scope.
 
-`--dry-run` resolves and displays the plan without emptying or unbinding anything. It does not require `--yes`.
+`--dry-run` resolves and displays the plan without emptying or unbinding anything. It does not require `--yes`. The plan counts what each item loses by kind (Tables, Folders, files), shows Shortcuts as definition only because their source data is kept, and says what happens to the catalogue.
 
 ## Interaction
 
@@ -70,7 +70,9 @@ Without `--yes`, an interactive invocation displays the plan and asks for confir
 
 ## Output and exit behaviour
 
-Human dry-run output describes the physical targets and states that nothing changed. Human execution output shows the plan before mutation, then reports one outcome per physical item.
+Human dry-run output uses the [shared dry-run frame](../cli.md#dry-runs). Each item lists what it loses under **Drop, data lost**, and its Shortcuts under **Drop, definition only**, with their source data kept. A catalogue that is removed comes last, `(catalogue, emptied last)`, and loses every item's rows with all load and test history, so the next Build starts as a first build.
+
+A Warehouse is described rather than counted. A semantic model keeps its item, and the parts of its definition that are dropped are counted by kind. With `--unbind`, the catalogue is kept, and the plan says that the items' rows in it and their load state are dropped and that their history stays. Human execution output shows the same plan, without the dry-run lines, before mutation, then reports one outcome per physical item.
 
 `--json --dry-run` writes one plan document to stdout. `--json --yes` writes one result document that includes the plan and item outcomes. Treat these as command output, not as a versioned schema guarantee.
 

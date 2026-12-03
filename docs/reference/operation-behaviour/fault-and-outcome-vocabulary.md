@@ -20,13 +20,13 @@ Execution nodes use:
 
 | Node status | Meaning |
 | --- | --- |
-| `pending` | Selected but not started, including work left unreached by fail-fast scheduling. |
+| `pending` | Selected but not started, including work a stopped run did not start. |
 | `running` | Execution has started and has not yet settled. |
 | `succeeded` | Executed work established a clean result. |
 | `succeeded_with_rejects` | Valid work was published and the primitive reported rejected rows or files. |
-| `failed` | The primitive or its dispatch failed. |
-| `blocked` | Upstream work could not establish the prerequisite for this node. |
-| `skipped` | Execution policy or supported host behaviour omitted the work; dependency failures use `blocked`, not `skipped`. |
+| `failed` | The primitive or its dispatch failed, or the load refused at a threshold. |
+| `pruned` | A failure upstream kept the node out of the run. It was never dispatched and nothing was recorded for it; a `dependency_pruned` message names the failed node. |
+| `skipped` | Execution policy or supported host behaviour omitted the work; dependency failures use `pruned`, not `skipped`. |
 
 Load dry-run nodes instead use `validated`, `invalid` and `blocked`. `validated` means the target and primitive resolved without execution. `invalid` means the node's own primitive or target could not be resolved. Dry-run `blocked` means an upstream prerequisite did not validate.
 
@@ -34,7 +34,7 @@ An execution report is:
 
 - `succeeded` when no executed branch failed or reported rejects;
 - `succeeded_with_rejects` when all executable branches completed and at least one reported rejects;
-- `partially_succeeded` when at least one branch completed and at least one failed or was blocked; or
+- `partially_succeeded` when at least one branch completed and at least one failed or was pruned; or
 - `failed` when no requested branch completed, or fail-fast stopped the task.
 
 A dry-run report is `succeeded` when the plan validates and `invalid` otherwise. An empty execution report is `succeeded`; the current empty dry-run report is `invalid`, except the operation's empty stale selection is returned as a successful no-work run before that generic final-status rule.
@@ -81,8 +81,10 @@ Current Load/Test state and operational Log evidence use these catalogue values:
 - `Succeeded` — work completed acceptably;
 - `Failed` — evaluated work produced an unacceptable result;
 - `Error` — work could not be evaluated;
-- `Blocked` — an upstream prerequisite prevented execution; and
-- `Rejected` — Load completed with rejected input while valid input may have landed.
+- `Blocked` — an upstream prerequisite prevented execution. Load no longer records it; Load rows from earlier versions may still hold it; and
+- `Rejected` — Load published its accepted input and kept rejected input within the reject threshold.
+
+A pruned Load node writes no catalogue row, so its current state stays what its last load left. A load refused at a reject or stability threshold is `Failed`.
 
 Capitalisation above is the stored display value; Python constants and report mappings use lowercase spellings. Catalogue terms are not interchangeable with Load report, Test report, Build action or Health terms. For example, Test report `passed` maps to persisted `Succeeded`, Test report `invalid` maps to persisted `Error` or `Blocked` according to cause, and Load report `succeeded_with_rejects` maps to persisted `Rejected`.
 

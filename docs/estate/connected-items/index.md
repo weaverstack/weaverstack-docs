@@ -255,7 +255,7 @@ Python imports and supported Warehouse SQL references normally supply document d
 
 For a connection with loadable work on both sides, an item-wide Load that selects both logical items can order their work together. Weaver places selected producers before consumers and inserts supported OneLake-publication and SQL-endpoint readiness barriers where the installed cross-engine path requires them. The Shortcut View has no separate Load, but its consuming LakehouseCurrentStatus Table does. Selecting both Landing and Operations includes that cross-item work in the same run.
 
-Dependencies never add an unnamed item. Build changes affected descendants only inside selected items; item-wide Load orders only its selected work. Plain `--name` Load is an operator override without inferred dependency ordering or readiness barriers. [Run part of an estate](../selective-runs/index.md) shows how deliberate ancestor/descendant expansion restores ordering within the requested boundary.
+Dependencies never add an unnamed item. Build changes affected descendants only inside selected items; item-wide Load orders only its selected work. Plain `--name` Load runs only its matches, in dependency order with the readiness barriers their reads need. [Run part of an estate](../selective-runs/index.md) shows how deliberate ancestor/descendant expansion adds producers or consumers within the requested boundary.
 
 A physical Shortcut or a directly qualified external relation is different: it identifies data outside this project’s ownership, not a managed producer that Weaver can Build or order. See [Shortcuts and existing data](../../lakehouse/shortcuts.md) for that boundary and [Dependencies](dependencies.md) for the complete reasoning.
 

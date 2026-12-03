@@ -8,7 +8,39 @@ weaver catalogue-dashboard --name "Catalogue Dashboard" --workspace-config works
 
 `--catalogue` defaults to `catalogue:` and `--name` to `catalogue_dashboard:` in workspace configuration. Repeat `--catalogue` to read several catalogues, in the order the pages list them. Up to ten are read over Direct Lake; more require `--ImportMode`, which imports them through each catalogue's SQL endpoint. Import binds each endpoint to the one connection that reaches it; when none does, the command reports a warning and does not refresh the model, and when several do, it fails naming them.
 
-Refused before any change: a catalogue given twice, a catalogue that cannot be read or lacks a table or column the Dashboard reads, a name that `targets:` deploys a model or Report to, and an existing model or Report of that name that is not a Catalogue Dashboard. A dry run reads the catalogues, resolves the items and changes nothing.
+Refused before any change: a catalogue given twice, a catalogue that cannot be read or lacks a table or column the Dashboard reads, a name that `targets:` deploys a model or Report to, and an existing model or Report of that name that is not a Catalogue Dashboard. A dry run reads the catalogues, resolves the items and changes nothing. It prints the plan in the [shared dry-run frame](../cli.md#dry-runs): whether the model and Report are created or updated, and the catalogues it reads, which are never changed. In Import mode it warns that updating the model clears its imported data until the deployment's refresh imports it again, and that the model stays empty if no connection reaches a catalogue's SQL endpoint; a new Import model names the connections it needs.
+
+This dry run updates a Dashboard that already reads two catalogues, one in its own workspace and one in another:
+
+<!-- cli-capture: {"id": "211-dashboard-dry-run", "title": "Catalogue Dashboard dry run · two catalogues"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Catalogue Dashboard dry run · two catalogues">
+<figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Catalogue Dashboard
+
+  Check the catalogues                                                     1.9s
+  Resolve the Dashboard&#x27;s items                                           21.2s
+<span class="terminal-status-green">✓ Catalogue Dashboard                                                     23.0s</span>
+
+Catalogue dashboard plan (dry run) — Workspace Parcel Development
+
+Catalogue Dashboard
+  Update
+    1 semantic model, refreshed after deployment
+    1 report
+
+Catalogues
+  Keep
+    2 catalogues, read over Direct Lake, never changed
+      Parcel Development/Warehouse/Catalogue
+      Parcel Production/Warehouse/Catalogue
+
+Run weaver catalogue-dashboard without --dry-run to deploy it.
+Nothing was changed.
+--json gives every action.
+</code></pre>
+</figure>
+<!-- /cli-capture -->
 
 `export` writes the deployed Dashboard's pages as static HTML to `--path`, a local folder or a OneLake `abfss://` location: `index.html` and one file per page. It reads the model through the Power BI `executeQueries` API, so it needs the deployed Dashboard and the tenant's Semantic Model Execute Queries REST API setting. See [permissions](../permissions.md).
 

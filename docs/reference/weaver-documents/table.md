@@ -27,11 +27,14 @@ A Table accepts the [shared keys](common-metadata.md#shared-metadata-keys) plus 
 | `Not null` | No | YAML list of distinct column names | Empty. Do not repeat primary-key columns. |
 | `Identity` | No | One column name | Absent. Adds a Weaver-managed, engine-generated, not-null `bigint` surrogate outside `Schema` and query output. |
 | `Comparison columns` | No | One comma-separated, ordered column set | Every non-key business column. With an inferred SQL shape, the runtime derives that default from the built target. Requires a primary key and cannot include key columns. |
+| `Comparison exclusions` | No | One comma-separated column set | Empty. The compared set is every non-key business column except these. With an inferred SQL shape, the runtime removes them from the built target's columns. Requires a primary key, cannot include key columns and cannot be declared with `Comparison columns`. Excluding every non-key column is accepted; matched rows then never update. |
 | `Incremental` | No | Boolean | `false`. `true` requires a primary key. |
 | `Has load procedure` | No | Boolean | `true`. `false` is accepted only for Spark SQL and T-SQL Tables; Weaver installs structure but no generated load or row-signature column. |
 | `Delete percentage threshold` | No | Whole integer from `0` through `100` | `5`. |
 | `Update percentage threshold` | No | Whole integer from `0` through `100` | `20`. |
 | `Stability row threshold` | No | Whole integer of at least `0` | `1000000`. |
+| `Reject percentage threshold` | No | Whole integer from `0` through `100` | `5`. The largest share of staged rows a load may reject and still publish the rest. |
+| `Fault tolerance` | No | `continue`, `block` or `stop` | Not declared: the run decides. What a failed load of this Table does to the rest of a fault-tolerant run. |
 | `Delta minReaderVersion` | Lakehouse only, optional | integer from `1` through `3`, not Boolean | creation default `3`; required Table features may raise it |
 | `Delta minWriterVersion` | Lakehouse only, optional | integer from `1` through `7`, not Boolean | creation default `7`; required Table features may raise it |
 
@@ -41,17 +44,24 @@ Primary, unique and foreign column sets preserve declaration order. Unique-key d
 
 The stability percentages are strict upper bounds checked before writes on keyed targets at or above `Stability row threshold`. They do not apply to empty targets or unkeyed wholesale replacement. A value of `100` disables that percentage gate. A load invocation may explicitly waive both gates; see [Python authored objects](../python/objects.md) and [Load](../operation-behaviour/load.md).
 
+`Reject percentage threshold` is measured on every load as rejected rows ÷ staged rows × 100. A load whose share is over the threshold writes nothing and is Failed: with the default `5`, one reject in 20 publishes and one in 10 refuses. `0` refuses any reject and `100` never refuses for rejects. `Stability row threshold` does not gate it, and `--ignore-stability-threshold` does not waive it. A run without fault tolerance refuses any rejected row whatever is declared. See [rejects and thresholds](../operation-behaviour/load.md#rejects-and-thresholds).
+
+`Fault tolerance` applies only in a fault-tolerant run, and only to make it stricter: `continue` lets the Table's readers run on what it last published, `block` leaves everything beneath it out of the run, and `stop` starts no new work anywhere. A run without fault tolerance stops on any failure. See [fault tolerance](../operation-behaviour/load.md#fault-tolerance).
+
 ### Incompatible combinations
 
 - `Incremental: true` without `Primary key`.
 - `Comparison columns` without a primary key, or containing a primary-key column.
+- `Comparison exclusions` without a primary key, or containing a primary-key column.
+- Both `Comparison columns` and `Comparison exclusions`.
+- `Comparison columns` or `Comparison exclusions` written as a YAML list rather than one comma-separated set.
 - A `Not null` entry that repeats a primary-key column.
 - An `Identity` that appears in `Schema`, is the primary key, appears in the query result, or collides with a Weaver-managed audit or signature name.
 - An authored business column colliding case-insensitively with a managed audit or signature name.
 - `Has load procedure: false` on a Python Table.
 - A non-incremental body or Python return that supplies explicit deletes.
 
-When `Schema` is declared, all locally named columns in keys, `Not null`, `Comparison columns` and `Column notes` must exist. With an inferred SQL shape, Build performs the same check. Duplicate or case-only query columns are invalid.
+When `Schema` is declared, all locally named columns in keys, `Not null`, `Comparison columns`, `Comparison exclusions` and `Column notes` must exist. With an inferred SQL shape, Build performs the same check. Duplicate or case-only query columns are invalid.
 
 Explicit Delta minima participate in declaration signatures. Omitted minima use creation defaults frozen into the plan; a default-only Weaver upgrade does not rebuild unchanged Tables solely to raise their protocol. Existing data and destructive replacement still follow Build protection. These keys do not apply to Warehouse Tables.
 

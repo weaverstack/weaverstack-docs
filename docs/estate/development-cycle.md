@@ -35,7 +35,7 @@ weaver check
 weaver build --item Lakehouse/Landing --item Warehouse/Operations --dry-run --workspace-config workspace-development.yml
 ```
 
-Check catches declaration errors without contacting Fabric. Build preview reads existing targets and shows selected work and destructive consequences without changing the estate. Use ordinary Build for first deployment; previews require existing targets.
+Check catches declaration errors without contacting Fabric. Build preview reads existing targets and, item by item, counts what would be dropped with its data, dropped as a definition only, created or updated, without changing the estate. Use ordinary Build for first deployment; previews require existing targets.
 
 Look for the changed `Parcel.Events` Folder and its affected descendants in Landing. Operations is still selected so Build can reconcile its connected definitions too. A preview does not load the corrected CSV; if it shows unexpected removals or different targets, stop and correct the source or configuration. Otherwise, install and operate that selection:
 
@@ -61,7 +61,7 @@ Build reconciles source against installed state, including changed definitions a
 
 Load and catalogue-mode Test use installed definitions. A source-data change needs another Load, while a changed project declaration needs Build before the installed work can use it. Source/file Tests offer an authoring check against edited validations, returning results separately from installed Test history.
 
-An item-wide run is usually the simplest starting point because it follows the installed item's dependency graph. Plain named Load has a narrower purpose: it selects matching objects without automatically adding or ordering dependencies. [Run part of an estate](selective-runs/index.md) explains deliberate seed expansion and its preview when item-wide work is too broad. Completed changes remain in place after a later failure; [Recovery](recovery/index.md) explains how to inspect partial changes and work from the state that remains.
+An item-wide run is usually the simplest starting point because it follows the installed item's dependency graph. Plain named Load has a narrower purpose: it selects matching objects, keeps their dependency order, and adds nothing they read or feed. [Run part of an estate](selective-runs/index.md) explains deliberate seed expansion and its preview when item-wide work is too broad. Completed changes remain in place after a later failure; [Recovery](recovery/index.md) explains how to inspect partial changes and work from the state that remains.
 
 ## Include semantic models and Reports
 

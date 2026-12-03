@@ -15,7 +15,7 @@ Lakehouse Wipe removes entries/shortcuts in Files and Tables while retaining are
 | Plan value | Effect | Ordinary route |
 | --- | --- | --- |
 | `remove` | Empty selected/discovered eligible targets, then the resolved catalogue | Default with a catalogue except a named semantic-only selection |
-| `unbind` | Empty/reset targets, keep catalogue and remove their claims | `--unbind`, or default named semantic-only selection with a catalogue |
+| `unbind` | Empty/reset targets, keep catalogue and remove their claims and current runtime state (`_.Bookmark`, `_.LoadStatus`, `_.TestStatus`); `_.Log` and `_.LoadStatistic` history stays | `--unbind`, or default named semantic-only selection with a catalogue |
 | `leave` | Empty explicit targets without reading/updating a catalogue | No catalogue resolves |
 | `physical-only` | Internal/Python disposition for exactly named physical targets without claims | Not a CLI choice; not the ordinary retirement route |
 
@@ -31,7 +31,7 @@ Semantic Wipe retains the model item and replaces its native definition with an 
 
 `plan_wipe()` settles scope and disposition. `wipe(plan=...)` refuses additional planning arguments; `session` and `dry_run` can still accompany a plan. The CLI displays and executes the settled plan. Review and confirm if correct, or decline if not.
 
-`--dry-run` reports scope without executing removal or claim deletion and needs no `--yes`. It does not prove later execution or enumerate a universal detailed object inventory. Execution requires `--yes` or affirmative terminal confirmation; declining Wipe exits `1`. JSON, non-interactive or no-prompt execution requires `--yes`. `--non-interactive` disables input/browser sign-in but does not authorise destruction.
+`--dry-run` reports scope without executing removal or claim deletion and needs no `--yes`. It does not prove later execution. Its text, in the [shared dry-run frame](../cli.md#dry-runs), counts what each Lakehouse loses by kind: Tables, Folders and files as data lost, Shortcuts as definition only (never followed, so their source data is kept). The `dbo` schema, which Fabric owns, is passed over and not listed. Weaver's own `_` objects are emptied but not listed; a Lakehouse holding nothing else is shown under **Keep**, with nothing of the project's in it. A Warehouse is described, not counted. A semantic model keeps its item, and its dropped definition parts are counted by kind. The catalogue's fate closes the plan. The CLI shows the same plan before confirmation. Execution requires `--yes` or affirmative terminal confirmation; declining Wipe exits `1`. JSON, non-interactive or no-prompt execution requires `--yes`. `--non-interactive` disables input/browser sign-in but does not authorise destruction.
 
 ## Ordering, failure and results
 

@@ -23,7 +23,7 @@ A View accepts the [shared keys](common-metadata.md#shared-metadata-keys) plus e
 | `Unique keys` | No | Non-empty YAML list; each entry is one comma-separated, ordered column set | Empty. Logical metadata only; an entry cannot repeat the primary key or another unique key. |
 | `Foreign keys` | No | Non-empty YAML list of `child columns: target[parent columns]` mappings | Empty. `target` is `Schema.Object`, `Files/Schema.Object` or an item-qualified logical identity, without `$`. Logical metadata only; child and parent sets must have equal length. |
 
-A View cannot declare `Schema`, `Not null`, `Identity`, `Comparison columns`, `Incremental`, `Has load procedure` or stability thresholds. It stores no rows and has no Load definition. Its keys and relationships describe the result; they do not create indexes, constraints or dependencies.
+A View cannot declare `Schema`, `Not null`, `Identity`, `Comparison columns`, `Comparison exclusions`, `Incremental`, `Has load procedure`, stability or reject thresholds, or `Fault tolerance`. It stores no rows and has no Load definition. Its keys and relationships describe the result; they do not create indexes, constraints or dependencies.
 
 Because the result shape is always inferred, Build checks every local column named by `Column notes`, `Primary key`, `Unique keys` and `Foreign keys` against the query result with exact case. Foreign-key parent columns describe the parent and are not checked against the View shape.
 

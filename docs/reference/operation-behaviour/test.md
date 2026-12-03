@@ -36,7 +36,7 @@ A validation that cannot be evaluated is `invalid`, not a failed data finding an
 
 ## Dry run
 
-`--dry-run` resolves installed validations without dispatching them. File dry-run still reads, parses and compiles the selected file. A resolved node is `planned` with `executed` false; a report containing planned nodes exits successfully.
+`--dry-run` resolves installed validations without dispatching them. File dry-run still reads, parses and compiles the selected file. A resolved node is `planned` with `executed` false; a report containing planned nodes exits successfully. The text output lists each item's Tests and Assumptions under **Run** in the [shared dry-run frame](../cli.md#dry-runs); `--json` returns the report.
 
 Dry runs do not create Log or TestStatus records and do not collect diagnostics. A planning or compilation error is a command error rather than a fabricated planned node.
 

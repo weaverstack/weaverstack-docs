@@ -6,7 +6,7 @@ A slow run can spend its time processing rows, waiting for a service or repeatin
 
 A useful comparison holds the workload and conditions fixed: Weaver revision/package, capacity, selected items, source and target state, run mode and resource limits. Changing one setting at a time makes its effect distinguishable. A first Load, an unchanged Load and an incremental change answer different questions, so their timings are not interchangeable.
 
-Use normal operation reports to identify attempted, succeeded, failed and blocked work. A short run that omitted necessary work is not a performance improvement.
+Use normal operation reports to identify attempted, succeeded, failed and pruned work. A short run that omitted necessary work is not a performance improvement.
 
 ## 2. Separate work, waits and overhead
 
@@ -32,7 +32,7 @@ Ask where time went:
 | Ready work waiting for a lane | Dependency shape and resource/total concurrency ceilings |
 | Long endpoint/readiness waits | The tables actually read through that endpoint and current service readiness |
 | Many tiny nodes with little row movement | Repeated session, metadata, storage and scheduling overhead |
-| A node failed or was blocked | Correct that condition before treating its short runtime as evidence |
+| A node failed or was pruned | Correct that condition before treating its short runtime as evidence |
 
 ## 3. Adjust the work, not just the lane count
 

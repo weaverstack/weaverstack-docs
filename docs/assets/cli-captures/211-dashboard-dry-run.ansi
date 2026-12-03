@@ -1,0 +1,22 @@
+Catalogue Dashboard
+
+  Check the catalogues                                                     1.9s
+  Resolve the Dashboard's items                                           21.2s
+✓ Catalogue Dashboard                                                     23.0s
+
+Catalogue dashboard plan (dry run) — Workspace Parcel Development
+
+Catalogue Dashboard
+  Update
+    1 semantic model, refreshed after deployment
+    1 report
+
+Catalogues
+  Keep
+    2 catalogues, read over Direct Lake, never changed
+      Parcel Development/Warehouse/Catalogue
+      Parcel Production/Warehouse/Catalogue
+
+Run weaver catalogue-dashboard without --dry-run to deploy it.
+Nothing was changed.
+--json gives every action.

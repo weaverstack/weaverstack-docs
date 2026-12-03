@@ -91,7 +91,7 @@ catalogue_dashboard: Catalogue Dashboard
 ```
 
 - A name that `targets:` deploys a model or Report to is refused, and so is an existing model or Report of that name that is not a Catalogue Dashboard.
-- `--dry-run` reads the catalogues and resolves the Dashboard's items, and changes nothing.
+- `--dry-run` reads the catalogues, says whether the model and Report would be created or updated, and changes nothing. In Import mode it also warns when an update would clear the model's imported data.
 - Run the command again after upgrading Weaver. It replaces the model and Report definitions, so save your own changes under another name.
 - To remove the Dashboard, delete its SemanticModel and Report in Fabric.
 
@@ -155,6 +155,47 @@ weaver catalogue-dashboard export --path dashboard-pages --workspace-config work
 ```
 
 The folder receives one file per page, named by the page, and `index.html`, the Workspaces page. A bar of links at the top of each page opens the others. The data is the deployed model's as it is when you export, with no Filters pane selection. Each page is joined outside Power BI, so it is not limited to the 2 million characters one measure returns. `--name` defaults to `catalogue_dashboard:`.
+
+Exporting a Dashboard over two catalogues wrote these pages. The Items, Health, Orchestration and Semantic model pages are each just over the 2 million characters one measure returns, and the Entity dictionary is nearly three times that. Weaver reads a section too long for one DAX value row by row:
+
+<!-- cli-capture: {"id": "212-dashboard-export", "title": "Catalogue Dashboard export · eight pages"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Catalogue Dashboard export · eight pages">
+<figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Export the Catalogue Dashboard
+
+  Find the Dashboard model                                                 1.8s
+  Read the page data                                                       0.5s
+  Read the page data                                                       3.4s
+  Read the page data                                                       0.9s
+  Read the page data                                                       1.8s
+  Read the page data                                                       0.6s
+  Read the page data                                                       5.8s
+  Read the page data                                                       0.5s
+  Read the page data                                                       0.5s
+  Read the page data                                                       5.1s
+  Read the page data                                                       0.6s
+  Read the page data                                                       0.5s
+    Read the data row by row                                               7.1s
+  Read the page data                                                      28.4s
+  Read the page data                                                       0.3s
+  Write the pages                                                          0.1s
+<span class="terminal-status-green">✓ Export the Catalogue Dashboard                                          50.8s</span>
+
+Catalogue Dashboard  Catalogue Dashboard  in Parcel Development
+  Exported to [local-path]
+    workspaces.html     Workspaces  298,127 characters
+    overview.html       Items  2,209,291 characters
+    health.html         Health  2,209,290 characters
+    orchestration.html  Orchestration  2,209,273 characters
+    performance.html    Performance  1,494,995 characters
+    gantt.html          Gantt  1,052,146 characters
+    entities.html       Entity dictionary  6,049,951 characters
+    semantic.html       Semantic model  2,206,747 characters
+  Open [local-path]/index.html
+</code></pre>
+</figure>
+<!-- /cli-capture -->
 
 `--path` is a writable local folder or a OneLake `abfss://` location where the running identity can write. A file retained only in a Lakehouse still requires access to that storage; exporting it does not make an unavailable Lakehouse accessible. The export runs from a desktop or in a Fabric notebook, so a scheduled notebook can keep a copy in a Lakehouse:
 
@@ -235,6 +276,7 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 - Search for an object and press Enter to select it. Shift adds to the selection.
 - A term containing `*` adds every match: `Parcel.*` selects every object in the `Parcel` schema. Terms combine.
 - **Up** and **Down** set how many dependency levels to show either side of the selection. `‹‹ N` and `N ››` markers expand the neighbours not shown.
+- Hover a node for its name, kind and item, what it reads and what reads it, up to three names a line and then `and N more`. Tests and Assumptions are left out of those lines, and an object with neither says `No recorded lineage`.
 - Drag nodes, zoom, and use ⤢ to fill the page. The side panel shows the selected object's last load, readiness, findings, validations, and what it reads and is read by.
 
 <div class="dashboard-demo"><iframe src="../../assets/catalogue-dashboard/orchestration.html" title="Catalogue Dashboard demo: Orchestration" loading="lazy"></iframe></div>
@@ -244,7 +286,9 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 
 Did the run finish in time. Each workflow is one vertical bar in a column for its day, from the time it started at the bottom to the time it finished at the top, with the time of day up the side in the page's time zone. The bar is drawn in blue for the Load part and violet for the Test part, and outlined in red when a record failed. Runs that overlap are never added together. Set a deadline, an hour of that zone, to see which runs ended after it.
 
-Choose a window of 24 hours, 7 days or 30 days, a task and the items. Select a run, in the chart or its table, to list its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
+Choose a window of 24 hours, 7 days or 30 days, a task and the items. The **Workflow** selector lists every run in that window under the chosen task and items, newest first, each with its start, elapsed time, records, failures and short ID; the first is labelled `Latest`. Choosing it follows whichever run is latest. Choosing another keeps that run while the window, task and items still include it, and otherwise returns to the latest. Selecting a run's bar in the chart or its row in the table chooses the same run. The page remembers its choice separately from the Gantt's, because the Gantt offers only the 12 latest workflows.
+
+The chosen run lists its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
 
 The Loads and Tests tables give each object's number of loads or executions over the window. Select one to see its latest loads or executions one by one. The largest loads of the last 7 days are listed each by its own counts.
 

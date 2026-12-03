@@ -62,9 +62,9 @@ That state outlives the process that produced it, including when the result is p
 
 ## Failure is local
 
-> **A large estate is not one atomic transaction. Fail the affected work, record what was blocked and preserve what completed.**
+> **A large estate is not one atomic transaction. Fail the affected work, keep what depends on it from building on it, and preserve what completed.**
 
-Failure policy is operation-specific. A fault-tolerant Load can continue independent selected work after one node fails, while blocked work records that a required boundary was not established. Test records each validation outcome. Build stops later installation barriers when their prerequisites fail. Completed work and its evidence remain visible rather than being hidden behind an operation-wide success flag or an imaginary rollback.
+Failure policy is operation-specific. A fault-tolerant Load can continue independent selected work after one node fails, and each Table or Folder declares whether its readers run on its last published state or are left out of the run. Health shows what a failure left behind it. Test records each validation outcome. Build stops later installation barriers when their prerequisites fail. Completed work and its evidence remain visible rather than being hidden behind an operation-wide success flag or an imaginary rollback.
 
 Build, Load, Test and Workflow have no operation-wide rollback. Recovery starts from the actual installed, data and catalogue state left behind; it is a new operation, not the continuation of a hidden transaction. [Fault tolerance](../../estate/recovery/fault-tolerance.md) explains the model, and [fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) defines the exact outcomes and barriers.
 

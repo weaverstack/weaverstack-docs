@@ -181,7 +181,7 @@
     {
       "kind": "function",
       "name": "check_mirror",
-      "signature": "(plan: MirrorPlan, *, session=None) -> ResolvedMirror"
+      "signature": "(plan: MirrorPlan, *, session=None, read_rows: bool=True) -> ResolvedMirror"
     },
     {
       "kind": "function",
@@ -231,7 +231,7 @@
     {
       "kind": "function",
       "name": "mirror",
-      "signature": "(items: str | Sequence[str] | None=None, *, no_item: bool=False, plan: MirrorPlan | ResolvedMirror | None=None, workspace: str | None=None, catalogue: str | None=None, mirror: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, session=None) -> MirrorResult"
+      "signature": "(items: str | Sequence[str] | None=None, *, no_item: bool=False, plan: MirrorPlan | ResolvedMirror | None=None, workspace: str | None=None, catalogue: str | None=None, mirror: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, dry_run: bool=False, session=None) -> MirrorResult | MirrorPreview"
     },
     {
       "kind": "function",
@@ -241,7 +241,7 @@
     {
       "kind": "function",
       "name": "plan_unbind",
-      "signature": "(targets: str | Iterable[str], *, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, session=None) -> UnbindPlan"
+      "signature": "(targets: str | Iterable[str], *, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, prune_log: bool=False, session=None) -> UnbindPlan"
     },
     {
       "kind": "function",
@@ -261,7 +261,7 @@
     {
       "kind": "function",
       "name": "unbind",
-      "signature": "(targets: str | Iterable[str]=(), *, plan: UnbindPlan | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, dry_run: bool=False, session=None) -> UnbindResult"
+      "signature": "(targets: str | Iterable[str]=(), *, plan: UnbindPlan | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, prune_log: bool=False, dry_run: bool=False, session=None) -> UnbindResult"
     },
     {
       "kind": "function",

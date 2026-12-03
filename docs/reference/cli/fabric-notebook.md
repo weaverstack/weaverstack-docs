@@ -65,7 +65,7 @@ weaver fabric notebook run [-h] [--lakehouse LAKEHOUSE] [--no-wait] [--timeout T
 : show this help message and exit
 
 `--lakehouse LAKEHOUSE`
-: Default Lakehouse for the notebook session.
+: Default Lakehouse for the run. Defaults to the notebook's own, then to the one Lakehouse target in workspace configuration.
 
 `--no-wait`
 : No description is provided by the parser.
@@ -100,7 +100,13 @@ weaver fabric notebook run [-h] [--lakehouse LAKEHOUSE] [--no-wait] [--timeout T
 
 `fabric notebook push` selects a local `.py` or `.ipynb` file and a Fabric workspace. A `.py` input is a Fabric notebook-source export, not an arbitrary Python script. `--name` overrides the filename stem used as the Fabric display name.
 
-`fabric notebook run` selects a deployed notebook by display name. It requires a default Lakehouse and a Fabric Environment. `--lakehouse` supplies the physical Lakehouse name; when omitted, exactly one configured Lakehouse is selected automatically. The Environment comes from `--environment` or workspace configuration and may be qualified as `Workspace/Environment`.
+`fabric notebook run` selects a deployed notebook by display name. It requires a default Lakehouse and a Fabric Environment, and resolves each one before submitting the job, in this order:
+
+1. the flag: `--lakehouse` names a physical Lakehouse in the command's workspace; `--environment` names an Environment, optionally qualified as `Workspace/Environment`;
+2. the notebook's own binding: the default Lakehouse and Environment recorded in its Fabric definition, in whichever workspace that binding names;
+3. the workspace configuration: its one Lakehouse target, when it has exactly one, and its `environment`.
+
+Weaver reads the notebook's definition only when at least one flag is missing. When none of the three supplies a Lakehouse or an Environment, the command fails before submission. `--workspace NAME` alone reads `workspace-config.yml` from the current directory when that file names the same workspace; see [workspace resolution](../configuration-files/workspace-config.md#workspace-resolution-and-precedence).
 
 ## Execution
 
@@ -150,7 +156,7 @@ weaver fabric notebook run ParcelRefresh \
 
 ## Push and run a Fabric notebook
 
-Use the notebook commands to deploy a local `.py` or `.ipynb` definition and start it as a Fabric Spark job. The run receives an explicit default Lakehouse and Fabric Environment.
+Use the notebook commands to deploy a local `.py` or `.ipynb` definition and start it as a Fabric Spark job. The run receives a default Lakehouse and a Fabric Environment, from the flags, the notebook's own bindings or the workspace configuration.
 
 This route manages the Notebook item itself. It does not Build Weaver documents, publish an Environment or move a local notebook's Resources.
 
@@ -172,7 +178,7 @@ targets:
   Lakehouse/Landing: ParcelLandingDev
 ```
 
-The catalogue is not used as the notebook's default Lakehouse. `fabric notebook run` uses `--lakehouse` when supplied; otherwise it selects the one configured Lakehouse only when the configuration contains exactly one.
+The catalogue is not used as the notebook's default Lakehouse. `fabric notebook run` uses `--lakehouse` when supplied, then the default Lakehouse the notebook is bound to in Fabric, then the one configured Lakehouse when the configuration contains exactly one. The Environment follows the same order.
 
 If `ParcelRuntime` does not yet exist or its definition changed, publish it before the notebook run. [Configure workspaces and Fabric Environments](../../estate/environments/index.md) covers that boundary.
 
@@ -230,7 +236,7 @@ The command reports whether it created or updated the item, its Fabric ID and th
 
 ## Run and wait for the result
 
-Start the deployed notebook with an explicit Lakehouse when the configuration could be ambiguous:
+Start the deployed notebook with an explicit Lakehouse when neither the notebook's own binding nor the configuration settles it:
 
 ```bash
 weaver fabric notebook run ParcelRefresh \

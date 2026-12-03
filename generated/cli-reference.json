@@ -468,7 +468,7 @@
           "required": false
         },
         {
-          "help": "Default Lakehouse for the notebook session.",
+          "help": "Default Lakehouse for the run. Defaults to the notebook's own, then to the one Lakehouse target in workspace configuration.",
           "invocation": "--lakehouse LAKEHOUSE",
           "required": false
         },
@@ -783,7 +783,7 @@
           "required": false
         },
         {
-          "help": "Select installed objects whose whole name matches this regular expression: Tables/Schema.Object or Files/Schema.Object in a Lakehouse, Schema.Object in a Warehouse. A bare Schema.Object is accepted where it names one object. Repeat to select more.",
+          "help": "Select installed objects whose whole name matches this regular expression: Tables/Schema.Object or Files/Schema.Object in a Lakehouse, Schema.Object in a Warehouse. A bare Schema.Object is accepted where it names one object. Repeat to select more. The selected objects run in dependency order.",
           "invocation": "--name NAME",
           "required": false
         },
@@ -921,6 +921,11 @@
           "required": false
         },
         {
+          "help": "Check the source and show what each destination loses and gains.",
+          "invocation": "--dry-run",
+          "required": false
+        },
+        {
           "help": "Authorise emptying the destinations without asking.",
           "invocation": "--yes",
           "required": false
@@ -937,7 +942,7 @@
         }
       ],
       "positionals": [],
-      "synopsis": "weaver mirror [-h] [--item ITEM[=TARGET]] [--no-item] [--mirror CATALOGUE] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [--yes] [--json] [--non-interactive]"
+      "synopsis": "weaver mirror [-h] [--item ITEM[=TARGET]] [--no-item] [--mirror CATALOGUE] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [--dry-run] [--yes] [--json] [--non-interactive]"
     },
     {
       "command": "session",
@@ -1083,7 +1088,12 @@
           "required": false
         },
         {
-          "help": "Show what this would unbind.",
+          "help": "Also remove the items' _.Log and _.LoadStatistic history.",
+          "invocation": "--prune-log",
+          "required": false
+        },
+        {
+          "help": "Show what this would unbind and the catalogue rows it would remove.",
           "invocation": "--dry-run",
           "required": false
         },
@@ -1110,7 +1120,7 @@
           "required": true
         }
       ],
-      "synopsis": "weaver unbind [-h] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--catalogue CATALOGUE] [--dry-run] [--yes] [--json] [--non-interactive] TARGET [TARGET ...]"
+      "synopsis": "weaver unbind [-h] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--catalogue CATALOGUE] [--prune-log] [--dry-run] [--yes] [--json] [--non-interactive] TARGET [TARGET ...]"
     },
     {
       "command": "wipe",

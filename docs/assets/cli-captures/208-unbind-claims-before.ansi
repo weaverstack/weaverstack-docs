@@ -1,0 +1,14 @@
+Execute
+
+✓ Execute                                                                  1.9s
+
+Table         Rows
+------------  ----
+Installation  3
+Mirror        316
+LoadStatus    884
+TestStatus    410
+Bookmark      489
+Log           1489
+(6 rows)
+tsql on Catalogue in 1.9s

@@ -149,7 +149,7 @@ weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descenda
 weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Status' --dry-run
 ```
 
-Without expansion, named matches are an unordered operator override without inferred barriers. `--ancestors` and `--descendants` each traverse from the original selected seeds within requested installed items; their union has dependency ordering and required endpoint/publication barriers. It does not recursively add ancestors of newly reached descendants. No flag builds changed source or adds an unnamed item. Catalogue-free refresh rejects installed-graph name/stale/reload/recursive selection. See [Load behaviour](load.md).
+Without expansion, only named matches run, in dependency order with the endpoint/publication barriers their reads need. `--ancestors` and `--descendants` each traverse from the original selected seeds within requested installed items; their union has dependency ordering and required endpoint/publication barriers. It does not recursively add ancestors of newly reached descendants. No flag builds changed source or adds an unnamed item. Catalogue-free refresh rejects installed-graph name/stale/reload/recursive selection. See [Load behaviour](load.md).
 
 ## Test selection
 
