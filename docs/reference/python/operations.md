@@ -42,7 +42,7 @@ weaver.build(source=None, *, items: str | Sequence[str] | None=None, workspace: 
 ### `weaver.check_mirror`
 
 ```python
-weaver.check_mirror(plan: MirrorPlan, *, session=None) -> ResolvedMirror
+weaver.check_mirror(plan: MirrorPlan, *, session=None, read_rows: bool=True) -> ResolvedMirror
 ```
 
 ### `weaver.deploy_catalogue_dashboard`
