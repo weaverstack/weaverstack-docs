@@ -52,3 +52,45 @@ No TODO markers remain on public pages.
 ## Verification
 
 `render_cli_captures.py --check` (78 panels), `sync_initialise_examples.py --check`, the four reference generators, the reference/journey/Report/estate/homepage/semantic/Lakehouse example gates, `check_item_routes.py`, `check_fabric_first_story.py` (against the PR #222 product site), the tool unit tests, and a strict MkDocs build all pass. `check_docs_refresh_examples.py` is pinned to fixture provenance `74b4d15` and refuses another checkout by design; it was not run. All 327 documented `weaver …` commands parse with the runtime's CLI parser.
+
+## 0.12 capture pass, 3–4 December 2026
+
+The 0.12 panels come from real Fabric runs of Weaver `d2d340130876b2cd4b8787c7de921a9700955d18` (`d2d34013`, the top of weaverstack PRs #295–#307, #313 and #316), run from a desktop with the Environment published from the same checkout with `--dev`. The estate was a disposable trial workspace, mirrored from another workspace's catalogue and Lakehouse, holding one Lakehouse and one Warehouse. The project added an `Exercise` schema to both items: generated CSV files and rows with rejects above and below the 5% threshold, duplicate keys, two Tables declaring `Fault tolerance: block`, readers of each, and a Test. Only the `Exercise` objects appear in these panels; panels whose content would name the trial project's own objects were not used, or were cut where noted.
+
+Each panel's text is the run's terminal output, unchanged except for these substitutions, which are applied consistently:
+
+- the trial workspace is shown as `Parcel Development`, and the workspace it was mirrored from as `Parcel Production`;
+- the trial Lakehouse is shown as `Landing` and the trial Warehouse as `Operations`, wherever their names appear, including inside object identities;
+- where a substitution changes a line's length before a right-aligned time, the padding before that time absorbs the difference, so the column stays where it was;
+- workflow IDs are shown as `[workflow-id]` and local paths as `[local-path]`;
+- the commands recorded in the [manifest](docs/assets/cli-captures/manifest.json) name the workspace configuration `workspace-development.yml`, and the claim-count query `claim_counts.sql`.
+
+The runs were not in a PTY, so there were no colour controls or redraws: each `.ansi` file is the same text as its `.txt`. Two panels are cut at line boundaries, and the cut is marked by a bracketed line in the transcript, as other placeholders are:
+
+- `203-fault-tolerant-load` omits the 598 per-object progress lines between the Spark wait and `Execute`;
+- `206-health-detail` keeps the Load section's findings for the `Exercise` objects and omits the 404 lines after them: the rows for objects borrowed from the mirrored catalogue, and the Tests, Build, slowest-load and largest-change sections.
+
+| Panel | Page | Evidence step |
+| --- | --- | --- |
+| `201-build-prune-dry-run` | `reference/cli.md` (Dry runs) | 71, build dry run pruning the reject and staging tables |
+| `202-load-named-dry-run` | `reference/operation-behaviour/load.md` | 76, load dry run of two `--name` patterns |
+| `203-fault-tolerant-load` | `estate/recovery/fault-tolerance.md` | 74, fault-tolerant load of the whole project |
+| `204-stopped-load` | `estate/recovery/fault-tolerance.md` | 77, load without fault tolerance leaving a reader pending |
+| `205-intolerant-reject` | `estate/recovery/partial-failures.md` | 75, one rejected row refusing a load without fault tolerance |
+| `206-health-detail` | `reference/operation-behaviour/health.md` | 80, Health after those loads |
+| `207-mirror-dry-run` | `reference/cli/mirror.md` | 02, mirror dry run of one Lakehouse from another workspace |
+| `208-unbind-claims-before` | `reference/cli/unbind.md` | 90, `weaver execute tsql` claim counts before the unbind |
+| `209-unbind-dry-run` | `reference/cli/unbind.md` | 91, unbind dry run |
+| `210-unbind-claims-after` | `reference/cli/unbind.md` | 93, claim counts after the unbind (step 92) |
+| `211-dashboard-dry-run` | `reference/cli/catalogue-dashboard.md` | 82, Catalogue Dashboard dry run over two catalogues |
+| `212-dashboard-export` | `estate/catalogue-dashboard.md` | 84, Catalogue Dashboard export |
+
+Step 02 ran on the same stack before the final runtime publish; the mirror plan and dry-run frame source are unchanged from `1a136bae` to `d2d34013`, so its wording is the release's. Every other step ran on `d2d34013`.
+
+Two `json` blocks on `reference/operation-behaviour/health.md` are findings copied from the same pass's `weaver health --json` (step 81), with the same substitutions. Inline quotations follow the same rule: the refusal and pruning messages on the Load reference come from steps 74 and 75, and the endpoint-wait note from step 73, the whole-project load dry run, whose object lists name the trial project's objects and so are not shown. The `Exercise.DuplicateKey` declaration on the fault-tolerance page is the project's own source file.
+
+### Output not supported by a capture
+
+No 0.12 run captured `initialise --dry-run`, `wipe --dry-run` or `load --reload --dry-run`. Their constructed examples were removed; the pages describe the frame in prose, checked against the source at `d2d34013`.
+
+The October panels `130-reload-preview`, `140-mirror`, `142-remirror`, `150-wipe-preview` and `151-wipe` show those commands' output before 0.12's dry-run frame. They remain real transcripts of the earlier version and need a Parcel recapture on 0.12.

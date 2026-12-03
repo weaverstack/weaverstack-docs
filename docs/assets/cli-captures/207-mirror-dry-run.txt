@@ -1,0 +1,23 @@
+Mirror plan (dry run) — Workspace Parcel Development
+
+Warehouse/Catalogue (catalogue)
+  Drop, data lost
+    everything in it, emptied first, with its load and test history
+  Create
+    every item's rows, copied from Parcel Production/Warehouse/Catalogue, with their load progress, load and test status
+  Keep
+    Parcel Production/Warehouse/Catalogue, only read; its load and test history is not copied
+
+Lakehouse/Landing → Landing
+  Drop, data lost
+    everything in Landing, emptied first
+  Borrow from the source
+    107 folders, as shortcuts to Landing
+    209 tables, as shortcuts to Landing
+    6 shortcuts, to other items, recreated
+  Keep
+    Lakehouse/Landing in workspace Parcel Production, which is only read
+
+Run weaver mirror without --dry-run to mirror; --yes skips the confirmation.
+Nothing was changed.
+--json gives every action.

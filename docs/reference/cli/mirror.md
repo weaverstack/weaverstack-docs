@@ -62,30 +62,38 @@ The destination catalogue is emptied and rebuilt from the source catalogue. Sele
 
 `--dry-run` stops after checking the source and prints the plan without emptying anything. It reads only what checking reads, and needs no `--yes` and no Spark. In human output, the settled plan is always displayed before confirmation; declining the prompt or withholding `--yes` when no prompt is available leaves the destinations unchanged.
 
-```text
-Mirror plan (dry run) — Workspace Parcel Development
+Here the workspace configuration names a source catalogue in another workspace, and `--item Lakehouse/Landing` selects one Lakehouse. The destination catalogue and Lakehouse are emptied, the catalogue receives the source's rows, and the Lakehouse borrows the source's Tables and Folders through Shortcuts:
 
-Warehouse/CatalogueDev (catalogue)
+<!-- cli-capture: {"id": "207-mirror-dry-run", "title": "Mirror dry run · one Lakehouse from another workspace"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Mirror dry run · one Lakehouse from another workspace">
+<figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Mirror plan (dry run) — Workspace Parcel Development
+
+Warehouse/Catalogue (catalogue)
   Drop, data lost
     everything in it, emptied first, with its load and test history
   Create
-    every item's rows, copied from Warehouse/Catalogue, with their load progress, load and test status
+    every item&#x27;s rows, copied from Parcel Production/Warehouse/Catalogue, with their load progress, load and test status
   Keep
-    Warehouse/Catalogue, only read; its load and test history is not copied
+    Parcel Production/Warehouse/Catalogue, only read; its load and test history is not copied
 
-Lakehouse/Landing → LandingDev
+Lakehouse/Landing → Landing
   Drop, data lost
-    everything in LandingDev, emptied first
+    everything in Landing, emptied first
   Borrow from the source
-    2 tables, as shortcuts to Landing
-    1 folder, as shortcuts to Landing
+    107 folders, as shortcuts to Landing
+    209 tables, as shortcuts to Landing
+    6 shortcuts, to other items, recreated
   Keep
-    Lakehouse/Landing, which is only read
+    Lakehouse/Landing in workspace Parcel Production, which is only read
 
 Run weaver mirror without --dry-run to mirror; --yes skips the confirmation.
 Nothing was changed.
 --json gives every action.
-```
+</code></pre>
+</figure>
+<!-- /cli-capture -->
 
 The plan is in the [shared dry-run frame](../cli.md#dry-runs).
 

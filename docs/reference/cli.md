@@ -181,39 +181,63 @@ Each command's reference page notes whether it supports `--json` (or always outp
 
 ## Dry runs
 
-`--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind`, `mirror` and `catalogue-dashboard` reads what the command needs, settles its plan and changes nothing. Every one prints its plan in the same frame:
+`--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind`, `mirror` and `catalogue-dashboard` reads what the command needs, settles its plan and changes nothing. Every one prints its plan in the same frame. In this Build dry run, nothing in the project declares the reject and staging tables an earlier load left in each item, so Build would prune them:
 
-```text
+<!-- cli-capture: {"id": "201-build-prune-dry-run", "title": "Build dry run · prune what the project does not declare"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Build dry run · prune what the project does not declare">
+<figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Lakehouse/Landing
+  Warehouse/Operations
+
+
+Build
+
+  Check target occupancy                                                   0.0s
+  Resolve semantic data sources                                            0.0s
+  Read catalogue                                                           2.8s
+    Read Warehouse/Operations inventory                                    0.9s
+    Read Warehouse/Catalogue inventory                                     0.1s
+    Read Lakehouse/Landing inventory  (39.2s waiting for Spark)           1m07s
+  Read target inventories                                                 1m08s
+  Read semantic sources                                                    0.0s
+  Prepare bundle                                                           1.4s
+<span class="terminal-status-green">✓ Build                                                                   1m14s</span>
+
 Build plan (dry run) — Workspace Parcel Development
 
-Lakehouse/Landing → Landing_Dev
-  Drop, data lost
-    1 table, recreated empty for the next load to refill
-      Parcel.Event
-  Update
-    1 view
-      Parcel.InTransit
+Lakehouse/Landing → Landing
+  Prune
+    1 folder, data lost
+      Exercise.LandingCsv_Reject
+    4 tables, data lost
+      Exercise.Reading_Reject
+      Exercise.Reading_Staging
+      Exercise.ReadingSmall_Reject
+      Exercise.ReadingSmall_Staging
 
-Warehouse/Operations → Operations_Dev
-  Drop, definition only
-    1 procedure
-      Parcel.OldReport
-  Create
-    1 table
-      Parcel.DepotSummary
+Warehouse/Operations → Operations
+  Prune
+    4 tables, data lost
+      Exercise.DuplicateKey_Reject
+      Exercise.DuplicateKey_Staging
+      Exercise.SmallReject_Reject
+      Exercise.SmallReject_Staging
 
 Totals
-  Drop, data lost            1
-  Drop, definition only      1
-  Create                     1
-  Update                     1
+  Prune      9
 
-12 objects left out (unchanged or not selected).
+1497 objects left out (unchanged or not selected).
 
-Run weaver build without --dry-run to apply this plan, then weaver load to refill what it empties.
+Run weaver build without --dry-run to apply this plan.
 Nothing was changed.
 --json gives every action.
-```
+</code></pre>
+</figure>
+<!-- /cli-capture -->
 
 - The heading names the command and workspace.
 - Each item is shown as its logical name → its physical Fabric item.
@@ -228,6 +252,7 @@ The groups always appear in this order:
 | --- | --- |
 | Drop, data lost | Removed or emptied, with its rows or files. A Build that recreates a Table or Folder says so; the next Load refills it. |
 | Drop, definition only | Removed with no data lost: a View, procedure, file, schema or rows in the catalogue, or a Shortcut whose source data is kept. |
+| Prune | Found in a target but declared by nothing in the project, so Build removes it. The detail says what goes with it: its data, only its definition, or only a Shortcut whose source data is kept. |
 | Create | Added. |
 | Update | A definition replaced or refreshed while its content is kept. Where a semantic model is redeployed, the group says Power BI may clear model data until the next refresh. |
 | Load | Loaded by `weaver load`, with the loads each object waits for. |

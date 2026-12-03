@@ -94,7 +94,7 @@ Repeat `--name` for case-insensitive whole-name regular expressions, not globs/s
 
 ## Interaction and outcomes
 
-Supported interactive load failures can offer retry. JSON/non-interactive invocations make one attempt; non-interactive also disables browser sign-in. Human output lists nodes/status/counts, including nodes `not run beneath a failure`; JSON emits the report or error with available partial report. Exit is `0` for succeeded/succeeded-with-rejects, `1` for partial/failed/invalid or command failures, `2` for parser usage errors. Model refresh has no invented row counts.
+Supported interactive load failures can offer retry. JSON/non-interactive invocations make one attempt; non-interactive also disables browser sign-in. Human output lists nodes/status/counts, including nodes `pruned beneath a failure`; JSON emits the report or error with available partial report. Exit is `0` for succeeded/succeeded-with-rejects, `1` for partial/failed/invalid or command failures, `2` for parser usage errors. Model refresh has no invented row counts.
 
 ## Examples
 

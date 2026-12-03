@@ -101,7 +101,122 @@ Each text in a detail is the text `_.Log` recorded, unchanged: paths, GUIDs and 
 
 Human output adds one short line under a finding when its detail has something the message does not already say: the error's first line, else the counts, else the first cause, else the first recorded message.
 
-Health is read-only and never modifies catalogue state or triggers retries.
+This report follows the [fault-tolerant run](../../estate/recovery/fault-tolerance.md#what-a-run-reports) in which `Exercise.Reading` and `Exercise.DuplicateKey` refused their loads, and two later runs without fault tolerance in which `Exercise.SmallReject` and `Exercise.DuplicateKey` refused their loads. Each Red load carries the error its last run recorded. The two loads pruned beneath `Exercise.Reading` keep their earlier successful loads, so they are Amber and name the failed ancestor. The two readers no load has processed since Build are Amber too. The loads that published with tolerated rejects say how much they left out. The rows that follow, for objects borrowed from the mirrored catalogue, and the Tests and Build sections are omitted:
+
+<!-- cli-capture: {"id": "206-health-detail", "title": "Health · recorded reasons and the failed ancestor"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Health · recorded reasons and the failed ancestor">
+<figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Health
+
+  Read catalogue                                                          18.9s
+  Read the mirrored catalogue                                             17.6s
+  Check installed items                                                    0.1s
+  Read installed objects                                                   6.2s
+<span class="terminal-status-green">✓ Health                                                                  43.0s</span>
+
+<span class="terminal-status-red">Weaver Health  Red</span>
+
+<span class="terminal-status-red">Load    Red</span>
+  Last load activity   0h 7m ago
+<span class="terminal-status-red">  3 failed · 2 pending · 2 rejected · 2 skipped · 480 succeeded</span>
+<span class="terminal-status-red">  Red    Lakehouse/Landing/Tables/Exercise.Reading</span>
+<span class="terminal-status-red">          the last load failed</span>
+          20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified
+<span class="terminal-status-red">  Red    Warehouse/Operations/Exercise.DuplicateKey</span>
+<span class="terminal-status-red">          the last load failed</span>
+          10 of 110 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+<span class="terminal-status-red">  Red    Warehouse/Operations/Exercise.SmallReject</span>
+<span class="terminal-status-red">          the last load failed</span>
+          1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Tables/Exercise.ReadingDaily</span>
+<span class="terminal-status-red">          the last load of Lakehouse/Landing/Tables/Exercise.Reading failed</span>
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.DailyReadingSummary</span>
+<span class="terminal-status-red">          the last load of Lakehouse/Landing/Tables/Exercise.Reading failed</span>
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.DuplicateKeyReader</span>
+          no load has processed this object since it was built
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.WithinGroupReader</span>
+          no load has processed this object since it was built
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Files/Exercise.LandingCsv</span>
+          the last load completed with rejected rows
+          1 of 21 staged files were rejected and left out; the rest were loaded
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Tables/Exercise.ReadingSmall</span>
+          the last load completed with rejected rows
+          1 of 201 rows were rejected and left out; the rest were loaded
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Tables/Exercise.ReadingDaily</span>
+          Lakehouse/Landing/Files/Exercise.LandingCsv has been established since this object was loaded
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.DailyReadingSummary</span>
+          Lakehouse/Landing/Files/Exercise.LandingCsv has been established since this object was loaded
+[404 lines omitted]
+</code></pre>
+</figure>
+<!-- /cli-capture -->
+
+In `--json`, the refused load's finding carries the recorded error and its rejected-row count:
+
+```json
+{
+  "area": "load",
+  "code": "load_failed",
+  "severity": "red",
+  "status": "failed",
+  "message": "the last load failed",
+  "object_id": "Lakehouse/Landing/Tables/Exercise.Reading",
+  "target": "Lakehouse/Landing",
+  "workflow_id": "[workflow-id]",
+  "started_at": "2026-12-03T14:14:12.671694+00:00",
+  "completed_at": "2026-12-03T14:14:43.901313+00:00",
+  "failure_count": null,
+  "detail": {
+    "error": {
+      "type": null,
+      "code": "primitive_failure",
+      "message": "20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified",
+      "trace": null
+    },
+    "rule": null,
+    "counts": {
+      "rows_rejected": 20
+    },
+    "caused_by": [],
+    "messages": [],
+    "truncated": false
+  }
+}
+```
+
+and the first load pruned beneath it names it in `caused_by`:
+
+```json
+{
+  "area": "load",
+  "code": "load_ancestor_unestablished",
+  "severity": "amber",
+  "status": "succeeded",
+  "message": "the last load of Lakehouse/Landing/Tables/Exercise.Reading failed",
+  "object_id": "Lakehouse/Landing/Tables/Exercise.ReadingDaily",
+  "target": "Lakehouse/Landing",
+  "workflow_id": "[workflow-id]",
+  "started_at": "2026-12-03T13:12:35.183411+00:00",
+  "completed_at": "2026-12-03T13:12:48.387276+00:00",
+  "failure_count": null,
+  "detail": {
+    "error": null,
+    "rule": null,
+    "counts": {},
+    "caused_by": [
+      {
+        "object_id": "Lakehouse/Landing/Tables/Exercise.Reading",
+        "status": "failed"
+      }
+    ],
+    "messages": [],
+    "truncated": false
+  }
+}
+```
+
+Health never writes current state or history. It reports partial state left by other operations; rerunning Health only rereads that state and does not repair, retry or roll it back.
 
 ## Remote mirrored catalogues
 
