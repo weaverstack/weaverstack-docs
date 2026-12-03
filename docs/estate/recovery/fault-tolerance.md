@@ -168,7 +168,7 @@ Load summary
 
 ## Thresholds decide whether one object publishes
 
-Within a load, rejected rows or files are kept with their reasons. A fault-tolerant load publishes the rest unless the rejects are more than the object's `Reject percentage threshold` of what it staged (5% by default); over it, the load writes nothing and fails. Delete and update thresholds refuse a load that would change too much of an established Table. A target-invalidating change or another non-recoverable condition fails the load whatever the run option. See [rejected data and thresholds](partial-failures.md) and the [Load reference](../../reference/operation-behaviour/load.md#rejects-and-thresholds) for the exact rules.
+Within a load, rejected rows or files are kept with their reasons until the next Build. A fault-tolerant load publishes the rest unless the rejects are more than the object's `Reject percentage threshold` of what it staged (5% by default); over it, the load writes nothing and fails. Delete and update thresholds refuse a load that would change too much of an established Table. A target-invalidating change or another non-recoverable condition fails the load whatever the run option. See [rejected data and thresholds](partial-failures.md) and the [Load reference](../../reference/operation-behaviour/load.md#rejects-and-thresholds) for the exact rules.
 
 ## Policies belong to operations
 

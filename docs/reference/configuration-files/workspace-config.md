@@ -20,7 +20,7 @@ mirror: Warehouse/ParcelCatalogue
 
 execution:
   build:
-    warehouse_concurrency: 2
+    warehouse_concurrency: 4
     spark_concurrency: 4
     onelake_concurrency: 8
     shortcut_concurrency: 2
@@ -55,7 +55,7 @@ The top-level keys listed below are accepted. Unknown keys are rejected at the t
 ```yaml
 execution:
   build:
-    warehouse_concurrency: 2
+    warehouse_concurrency: 4
     spark_concurrency: 4
     onelake_concurrency: 8
     shortcut_concurrency: 2

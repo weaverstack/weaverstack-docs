@@ -86,7 +86,7 @@ Static means load once for the installed generation. An ordinary run that reache
 
 A fault is anything that keeps a load from publishing everything it staged: an error, a stability breach, or rejected rows or files. Each Table's and Folder's declared thresholds decide whether that one object publishes. Its [fault tolerance](#fault-tolerance) decides what its failure does to the rest of the run.
 
-Rows that violate the installed key or null rules, and staged files that violate the Folder's `File key`, are rejects. They are kept with their reasons, whatever happens to the load. Then:
+Rows that violate the installed key or null rules, and staged files that violate the Folder's `File key`, are rejects. The load keeps them with their reasons in the sibling `<Object>_Reject`, whatever happens to the load, until the next Build reconciles it away with the load's staging. Then:
 
 - without `--fault-tolerant`, any reject refuses the load before it modifies its target, and the node fails, with a message such as `1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified`;
 - with `--fault-tolerant`, the load refuses when rejected ÷ staged × 100 is over the object's `Reject percentage threshold` (default `5`; staged rows for a Table, staged files for a Folder). A refused load writes nothing and the node fails, with a message such as `20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified`;

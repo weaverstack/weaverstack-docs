@@ -143,7 +143,7 @@ Build and run limits are configured separately under `execution` in `workspace-c
 ```yaml
 execution:
   build:
-    warehouse_concurrency: 2
+    warehouse_concurrency: 4
     spark_concurrency: 4
     onelake_concurrency: 8
     shortcut_concurrency: 2
