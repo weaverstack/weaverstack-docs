@@ -181,7 +181,7 @@ Each operation has its own failure policy:
 
 ## Partial state and recovery
 
-Build, Load, Test and Workflow do not roll back completed steps. After a failure, recorded catalogue state and Health show which objects succeeded, failed, were blocked or are now stale.
+Build, Load, Test and Workflow do not roll back completed steps. After a failure, recorded catalogue state and Health show which objects succeeded, failed, were left out beneath a failure or are now stale.
 
 To recover, fix the underlying source, code or platform issue and run a new Build, Load or Test against the affected scope. A wide fault-tolerant Load lets unaffected branches keep moving during an incident, and a narrow rerun catches up the broken branch once it is fixed.
 

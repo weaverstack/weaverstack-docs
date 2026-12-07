@@ -80,7 +80,7 @@ The report contains Load, Tests and Build sections, subject and outcome counts, 
 
 The Python operation returns `HealthReport`; `is_healthy` is true only for Green. The CLI exits `0` only for Green. Amber, Red and command errors exit `1`. Human output conveys status without requiring terminal colour.
 
-`--json` emits the report with a `format_version` field (currently `2`); fields and ordering may evolve across versions.
+`--json` emits the report with a `format_version` field (currently `3`); fields and ordering may evolve across versions.
 
 ### Finding detail
 
