@@ -128,7 +128,7 @@ The first result set supplies every business column for rows to insert or update
 
 The bookmark belongs to `Warehouse/Operations/Parcel.LiveStatus`. The source's `[Row update datetime]` records when a source row changed; the catalogue's `[Bookmark datetime]` records how far this Table has caught up. On the first run, the `1900-01-01` fallback pulls all source rows; later Loads only read rows changed since the previous clean run.
 
-`Dependencies: []` is required because T-SQL dependency inference does not recognise a physical Warehouse Shortcut as a managed upstream Table, and there is no Weaver-managed source Load to run before this one. Your account still needs read access to `ParcelSource`.
+`Dependencies: []` is required because T-SQL inference would otherwise look for `[Source].[Parcel]` as a managed object in Operations, and Check would reject it. Your account still needs read access to `ParcelSource`.
 
 ## Establish the first successful boundary
 

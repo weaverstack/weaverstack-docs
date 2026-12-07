@@ -35,7 +35,7 @@ For hosted Spark runs from a desktop or CI runner, publish the same Weaver relea
 
 ## A Session reuses acquired capabilities
 
-A standalone command creates a Session and closes it when finished. When you pass one Session across several operations — in `weaver session`, a workflow, or your own Python code — that Session stays open until you close it, and only closes the resources it opened.
+A standalone command creates a Session and closes it when finished. When you pass one Session across several operations — in `weaver session`, a workflow, or your own Python code — that Session stays open between operations and closes only the resources it opened.
 
 Capabilities (authentication, workspace and item lookups, Warehouse connections, OneLake access and Spark sessions) are acquired lazily when an operation actually needs them — a Warehouse-only command never starts Spark. Once a healthy connection or Spark session is open, later commands in the same workspace reuse it, and concurrent requests share the same acquisition.
 
@@ -66,7 +66,7 @@ Unattended mode and destructive confirmation are two separate flags:
 - `--non-interactive` disables stdin prompts, keypress waits and browser sign-in, turning any missing input or approval into an error.
 - `--yes` approves the planned destinations or workflow sequence without changing credentials or interaction mode.
 
-An unattended job that may modify or clear state needs both flags. Keep workspace configuration, item selections and bundle artifacts in version control so the scope you approve matches what the job actually runs.
+An unattended Wipe, Mirror, Unbind or workflow needs both flags. Keep the workspace configuration, item selections and bundle ID under change control so the scope you approve is the scope the job runs.
 
 For a workflow, approving the workflow passes approval down to its entries, while `--non-interactive` can only get stricter inside the sequence. See the [CLI reference](../../reference/cli.md) for which commands accept each flag.
 

@@ -263,6 +263,6 @@ A physical Shortcut or a direct reference to an external table points to data We
 
 A semantic model's `Weaver.Source` annotation connects a model table to a managed Lakehouse or Warehouse source so estate Load refreshes the model after its upstream data loads and Health flags when the model falls behind. Linked Reports deploy after their model and have no Load or Test step of their own.
 
-Run `weaver initialise` with `--semantic-model Parcel --example Parcel` in this project folder to add the inline `Parcel` model and Report alongside `ParcelLakehouse` and `ParcelWarehouse`. Build data items first, then build the models (using an existing SQL connection in Fabric); see [Connect a managed Fabric source](../../semantic-models/managed-sources.md).
+Run `weaver initialise --semantic-model Parcel --example Parcel` in this project folder. Because Landing and Operations already exist, Initialise generates the inline `Parcel` model and Report plus `ParcelLakehouse` and `ParcelWarehouse`, which read their `CurrentStatus` objects. Build data items first, then build the models (using an existing SQL connection in Fabric); see [Connect a managed Fabric source](../../semantic-models/managed-sources.md).
 
 Next, see [Workspace and environment mappings](../environments/index.md) to deploy the same project to development and production, [How Weaver works](../../getting-started/how-weaver-works/index.md) for the full lifecycle, or [Design principles](../../getting-started/how-weaver-works/design-principles.md).

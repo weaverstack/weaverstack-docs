@@ -193,7 +193,7 @@ Inside a Workflow, Test and Health findings let remaining steps run and then cau
 
 At a Session prompt, `Ctrl-C` clears the current line and shows a fresh prompt. During a running Session command, `Ctrl-C` stops that command, reports `interrupted`, and keeps the Session open (pasted multiline input stops after the first interrupted or failed command). At a source edit-and-retry prompt, `Ctrl-C`, EOF and Escape decline the retry and keep the original failure.
 
-Interrupting a standalone command stops the process without rolling back work already applied. For automation, rely on each operation's recovery and rerunnability rather than assuming an interrupt leaves a clean rollback or final JSON document.
+Interrupting a standalone command stops the process without rolling back work already applied. For automation, use each operation's recovery and rerunnability rather than assuming an interrupt leaves a clean rollback or final JSON document.
 
 ## Defined behaviour
 

@@ -1,6 +1,6 @@
 # Partial failures, rejected data and stability thresholds
 
-Failures during a Load can happen at three levels: inside a single node (rejected rows or a stability threshold), across the graph around a failed node, and in the state left behind once the run finishes. Understanding each level makes it much easier to decide when to continue a run and how to recover.
+Failures during a Load can happen at three levels: inside a single node (rejected rows or a stability threshold), across the graph around a failed node, and in the state left behind once the run finishes.
 
 ## A node failure does not erase completed work
 

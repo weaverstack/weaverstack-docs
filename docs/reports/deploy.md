@@ -98,7 +98,7 @@ Installation
 </figure>
 <!-- /cli-capture -->
 
-`weaver check` validates your local files without contacting Fabric. Build deploys and verifies `Parcel` first, then deploys the Parcel Report and checks its model binding. The deployed payload uses the service's workspace and model IDs while your local `byPath` and PBIR files stay untouched.
+`weaver check` validates your local files without contacting Fabric. These two selectors deploy only the inline model and its Report, not the source-backed models. Build deploys and verifies `Parcel` first, then deploys the Parcel Report and checks its model binding. The deployed payload uses the service's workspace and model IDs while your local `byPath` and PBIR files stay untouched.
 
 Without a catalogue, a linked Report must include its local model in the same Build. In a catalogue-backed project, a Report-only Build can use an already certified installed model whose recorded binding matches the resolved destination and source requirements. See [Report binding](../reference/power-bi/requirements-and-compatibility.md#report-binding) before selecting only `Report/Parcel`.
 

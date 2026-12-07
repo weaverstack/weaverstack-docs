@@ -526,7 +526,7 @@ Plan
 </figure>
 <!-- /cli-capture -->
 
-This selects `Events`, `Daily` and `Summary` in Operations, then `DashboardInput` in Reporting, while skipping `RawEvents` and `Depot`. For Lakehouse-to-Warehouse flows, Weaver also inserts the OneLake publication and SQL endpoint readiness waits in the dependency graph automatically.
+This selects `Events`, `Daily` and `Summary` in Operations, then `DashboardInput` in Reporting, while skipping `RawEvents` and `Depot`; load them first if they aren't current. For Lakehouse-to-Warehouse flows, Weaver also inserts the OneLake publication and SQL endpoint readiness waits in the dependency graph automatically.
 
 ## 7. Match several names and diagnose a refusal
 
@@ -573,7 +573,7 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --dry
 - **Item-wide Load** runs the whole installed dependency graph for the named items.
 - **`--stale`** selects objects whose Load health is not Green without refreshing Green upstreams. `--as-of` sets its freshness cutoff (and requires `--stale`).
 - **`--reload`** **empties each reached selected Table and resets its bookmark before loading it**. Adding `--ancestors` or `--descendants` widens that destructive scope, so preview first; failed reloads do not restore previous rows. Folders cannot be reloaded, and `--reload` cannot be combined with `--stale`.
-- **`--fault-tolerant`** lets independent branches continue and publishes valid rows alongside rejects without changing item scope. See [Load behaviour](../../reference/operation-behaviour/load.md) before relying on partial output.
+- **`--fault-tolerant`** lets independent branches continue and publishes valid rows alongside rejects without changing item scope. See [Load behaviour](../../reference/operation-behaviour/load.md) before using partial output.
 
 `--ancestors` and `--descendants` apply to Load only (not Build or Test). Catalogue-free semantic-model refreshes do not support `--name`, `--stale`, `--reload` or graph expansion — name the model directly instead.
 

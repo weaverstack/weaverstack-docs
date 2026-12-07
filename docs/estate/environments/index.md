@@ -46,7 +46,7 @@ targets:
   Warehouse/Operations: ParcelOperations
 ```
 
-Create existing catalogue and item targets plus a published Environment in that second workspace (use disposable workspaces for both while trying these examples). Re-run the same commands with `--workspace-config workspace-production.yml` — your logical Shortcut still refers to `Lakehouse/Landing/Tables/Parcel.Event` without naming the production Lakehouse directly. Use `workspace-development.yml` again for the Health and development guides that follow.
+Use an existing catalogue, item targets and published Environment in that second workspace, and keep both workspaces disposable while you try these examples. Re-run the same commands with `--workspace-config workspace-production.yml` — your logical Shortcut still refers to `Lakehouse/Landing/Tables/Parcel.Event` without naming the production Lakehouse directly. Use `workspace-development.yml` again for the Health and development guides that follow.
 
 ### A model and Report variation
 
@@ -56,7 +56,7 @@ Add the native model and linked Report to the same project:
 weaver initialise --workspace "Parcel Development" --project-folder . --semantic-model Parcel --example Parcel
 ```
 
-Initialise adds the inline `Parcel` model and Report alongside `ParcelLakehouse` and `ParcelWarehouse` (which read Landing's and Operations' `CurrentStatus` sources; see [Managed sources](../../semantic-models/managed-sources.md) for their connection setup).
+Initialise generates the inline `Parcel` model and Report, plus `ParcelLakehouse` and `ParcelWarehouse` over Landing's and Operations' `CurrentStatus` (see [Managed sources](../../semantic-models/managed-sources.md) for their connection setup).
 
 Initialise appends the new targets to `workspace-config.yml`. Copy those bindings into `workspace-development.yml`:
 

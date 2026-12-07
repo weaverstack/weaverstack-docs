@@ -79,4 +79,4 @@ Non-destructive metadata or load-logic changes still install while the physical 
 
 ## Revisit the choice when recovery changes
 
-Recoverability changes over time: an upstream feed might stop keeping history, a manual archive might get a proper extraction job, or an API might tighten its rate limits. When that happens, revisit the same two questions — whether Weaver should own the data at all, and whether Build can safely recreate it — and switch between a physical Shortcut, `Prohibit rebuild: true`, and normal ownership accordingly.
+Recoverability changes over time: an upstream feed might stop keeping history, a manual archive might get a proper extraction job, or an API might tighten its rate limits. When that happens, revisit the same two questions — whether Weaver should own the data at all, and whether Build can recreate it without losing anything you can't get back — and switch between a physical Shortcut, `Prohibit rebuild: true`, and normal ownership accordingly.

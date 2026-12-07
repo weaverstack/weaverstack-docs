@@ -192,7 +192,7 @@ select * from [_].[LoadStatus];
 select * from [_].[TestStatus];
 ```
 
-Keep current status separate from history: a blocked Load has a `_.LoadStatus` row and a `_.Log` entry, but no `_.LoadStatistic` row because it never executed. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand — let Build, Load, Test and Unbind maintain them.
+Keep current status separate from history: a blocked Load has a `_.LoadStatus` row and a `_.Log` entry, but no `_.LoadStatistic` row because it never executed. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand.
 
 To browse the same state in Power BI, deploy the [Catalogue Dashboard](../catalogue-dashboard.md).
 

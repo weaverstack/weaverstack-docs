@@ -47,7 +47,7 @@ weaver workflow verify --workspace-config workspace-development.yml --timings
 
 Weaver parses the steps, resolves the workspace, prints the numbered list and asks once for confirmation before running them in order through one Session. All Load and Test runs share one workflow ID in the catalogue so their records stay grouped together.
 
-An execution error stops the remaining steps without rolling back earlier ones. Test and Health findings are collected as the sequence finishes and cause the workflow to exit non-zero. See [Sessions and execution contexts](sessions-and-hosts.md) and [Workflow behaviour](../../reference/operation-behaviour/workflow.md) for context reuse and continuation details.
+An execution error stops the remaining steps without rolling back earlier ones. Test and Health findings don't stop the sequence, but the workflow exits non-zero when it finishes. See [Sessions and execution contexts](sessions-and-hosts.md) and [Workflow behaviour](../../reference/operation-behaviour/workflow.md) for context reuse and continuation details.
 
 For unattended runs, supply credentials and approve the sequence on the command line:
 

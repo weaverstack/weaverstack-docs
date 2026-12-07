@@ -143,7 +143,7 @@ Plain named Reload runs only the matched Tables; adding `--ancestors` or `--desc
 
 ## Continue partial work only when its output is usable
 
-`--fault-tolerant` lets independent branches continue after a failure and lets a Table or Folder publish valid rows or files while setting rejected ones aside. Downstream nodes can still run after an upstream execution failure (reading whatever data is currently in the upstream table), whereas unresolved or invalid upstream nodes still block their descendants. Loads with rejects do not advance the bookmark, so review the run report before relying on partial output.
+`--fault-tolerant` lets independent branches continue after a failure and lets a Table or Folder publish valid rows or files while setting rejected ones aside. Downstream nodes can still run after an upstream execution failure (reading whatever data is currently in the upstream table), whereas unresolved or invalid upstream nodes still block their descendants. Loads with rejects do not advance the bookmark, so review the run report before using partial output.
 
 ```bash
 weaver load Warehouse/Operations --stale --fault-tolerant --workspace-config workspace-development.yml

@@ -4,7 +4,7 @@ Fault tolerance controls what Weaver does with the rest of a run after one node 
 
 When a run stops or continues after a failure, remaining nodes fall into three states:
 
-- **blocked** — cannot run because a required upstream step failed or could not be resolved;
+- **blocked** — a required upstream node failed in fail-fast mode or couldn't be resolved;
 - **independent** — does not depend on the failed step and can still run;
 - **pending** — was ready to run, but was never started because fail-fast execution stopped scheduling new work.
 

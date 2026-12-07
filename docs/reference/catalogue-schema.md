@@ -2,7 +2,7 @@
 
 The Weaver catalogue is a set of Fabric Warehouse tables in the `_` schema. This page lists the table names, column names, keys, nullability, types and meanings.
 
-Treat these tables as read-only for querying and reporting — do not insert, update, delete, truncate or add your own objects under `_`. Build, Load, Test and Unbind manage all rows in `_`.
+Treat these tables as read-only for querying and reporting — do not insert, update, delete, truncate or add your own objects under `_`; Weaver's operations maintain these rows.
 
 The catalogue schema is unversioned (there is no schema-version table). Weaver verifies the tables and columns it needs when opening a catalogue and rejects missing or incompatible tables.
 
