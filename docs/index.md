@@ -9,11 +9,11 @@ image_alt: Weaver logo.
 
 **Making Fabric easier to use, and safer to scale.**
 
-Weaver projects use ordinary Python, SQL and native model definitions. Weaver handles the installation and load work around those files, and records the results so you can see what ran and what needs attention. The guides begin with one Fabric item, then explain how several items work together.
+A Weaver project is ordinary Python, SQL, TMDL and configuration files organised by Fabric item. Weaver installs the definitions, runs loads and tests in dependency order, and records the results in a catalogue so you can see what ran and what needs attention. The guides start with one Fabric item, then cover how several items work together.
 
 ## A Weaver project at a glance
 
-A Weaver project is ordinary Python, SQL, TMDL and configuration files organised by Fabric item. The Parcel delivery example below combines a Lakehouse, Warehouse, semantic model and Report.
+The Parcel delivery example below combines a Lakehouse, a Warehouse, a semantic model and a Report in one folder:
 
 <div class="project-overview">
 <div class="project-overview-files">
@@ -116,14 +116,14 @@ A Weaver project is ordinary Python, SQL, TMDL and configuration files organised
 </figure>
 </div>
 
-Dependencies connect the work; Weaver handles building, loading, testing and tracking its state. [Projects and estates](estate/projects-and-estates.md) · [Connect items and dependencies](estate/connected-items/index.md).
+Dependencies link those files into one graph, and Weaver handles building, loading, testing and recording state across them. See [Projects and estates](estate/projects-and-estates.md) and [Connect items and dependencies](estate/connected-items/index.md).
 
 - [Lakehouse](lakehouse/index.md): files and Python or Spark SQL transformations, with managed Tables and dependency ordering.
 - [Warehouse](warehouse/index.md): T-SQL SELECTs with the Table structure and load machinery generated around them.
 - [Semantic models](semantic-models/index.md): native TMDL deployment, modelling conventions and DAX validation.
 - [Reports](reports/index.md): native Report deployment and model bindings for each workspace.
 
-When those pieces need to work together, [Coordinate your estate](estate/index.md) covers dependencies, environments, Health and the development loop. Two items are enough to benefit.
+Once you have more than one item, [Coordinate your estate](estate/index.md) covers connecting them, switching between environments, checking Health and day-to-day development.
 
 New to Weaver? [Start here](getting-started/index.md).
 

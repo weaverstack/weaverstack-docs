@@ -2,14 +2,14 @@
 
 Development sometimes needs an estate's existing data without a separate load of every unchanged object. Mirror establishes a baseline that borrows that data, using the same project files with a separate configuration for development targets. Objects you change become local through Build, while unchanged objects can continue to borrow from the source.
 
-Use Mirror only after the [ordinary development loop](../development-cycle.md) is understood. **It empties and reconstructs the destination catalogue and every selected destination target**, including local materialisations there. Source items remain untouched. It is a baseline reset, not an iteration command.
+If you are new to Weaver, work through [The development cycle](../development-cycle.md) first. **Mirror empties and rebuilds the destination catalogue and every selected destination target** (including any previous local materialisations there), while leaving source items untouched. Use it when you want a fresh baseline, not on every edit.
 
 ## Prepare existing destinations in the same workspace
 
-This first baseline keeps source and destination in one workspace; [mirror from another workspace](#mirror-from-another-workspace) covers a separate development workspace. The starting point is the [connected Landing/Operations project](../connected-items/index.md) and its installed estate: the `Catalogue` Warehouse, the `Operations` Warehouse it records, and Landing supplying the connected `Parcel.LakehouseCurrentStatus` Table. Mirror needs existing empty destination Warehouses for the catalogue and Operations; it does not create Fabric items.
+This first example keeps source and destination in one workspace; [mirror from another workspace](#mirror-from-another-workspace) covers a separate development workspace. It starts from the [connected Landing and Operations project](../connected-items/index.md) (`Catalogue`, `Operations` and `Landing`). Mirror requires existing empty destination Warehouses for the catalogue and Operations — it does not create Fabric items.
 
 1. In the Fabric portal, create two Warehouses in `Parcel Development`: `CatalogueDev` and `OperationsDev`.
-2. Add a separate configuration beside the project. Keep `workspace-development.yml` as it is; this file describes the mirrored copy:
+2. Add a separate configuration beside the project without modifying `workspace-development.yml`:
 
 ```yaml title="workspace-mirror.yml"
 workspace: Parcel Development
@@ -20,9 +20,9 @@ targets:
   Warehouse/Operations: OperationsDev
 ```
 
-`mirror` names the source catalogue; `catalogue` and `targets` name the destinations. The source physical item, `Operations`, comes from the source catalogue's recorded binding, not from this file. Only the items listed under `targets` are rebound to development copies.
+`mirror` names the source catalogue; `catalogue` and `targets` name the destinations. The source physical item (`Operations`) comes from the source catalogue's recorded binding rather than this file, and only items listed under `targets` are rebound to development copies.
 
-In the Terminal, Weaver shows the source catalogue, destination catalogue and each target mapping, then asks once before emptying the destinations. Compare the plan with the names above; answer `y` only if they match. Declining changes nothing. In a Notebook, review the plan in the first cell before running the second. Mirror has no dry-run mode.
+In the terminal, Weaver prints the source catalogue, destination catalogue and target mappings and asks for confirmation before emptying the destinations (Mirror has no `--dry-run` mode). In a Notebook, inspect the plan in the first cell before executing the second.
 
 Run Mirror:
 
@@ -153,7 +153,7 @@ with:
     ('P-1001', 1, 'Accepted', 'East'),
 ```
 
-Keep the key, remaining rows and metadata intact. This changes event history, not P-1001's latest status. Check, preview and install it against the mirrored destinations:
+This changes event history without changing P-1001's latest status. Check, preview and install it against the mirrored destinations:
 
 ```bash
 weaver check
@@ -165,13 +165,13 @@ weaver test Warehouse/Operations --workspace-config workspace-mirror.yml
 
 Review the preview before applying Build. In Fabric, query `Parcel.StatusEvent` in **OperationsDev** and **Operations**. P-1001's sequence 1 should now read `Accepted / East` in development and still `Accepted / North` at the source. Sequence 2 remains `In transit / Central` in both, so the generated current-status Test and known-status Assumption should still pass.
 
-Compare the connected `Parcel.LakehouseCurrentStatus` Table too: it stays borrowed, presented as a View in OperationsDev over the unchanged source data. You corrected one branch without copying or reloading that independent Table. Keep the [connected Landing/Operations project](../connected-items/index.md) for this comparison.
+Look at `Parcel.LakehouseCurrentStatus` too: it stays borrowed as a View in `OperationsDev` over the unchanged source data, so you fixed one branch without copying or reloading that Table.
 
-Build compares source with copied installed declarations. The changed StatusEvent and its affected selected CurrentStatus View become local after successful installation; unchanged borrowed objects stay borrowed. For each object made local, its `_.Mirror` row is marked deleted and remains as a record of the catalogue mirrored. Items outside the Build selection do not materialise just because another item changed. Load operates local materialisations; borrowed data continues to be loaded and owned at its source.
+Build compares your project against the copied catalogue declarations: the edited `StatusEvent` and its affected `CurrentStatus` View become local, while unchanged objects stay borrowed. For each object made local, its `_.Mirror` row is marked deleted (retained as history). Items outside the Build selection stay untouched; Load runs your local objects while borrowed data stays owned and loaded at its source.
 
-Warehouse borrowed Tables/Views are presented through local Views. Lakehouse stored Tables/Folders use shortcuts, with local wrapper Views for source Views. Health reads borrowed current Load state from the source catalogue and local state from development. Development can therefore combine borrowed and locally materialised objects.
+Borrowed Warehouse Tables and Views appear as local Views; borrowed Lakehouse Tables and Folders use shortcuts (with local wrapper Views for source Views). Health reads borrowed Load state from the source catalogue and local state from development.
 
-Selected changed or impacted protected Tables/Folders use preserving materialisation rather than empty reconstruction: Warehouse CTAS, Delta shallow clone or native recursive Folder copy. That path retains the established bookmark but is not an atomic estate snapshot; shallow clones require source file retention. Protection does not protect against Wipe or deliberate re-mirroring. Keep irreplaceable source data outside ordinary managed target ownership. See [Protecting data](../../lakehouse/protecting-data.md).
+When a protected borrowed Table or Folder (`Prohibit rebuild: true`) changes or is affected, Build preserves its contents via Warehouse CTAS, Delta shallow clone or recursive Folder copy, keeping its bookmark intact. Note that Delta shallow clones still depend on source file retention, Folder copies are not atomic snapshots while the source changes, and `Prohibit rebuild` applies only to Build — not Wipe or re-mirroring (see [Protecting data](../../lakehouse/protecting-data.md)).
 
 ## Mirror from another workspace
 
@@ -220,8 +220,8 @@ From here the development cycle is the one above: a changed Landing object becom
 
 ## Reset only when a new source baseline is intended
 
-Run Mirror again only when the displayed destination catalogue and selected targets should be replaced. Local work inside that boundary is not preserved as a fallback. Preflight failures leave destinations unchanged; a failure after mutation begins does not restore the old catalogue or targets and does not undo already completed destinations. Inspect remaining state before retrying.
+Run Mirror again only when you want to replace the destination catalogue and every selected target with a fresh baseline — any local materialisations inside those targets are wiped. Preflight failures leave destinations untouched, but a failure once execution starts does not restore the previous catalogue or targets.
 
-Selective mirroring still copies the destination catalogue, but only selected items are rebound to development targets. Within one workspace, unselected copied installations remain source-bound; from another workspace, an unselected item there is left unclaimed for Build to install. A catalogue-only Mirror copies installed/current state without emptying an item target, and destination Log/LoadStatistic history starts empty. It is not an isolated writable copy of every source binding. Rebinding from an already mirrored source is refused rather than chaining borrowing hops.
+Selective mirroring still rebuilds the destination catalogue while rebinding only the items you select. Within one workspace, unselected installations stay pointed at the source targets; across workspaces, unselected remote items are left unclaimed for Build to install. A catalogue-only Mirror copies installed and current state without emptying item targets, and starts `_.Log` and `_.LoadStatistic` empty in the destination. Rebinding from an already-mirrored source is refused rather than chaining mirrors.
 
-[Mirror and materialisation strategies](strategies.md) explains these narrower estate shapes. [Mirror behaviour](../../reference/operation-behaviour/mirror.md) owns exact selection, binding and failure rules. Once the baseline is in place, return to [ordinary development](../development-cycle.md), not another reset.
+See [Mirror and materialisation strategies](strategies.md) for these narrower setups, [Mirror behaviour](../../reference/operation-behaviour/mirror.md) for the exact selection and failure rules, and [The development cycle](../development-cycle.md) for day-to-day iteration once your baseline is set up.

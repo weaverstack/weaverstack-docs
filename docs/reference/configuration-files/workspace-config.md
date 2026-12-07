@@ -64,9 +64,9 @@ execution:
     warehouse_concurrency: 4
 ```
 
-These are defaults, not required project settings. Omitted groups/keys retain their defaults. Each value must be a positive integer; booleans are rejected. Only `build` and `run` groups and the keys above are accepted. Build limits also govern physical Wipe/Mirror actions. Warehouse limits apply per Warehouse; Spark limits share an application, not separately provisioned clusters. OneLake/shortcut limits concern their respective actions, not every nested HTTP request.
+These are defaults, not required project settings. Omitted groups and keys keep their defaults. Each value must be a positive integer; booleans are rejected. Only the `build` and `run` groups and the keys shown above are accepted. Build limits also govern physical Wipe and Mirror actions. Warehouse limits apply per Warehouse, Spark limits share a single application rather than provisioning separate clusters, and OneLake and shortcut limits apply to their respective actions rather than every nested HTTP request.
 
-Build, Load and Test also accept an invocation `--concurrency N` / Python `concurrency=N`. It caps total scheduled actions/nodes across that call while resource limits and dependency ordering still apply. Omission retains operation/configured defaults. The call does not rewrite configuration or retarget a retained bundle. Source/file Tests are serial by default and use the scheduler when an explicit concurrency is supplied. There is no `execution.test`, per-target execution mapping or `--spark-concurrency` flag. The retired `execution.parallel_workers` is rejected.
+Build, Load and Test also accept `--concurrency N` (or `concurrency=N` in Python) to cap total scheduled actions or nodes for that call while keeping resource limits and dependency order intact. Omitting it keeps the configured defaults. The flag does not rewrite configuration or retarget a retained bundle. Source and file Tests run serially by default and use the scheduler when an explicit concurrency is supplied. The retired `execution.parallel_workers` key is rejected.
 
 ### `data_sources`
 
@@ -75,7 +75,7 @@ data_sources:
   ParcelSource: Warehouse/Operations
 ```
 
-Keys are exact shared M expression names, non-empty with no surrounding whitespace. Values are typed Lakehouse/Warehouse item names; unsupported types, malformed identities and duplicate explicit mappings fail. Logical items resolve through selected Build bindings or configured targets; otherwise the typed name addresses a physical source. Explicit `--data-source ParcelSource=Warehouse/Other` overrides configuration. An explicit mapping that reaches no selected model expression fails. This is supported typed source substitution, not arbitrary M replacement or credential creation. See [Power BI source mapping](../power-bi/requirements-and-compatibility.md#source-mapping-and-connections).
+Keys are exact shared M expression names, non-empty with no surrounding whitespace. Values are typed Lakehouse or Warehouse item names; unsupported types, malformed identities and duplicate explicit mappings fail. Logical items resolve through selected Build bindings or configured targets; otherwise the typed name addresses a physical source. Explicit `--data-source ParcelSource=Warehouse/Other` overrides configuration. An explicit mapping that reaches no selected model expression fails. This performs typed source substitution without arbitrary M rewriting or credential creation. See [Power BI source mapping](../power-bi/requirements-and-compatibility.md#source-mapping-and-connections).
 
 ### `targets`
 
@@ -110,7 +110,7 @@ targets:
   Report/Parcel: Parcel_Report_Dev
 ```
 
-No catalogue or Environment is required for this Power BI deployment configuration. Explicit catalogue-free model refresh and source/file Tests resolve configured names or fall back to the logical model/item name. Build uses configured/explicit destinations and requires a binding for each selected item; do not infer missing Build bindings from refresh fallback. Reports have no Load/Test.
+No catalogue or Environment is required for this Power BI deployment configuration. Explicit catalogue-free model refresh and source or file Tests resolve configured names or fall back to the logical model or item name. Build uses configured or explicit destinations and requires a binding for each selected item; refresh fallback does not apply to Build. Reports have no Load or Test steps.
 
 `targets` may be absent or empty. Two logical items may parse with the same physical name, but one Build or Mirror cannot install two ordinary items of the same kind into one destination.
 
@@ -119,7 +119,7 @@ No catalogue or Environment is required for this Power BI deployment configurati
 - `workspace` chooses the Fabric workspace context.
 - `catalogue` is a separate Warehouse binding for installed definitions and operational state. It is never an implicit target for a logical Warehouse.
 - `targets` supplies physical destinations to Build and Mirror. Build records the settled bindings in the catalogue.
-- Catalogue-backed Load, Test and Health read installed bindings, not replacement targets from configuration. Catalogue-free refresh and source/file Test instead use configured target resolution.
+- Catalogue-backed Load, Test and Health read installed bindings, not replacement targets from configuration. Catalogue-free refresh and source or file Test instead use configured target resolution.
 - `environment` selects a published runtime for Spark work. It is neither a target nor a publication instruction.
 - `mirror` identifies a source catalogue. Loading the configuration neither reads that catalogue nor runs Mirror.
 
@@ -135,7 +135,7 @@ A Python operation resolves its base workspace in this order:
 
 A CLI command follows steps 1, 3 and 5. It has no notebook step, and outside `weaver session` and `weaver workflow` it has no Session to inherit.
 
-The details are consequential:
+Key resolution rules:
 
 - `workspace_config` / `--workspace-config FILE` loads `FILE` and bypasses automatic discovery.
 - `workspace` / `--workspace NAME` without a configuration file bypasses automatic discovery and creates a workspace with no configured catalogue, Environment, Mirror source, execution settings or targets.

@@ -62,19 +62,19 @@ This is a Weaver project for Microsoft Fabric. Weaver documentation: https://doc
 
 ## Migrating a dbt project
 
-For moving an existing dbt project to Weaver, weaverstack.dev has a [migration brief written for an agent](https://weaverstack.dev/vs-dbt/#migrating-from-dbt): what to read in the dbt project, which decisions to confirm with you, and how to validate the result.
+If you are migrating an existing dbt project to Weaver, see the [dbt migration brief](https://weaverstack.dev/vs-dbt/#migrating-from-dbt) for what to inspect in the dbt project, which decisions to confirm and how to validate the result.
 
 ## JSON output
 
-Each command with `--json` writes one JSON result document. Use the command-specific fields listed below. A `format_version` field identifies a versioned output format; treat unversioned shapes as specific to the Weaver version in use.
+Each command with `--json` writes one JSON result document with the command-specific fields below. A `format_version` field marks a versioned output format; unversioned shapes may change between Weaver releases.
 
-`check` has local-source options and accepts `--json`; workspace configuration options belong to the workspace commands. `workflow` uses text output. Use each command’s documented options rather than attaching the same flags to every command.
+`check` takes local-source options and accepts `--json`, while workspace configuration options belong to workspace commands and `workflow` produces text output.
 
 ### Stream and process behaviour
 
-Commands with `--json` write the result document to stdout and do not prompt. Their Session enters machine-output mode, suppressing its ordinary reports and progress; representation tests require stderr to remain empty for normal JSON Load, Test, and Health output. Parser help and parser usage errors happen before command JSON handling and retain `argparse`'s text streams. `fabric environment publish` follows the same output choice: human-readable output by default, JSON with `--json`.
+Commands run with `--json` write one JSON document to stdout and never prompt. Progress output is suppressed, and normal JSON output for Load, Test and Health leaves stderr empty. `--help` and argument parsing errors happen before JSON mode and print normal CLI text to stdout/stderr. `fabric environment publish` follows the same convention: human-readable output by default, JSON with `--json`.
 
-A handled Weaver error under `--json` has this current shape:
+A handled Weaver error under `--json` has this shape:
 
 ```json
 {
@@ -86,9 +86,9 @@ A handled Weaver error under `--json` has this current shape:
 }
 ```
 
-`executor` is omitted when no executor reported the error. Load may also add `report`, containing its partial load report. A Test or Assumption failure that produced a validation report emits that report directly instead of the generic error envelope.
+`executor` is omitted when no executor reported the error. Load may also include `report` with its partial load report. A Test or Assumption failure that produced a validation report emits that report directly instead of the generic error envelope.
 
-Successful command outcomes normally exit `0`. A report that does not satisfy the command's success condition, a handled Weaver error, a refused confirmation, or a failed waited-for notebook run exits `1`. `argparse` usage errors write diagnostics to stderr and exit `2`. Do not treat this as a universal exit-code protocol for unhandled Python or host failures.
+Successful commands exit `0`. Unsuccessful reports, handled Weaver errors, missing confirmations and failed waited-for notebook runs exit `1`. `argparse` usage errors write to stderr and exit `2`. Unhandled Python or host errors may return other non-zero codes.
 
 ### Commands with `--json`
 
@@ -114,11 +114,11 @@ Successful command outcomes normally exit `0`. A report that does not satisfy th
 | `fabric notebook push` | `workspace`, `notebook`, `notebook_id`, `source`, `action` | `0` after create or update; handled errors return `1`. |
 | `fabric notebook run` | `workspace`, `notebook`, `notebook_id`, `job_url`, `status`, `exit_value` | Waited runs return `0` when completed or deduped. `--no-wait` returns `0` for the accepted job. A handled failure returns `1`. |
 
-Only Health currently includes a top-level JSON `format_version`; its current value is `2`. A Build result's `bundle_id` identifies the bundle contents, but the Build result is not the bundle manifest and has no result format version.
+Only `health` currently includes a top-level `format_version` (`2`). A `build` result's `bundle_id` identifies the bundle contents; it is not the bundle manifest and has no result format version.
 
 ### Commands without JSON result mode
 
-`session`, `workflow`, and `fabric capacity` have no `--json` option. A bare invocation, `--help`, and `--version` also use text output. Their terminal presentation is not a stable machine format; do not parse it as a substitute JSON schema.
+`session`, `workflow` and `fabric capacity` have no `--json` option (nor do bare `weaver`, `--help` or `--version`). Their terminal output is formatted for humans and may change between releases.
 
 ### Nested field shapes
 
@@ -147,7 +147,7 @@ Only Health currently includes a top-level JSON `format_version`; its current va
 - nullable `rows`; and
 - `messages[]`.
 
-When present, `rows` is primitive result evidence. Data loads carry row counts; semantic refresh carries refresh evidence without invented row counts. Message objects currently carry `code`, `severity`, and `message`, with optional context fields supplied by the run representation. Status vocabulary differs between execution and dry run; do not infer another command's status set from it.
+When present, `rows` carries the primitive result: data loads include row counts, while semantic refreshes report refresh details without row counts. Message objects carry `code`, `severity`, and `message`, with optional context fields. Status vocabulary differs between execution and dry run, and each command has its own status set.
 
 #### Test
 

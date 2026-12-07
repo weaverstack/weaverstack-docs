@@ -1,51 +1,51 @@
 # How incremental Build selection works
 
-You changed one Weaver document, but Build selected several objects and left the rest alone. The selection comes from three questions:
+When you edit one Weaver document, Build often selects a handful of objects and leaves the rest untouched. It decides what to rebuild by asking three questions within the items you selected:
 
-1. Does the selected declaration still match the installed certification?
-2. Does the selected target still contain the certified physical object in the expected form?
-3. Which selected descendants depend on work that must be reconciled?
+1. Does the declaration still match what is certified in the catalogue?
+2. Does the physical target still have that certified object in the expected form?
+3. Which selected downstream objects depend on something that needs to be rebuilt?
 
-Build answers those questions inside the logical items you selected. It does not turn a dependency into permission to change another item.
+Dependencies never widen the write scope into items you did not select.
 
 ## Certification is the starting point
 
-A successful Build records certification for the installed definitions and generated work in `_.Registry`. Certification connects a logical object, its installed form and a signature. Weaver does not treat a physical Table or View as Weaver-owned just because its name matches a declaration; without matching certification it is not.
+A successful Build records each installed object, its physical kind and its signature in `_.Registry`. A physical Table or View with a matching name is only treated as Weaver-owned if it has matching certification in the catalogue.
 
-Weaver uses the signature as an equality token for installable meaning. Changes you make to authored code, queries, relevant metadata or dependencies, and changes to generated work, can move it. Weaver does not compare file modification times or source-control history, and the hash algorithm and encoding are not a public interface.
+Signatures capture the installable definition — your code, queries, relevant metadata, dependencies and generated code — rather than file timestamps or git history. The hash format itself is internal.
 
-Build also reads the selected targets' physical inventory. A matching signature cannot prove that the certified object still exists or still has the expected physical kind. Build therefore reconciles certification and inventory before it decides what work to retain.
+Build also checks the physical inventory of each selected target so it catches objects that were dropped or replaced outside Weaver, even when the signature in `_.Registry` still matches.
 
 ## How an object is classified
 
-Within the selected items, the useful classifications are:
+Within the selected items, each object falls into one of four buckets:
 
-- **New** — the declaration has no object in the expected installed form. Build installs it without first dropping an earlier Weaver installation.
-- **Unchanged** — certification matches the declaration and inventory confirms the expected physical form. Build leaves it alone.
-- **Changed** — the installed certification no longer represents the declaration or generated work, or physical reconciliation disproves the certified form. Build reconciles it to the selected declaration.
-- **Impacted** — the object's own declaration is unchanged, but it is an existing selected descendant of changed or stale work and must be rebuilt against that upstream generation.
+- **New** — not yet installed in the expected form; Build installs it fresh.
+- **Unchanged** — certification matches your declaration and the physical object is present in the expected form; Build skips it.
+- **Changed** — the declaration or generated code changed, or the physical object is missing or has the wrong type; Build rebuilds it.
+- **Impacted** — its own file did not change, but it depends on a changed or stale upstream object inside the selection, so Build rebuilds it against the new upstream generation.
 
-An uncertified physical name is not promoted to an unchanged Weaver object. A certified Table that is missing, or is now a View, is not unchanged either. Build withdraws the disproved claim and reconciles the selected desired state.
+Uncertified physical objects are never silently adopted as unchanged, and a certified Table that has gone missing or been replaced with a View is reconciled rather than skipped.
 
-For source items, a settled second Build can select no work: no physical changes, catalogue publication or unrelated recertification. Do not extend that fixed-point claim to selected semantic models: they compile/deploy even when unchanged. An unchanged catalogue-backed Report-only Build can skip work; catalogue-free model/Report selections redeploy and verify.
+For Lakehouse and Warehouse items, running Build a second time with no further edits plans no work at all. Semantic models work differently: every selected semantic model compiles and deploys on each Build even when unchanged. An unchanged catalogue-backed Report-only Build can skip work, whereas catalogue-free model and Report selections always redeploy and verify.
 
 ## Why descendants appear
 
-Consider this managed dependency chain:
+Consider a dependency chain:
 
 ```text
 Parcel.Event → Parcel.CurrentStatus → Parcel.DispatchSummary
 ```
 
-If `Parcel.Event` changes, it is a change root. Existing descendants in the same Build boundary can be impacted because their installed definitions were established against the earlier upstream generation. They may be rebuilt even when their own source files and signatures did not change.
+If `Parcel.Event` changes, existing downstream objects in the same Build selection were built against the older generation, so Build marks them impacted and rebuilds them even though their own source files did not change.
 
-Newness is narrower. Installing a new producer does not, by itself, classify every existing descendant as impacted. Build uses the managed relationships and installed state it has, rather than treating any new file as a reason to rebuild the whole estate.
+Adding a brand-new producer does not automatically mark every existing object as impacted — Build only propagates along existing managed dependencies.
 
-The dependency order also explains why generated work can appear beside the document you edited. A Table declaration can own a physical Table, installed Load work and catalogue declarations; Build selects the parts whose installed meaning must change, not merely the source filename.
+Because a Table declaration generates a physical Table, load routines and catalogue rows together, Build updates whichever installed pieces need to change rather than thinking only in terms of source files.
 
 ## The item boundary stops propagation
 
-Suppose a producer is in `Lakehouse/Tracking` and a consumer is in `Warehouse/Dispatch`:
+Suppose a producer lives in `Lakehouse/Tracking` and a consumer lives in `Warehouse/Dispatch`:
 
 ```text
 Lakehouse/Tracking/Parcel.Event
@@ -53,7 +53,7 @@ Lakehouse/Tracking/Parcel.Event
 Warehouse/Dispatch/Parcel.CurrentStatus
 ```
 
-Building only `Lakehouse/Tracking` can reconcile the producer, but it does not modify `Warehouse/Dispatch`. The consumer stays on its installed generation until you include its item in a later Build.
+Building only `Lakehouse/Tracking` updates the producer without touching `Warehouse/Dispatch`. The consumer stays on its previous installed generation until you build `Warehouse/Dispatch` too:
 
 ```bash
 weaver build \
@@ -61,24 +61,22 @@ weaver build \
   --item Warehouse/Dispatch
 ```
 
-When both items are selected, impact can cross the logical Shortcut and reach the consumer. This is why two Builds against the same source can select different object sets: the item set you request is the write boundary.
+When both items are selected, impact crosses the logical Shortcut to the consumer. The `--item` set always defines what Build is allowed to modify.
 
 ## Logical Shortcuts can reveal deferred staleness
 
-A consumer behind a logical Shortcut can become stale when its producer was installed by an earlier Build after the consumer. On the next Build that selects the consumer item, Weaver refreshes the Shortcut path and affected consumers even when their authored signatures still match.
+If a producer was rebuilt in an earlier Build without its consumer item, the consumer behind a logical Shortcut is now stale. The next time you build the consumer's item, Weaver refreshes the Shortcut path and affected consumers even though their source files did not change.
 
-After those consumers are rebuilt against the newer producer, another identical Build settles to unchanged. Weaver can do this because it records installation generations. Do not reproduce its freshness comparison in your own tooling or depend on its internal planning sequence.
+Once those consumers are rebuilt against the newer producer, another identical Build skips them as unchanged.
 
 ## Mirrored objects become local only when selected work needs them
 
-In a mirrored development estate, an unchanged borrowed object keeps its borrowed physical form. If Build selects that object as changed or impacted, successful installation replaces the borrowed form with the authored local form and marks its `_.Mirror` row deleted, retaining the record. Unrelated borrowed objects remain borrowed.
-
-This transition follows the same item boundary: if you build a producer, Weaver does not materialise consumers in an item you did not select.
+In a mirrored development workspace, unchanged borrowed objects stay borrowed. When Build selects a borrowed object as changed or impacted, installing it replaces the borrowed view or shortcut with a local object and marks its `_.Mirror` row deleted (keeping the row as history). Unrelated borrowed objects stay borrowed, and items you did not select are untouched.
 
 ## Rebuild starts a new current state
 
-Ordinary reconstruction of a loadable Table or Folder resets its bookmark and current Load state. Preserving materialisation of a protected borrowed Table/Folder retains its contents/bookmark instead; inspect the mode-specific preview. Rebuilding a Test or Assumption resets its current Test state. An impacted descendant that is rebuilt is recertified and receives the same applicable reset even though its own source was unchanged.
+Rebuilding a Table or Folder normally resets its bookmark and current Load state. Protected borrowed Tables and Folders (`Prohibit rebuild: true`) preserve their contents and bookmark when materialised — check the Build preview to confirm which path applies. Rebuilding a Test or Assumption resets its current Test state. Impacted descendants get the same reset when rebuilt.
 
-Objects Build leaves unchanged keep their current state. `_.Log` and `_.LoadStatistic` are operational history and are not erased by an ordinary rebuild. A protected existing data object declared with `Prohibit rebuild` is retained instead of being dropped and rebuilt; that protection does not turn a genuinely new declaration into an existing object.
+Objects Build skips keep their existing state, and operational history in `_.Log` and `_.LoadStatistic` is never cleared by a rebuild. An existing data object marked `Prohibit rebuild: true` is kept in place rather than dropped and recreated (new objects with the flag are still installed on their first Build).
 
-Use [Build behaviour](../../reference/operation-behaviour/build.md) for exact selection, removal, certification and failure rules. [Dependencies](../connected-items/dependencies.md) explains the managed graph, and [Borrowed and local data](../mirror/borrowed-and-local-data.md) explains borrowed and local state.
+See [Build behaviour](../../reference/operation-behaviour/build.md) for exact selection, removal, certification and failure rules, [Dependencies](../connected-items/dependencies.md) for the managed graph, and [Borrowed and local data](../mirror/borrowed-and-local-data.md) for mirrored state.

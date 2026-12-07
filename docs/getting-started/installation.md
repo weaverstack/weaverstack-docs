@@ -18,15 +18,15 @@ weaver --version
 
 <span id="configure-fabric-access"></span>
 
-## Sign in for the operation
+## Sign in to Fabric
 
-The `weaver` command signs in with the first credential that works: a configured service principal, then an existing Azure CLI sign-in, then interactive browser sign-in. On a desktop, either sign in with the Azure CLI first or let the first command open a browser:
+The `weaver` command uses the first credential it finds: a configured service principal, then an existing Azure CLI sign-in, then interactive browser sign-in. On a desktop, either sign in with the Azure CLI first or let the first command open a browser:
 
 ```bash
 az login
 ```
 
-The identity needs a role in the workspace. Contributor is the ordinary starting role for Build and Load; model ownership, default-Environment updates and source access have additional requirements. Ordinary development needs no tenant administrator role. [Permissions](../reference/permissions.md) lists what each command needs, including the tenant settings an administrator may need to turn on. [Unattended execution](../estate/automation-and-deployment/index.md) covers service principals and `--non-interactive` for jobs.
+The account or service principal needs a role in the workspace. Contributor covers most Build and Load work, while model ownership, default-Environment updates and source access have extra requirements; day-to-day development does not need tenant administration. [Permissions](../reference/permissions.md) lists what each command needs, including any tenant settings an administrator may have to enable. [Unattended execution](../estate/automation-and-deployment/index.md) covers service principals and `--non-interactive` for scheduled jobs.
 
 ## Model and Report access
 

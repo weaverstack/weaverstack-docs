@@ -88,15 +88,15 @@ Installation
 </figure>
 <!-- /cli-capture -->
 
-After refresh, the Delivery table has three rows and Delivery Count = 2. Check validates local shape, not M evaluation or service eligibility.
+After refresh, the Delivery table has three rows and Delivery Count is 2. `weaver check` validates the local TMDL syntax and project layout; it does not evaluate M queries or check service permissions.
 
-If the project has a [shared policy](shared-policy.md), it applies here too: ParcelSummary gains the Display calculation group. The standalone file is the model's own layer, so its explicit `formatString: 0` wins over the policy's `#,##0`, just as a same-name overlay would.
+If the project has a [shared policy](shared-policy.md), it applies here too: ParcelSummary picks up the Display calculation group. Because the standalone file acts as the model's own layer, its `formatString: 0` overrides the policy's `#,##0`, just like a same-name overlay.
 
-## 3. Generate from a managed source only when needed
+## 3. Generate a table from a managed source { #3-generate-from-a-managed-source-only-when-needed }
 
-A table without an authored partition can obtain its columns and partition from managed-source metadata. This is a different route with additional prerequisites: a compatible catalogue, built/loaded supported Lakehouse or Warehouse source, resolved endpoints/metadata, and permissions and connections for the model's chosen mode.
+A table without its own partition can take its columns and partition from a managed Lakehouse or Warehouse source. This requires a catalogue, a built and loaded Lakehouse or Warehouse source, and the permissions and connections needed for the model's storage mode.
 
-This variation starts with the loaded Warehouse source from [Managed sources](managed-sources.md) in the same project; that task provides the source setup for direct entrants. A distinctly named model leaves ParcelSummary’s inline table unchanged. Create `PowerBI/Parcel/ParcelSourceSummary.tmdl`:
+This example uses the Warehouse source from [Managed sources](managed-sources.md) (complete that page first if you are starting here) and defines a separate model so `ParcelSummary` stays untouched. Create `PowerBI/Parcel/ParcelSourceSummary.tmdl`:
 
 ```tmdl
 model Model
@@ -108,7 +108,7 @@ table CurrentStatus
     measure 'Managed Parcel Count' = COUNTROWS(CurrentStatus)
 ```
 
-Add `SemanticModel/ParcelSourceSummary: ParcelSourceSummary` under the existing targets. Select only this new model:
+Add `SemanticModel/ParcelSourceSummary: ParcelSourceSummary` under `targets`, then build and refresh just the new model:
 
 ```bash
 weaver check
@@ -116,13 +116,13 @@ weaver build --item SemanticModel/ParcelSourceSummary --bind-data-sources
 weaver load SemanticModel/ParcelSourceSummary
 ```
 
-The deployed CurrentStatus definition now has columns and an Import partition derived from the managed source, with a resolved source expression. Managed Parcel Count should be 2 after source Load and model refresh. The inline Parcel and ParcelSummary models remain independent. Refresh uses an existing supported connection; Weaver does not create credentials.
+The deployed `CurrentStatus` table now has columns and an Import partition generated from the managed Warehouse source. `Managed Parcel Count` evaluates to 2 after the source loads and the model refreshes. Refresh uses an existing connection in Fabric; Weaver does not create credentials.
 
-With `defaultMode: import`, generation supplies an M navigation partition. Otherwise this generation path supplies Direct Lake entity partitions, which retain their source, service and capacity prerequisites. Source housekeeping audit/signature columns are omitted unless explicitly authored. Native descriptions win over source metadata; unsupported source types fail.
+With `defaultMode: import`, Weaver generates an M navigation partition. Otherwise it generates a Direct Lake entity partition, which requires the usual Direct Lake source, service and capacity setup. Audit and signature housekeeping columns from the source are skipped unless you declare them yourself, native descriptions take precedence over source metadata, and unsupported source column types fail the build.
 
-A table **with** an authored partition retains that partition and its authored column types. Adding `Weaver.Source` to it supplies lineage and refinement, not a replacement query or a full set of generated columns. The [managed-source task](managed-sources.md) demonstrates this distinction by adding a source-backed model alongside the original inline model.
+If a table already has an authored partition, Weaver keeps that partition and its column types — adding `Weaver.Source` then supplies lineage and metadata rather than generating a replacement query or columns. See [Connect a managed Fabric source](managed-sources.md) for an example of that pattern.
 
-Build deploys the native definition while leaving the authored TMDL in the project unchanged.
+Build deploys the compiled definition to Fabric without modifying your TMDL files on disk.
 
 ## Related tasks
 

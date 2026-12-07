@@ -3,56 +3,56 @@
 
 ## Runtime and service access
 
-Power BI-only deployment does not require a Weaver catalogue Warehouse, Lakehouse, Spark session or Fabric Environment. It does require the Weaver Python package, an existing service workspace, appropriate Power BI licensing/capacity for the selected model mode, authentication and permissions to create/update/read the selected models and Reports. Free Desktop alone is not a service deployment environment. Ordinary Build can create missing selected Power BI items, but does not create the workspace.
+Power BI-only deployment needs no Weaver catalogue Warehouse, Lakehouse, Spark session or Fabric Environment. It requires the Weaver Python package, an existing Power BI or Fabric workspace, appropriate licensing or capacity for the model's storage mode, and permissions to create, update and read back the selected models and Reports. (Power BI Desktop alone is not a service deployment target.) A normal Build creates missing selected Power BI items, though the workspace itself must already exist.
 
-Models use Fabric native-definition APIs for deployment and readback, and Power BI APIs for DAX queries and refresh. The configured identity must have rights for each operation and source it reaches; a valid definition is not permission to query. DAX execution needs model Read and Build permissions and the Execute Queries tenant setting. Service principals cannot use that API with RLS- or SSO-enabled models. See [permissions](../permissions.md) for the settings. Source credentials and gateways remain independently administered. Direct Lake and non-Power-BI Fabric workloads retain their Fabric/source/capacity prerequisites.
+Models deploy and read back through Fabric's item-definition APIs, and run DAX queries and refreshes through Power BI APIs. The running account needs permission for each operation and source it touches. DAX validation requires model Read and Build permissions plus the tenant's Execute Queries REST API setting (service principals cannot call Execute Queries on models with RLS or SSO). See [Permissions](../permissions.md) for the full table. Source credentials, gateways and Direct Lake capacity requirements are managed in Fabric as usual.
 
-[Microsoft's semantic-model creation API](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/create-semantic-model) and [licensing reference](https://learn.microsoft.com/en-us/fabric/enterprise/licenses) describe platform requirements. Weaver's supported credential chain and notebook identity discovery are separate from licensing; do not enable tenant settings or create credentials merely to make a check pass.
+See [Microsoft's semantic-model creation API](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/create-semantic-model) and [licensing reference](https://learn.microsoft.com/en-us/fabric/enterprise/licenses) for platform details.
 
-Native-only `weaver initialise --semantic-model Parcel --example Parcel` supports Catalogue-free Power BI deployment: it generates the native model, linked Report and local configuration without provisioning a Catalogue Warehouse or Fabric Environment by default. Explicit support-item requests remain available. Adding Lakehouse or Warehouse items to the same project introduces the necessary Fabric data-project support while preserving existing authored native model and Report sources. See the [two operating modes](../../semantic-models/index.md#two-ways-to-use-weaver-with-power-bi).
+Running `weaver initialise --semantic-model Parcel --example Parcel` sets up a Power BI-only project with a native model, linked Report and local configuration, without creating a Catalogue Warehouse or Fabric Environment by default. Adding Lakehouse or Warehouse items later introduces the Catalogue and Environment while keeping your existing model and Report files. See the [two operating modes](../../semantic-models/index.md#two-ways-to-use-weaver-with-power-bi).
 
-The mode boundary is whether a Weaver Catalogue is configured, not whether the user holds a Fabric licence. Dedicated Fabric data-workload capacity is not a blanket requirement for native Power BI operation; the chosen model mode must still have suitable service licensing, permissions and capacity/API support.
+Whether Weaver runs in Power BI-only mode or Fabric-estate mode depends on whether a Catalogue is configured in `workspace-config.yml`, not on which licence you hold.
 
 ## Mode matrix
 
 | Capability | Without a Catalogue | With a Catalogue |
 | --- | --- | --- |
-| Deploy native model and Report | Supported; configured targets or explicit bindings | Supported; also publishes installation/certification records |
-| Environment-specific names | Workspace configuration controls physical names | Configured Build destinations become recorded installed bindings |
-| Linked Report | Its local model must be selected in the same Build | Selected model or an already certified installed model in the supported Report-only case |
-| Unrelated authored `byConnection` | Retained as authored; no reverse mapping | Same boundary |
-| Refresh | Explicit model/project selector; no persisted Weaver state | Installed ordering, results, LoadStatus/Log and stale selection |
-| Policy/custom annotations/composition | Available subject to any source-dependent feature used | Available with managed metadata where required |
-| DAX Assumptions | Source/file mode and DAX query rights | Source mode or installed recording |
-| DAX versus SQL | File mode still requires supported Lakehouse/Warehouse source and rights | Installed or configured source reconciliation |
-| Managed-source table generation | Not an external-source-free feature; requires resolved metadata/catalogue prerequisites | Build sources first, then generate model from managed metadata |
-| Lineage/status/history/Health | No missing-catalogue substitute | Recorded evidence for managed/registered objects, not automatic discovery of the whole workspace |
-| Installed regex/stale/ancestor/descendant selection | Not offered for catalogue-free refresh | Exact [Load selection](../operation-behaviour/load.md) within requested items |
+| Deploy native model and Report | Supported using configured targets or explicit bindings | Supported; also records installation and certification state |
+| Environment-specific names | Workspace configuration sets physical names | Build records the configured physical targets as installed bindings |
+| Linked Report | Local model must be selected in the same Build | Selected model, or an already certified installed model for Report-only Build |
+| Unrelated authored `byConnection` | Kept as authored; not rewritten | Same |
+| Refresh | Explicit model or project selector; no stored Weaver history | Ordered with upstream sources; records `LoadStatus`, `Log` and stale state |
+| Policy, custom annotations and composition | Supported (subject to any source-dependent features used) | Supported with managed source metadata |
+| DAX Assumptions | File mode with DAX query permissions | File mode or installed with catalogue history |
+| DAX versus SQL | File mode (requires Lakehouse or Warehouse source access) | Installed or configured source reconciliation |
+| Managed-source table generation | Requires a catalogue and built/loaded source | Build sources first, then generate model tables from managed metadata |
+| Lineage, status, history and Health | Not recorded | Recorded for managed and registered objects |
+| `--name`, `--stale`, `--reload`, `--ancestors`, `--descendants` | Not available for catalogue-free refresh | Supported via [Load selection](../operation-behaviour/load.md) |
 
-Reports have no data Load or Test. Refresh/validate the semantic model. Source Lakehouse/Warehouse items and Power BI items use separate Build calls, even when authored in one project; a Workflow can sequence them.
+Reports have no Load or Test step — refresh and validate the semantic model instead. Lakehouse/Warehouse items and Power BI items always run in separate Build calls, which a Workflow can run in sequence.
 
 ## Native formats and preservation
 
-Authored `.SemanticModel` definitions require TMDL `definition/` with versioned `definition.pbism`; `model.bim` is not an accepted authored base in this discovery path. Deployed readback uses TMSL for verification. Named standalone `<Model>.tmdl` definitions and same-name overlays are supported. Native `.Report` definitions require `definition.pbir` and exactly one complete payload: PBIR `definition/report.json` plus `definition/version.json`, or PBIR-Legacy root `report.json`. PBIP entrypoints validate their local Report references but are not compulsory for discovery. Cache files do not become definition payloads.
+Native `.SemanticModel` directories must use TMDL (`definition/` with `definition.pbism`); `model.bim` is not supported as an authored base. Deployed readback uses TMSL for verification. Standalone `<Model>.tmdl` files and same-name overlays are supported. Native `.Report` directories must contain `definition.pbir` and either PBIR (`definition/report.json` and `definition/version.json`) or PBIR-Legacy (root `report.json`). `.pbip` files validate their local Report links when present, though they are optional for discovery. Local cache files are ignored.
 
-Weaver retains authored native content not explicitly changed by policy, overlays, annotations or source mapping. Deployment payloads can differ from source; authored files remain unchanged. Required edits and bindings are verified after deployment before certification. Fabric normalization can generate warnings; it is not evidence of lossless Desktop round-tripping. Do not assume every service-side RLS edit or partition survives a later source deployment. No public compiled `.SemanticModel`/TMDL export follows merely from native deployed output.
+Weaver preserves native model content that is not modified by policy, overlays, annotations or source mapping, and never edits your local source files during Build. After deploying, Build reads the definition back to verify edits and bindings before certifying. Note that Fabric may normalise some properties on import (which can emit warnings), and redeploying from source can overwrite manual service-side edits to RLS or partitions. Weaver does not provide a separate compiled-TMDL export command.
 
 ## Report binding
 
-A same-name model in the local Power BI group takes precedence. Otherwise native `byPath` resolves a model in that group; an unrelated `byConnection` remains authored. An unresolved `byPath` fails. Linked payloads bind to the resolved physical model identity rather than blindly retaining the source connection. The source file is not rewritten.
+A same-name model in the local Power BI group takes precedence; otherwise a native `byPath` link resolves the local model (an unresolved `byPath` fails). Unrelated `byConnection` links to external models are kept as authored. For linked Reports, Build rewrites the deployed binding to the target workspace and model IDs without modifying your local files.
 
-A selected model is deployed and verified before linked Reports. Without a catalogue a linked Report-only selection is refused: include its model. With a catalogue, Report-only Build can use an already certified local model's recorded installation; the installed model must match the resolved target and source requirements. An as-authored unlinked Report may deploy separately. Readback verifies the Report definition and actual model binding, including service-normalized definitions.
+A selected model deploys and verifies before its linked Reports. Without a catalogue, a Report-only Build of a linked Report is rejected — include its model in the same Build. With a catalogue, a Report-only Build can bind to an already certified installed model whose recorded binding matches the target and source requirements. Unlinked as-authored Reports can deploy on their own.
 
-Selected models deploy even when source signatures are unchanged. Catalogue-backed unchanged Report-only Build can skip work. Catalogue-free selections redeploy/verify; they have no catalogue fixed point. Ordinary Build can create missing selected models/Reports; read-only preview and bundle-only preparation require suitable existing destinations and do not take that provisioning path.
+Every selected semantic model compiles and deploys on each Build even when unchanged. An unchanged catalogue-backed Report-only Build can skip work, while catalogue-free model and Report Builds always redeploy and verify. A normal Build creates missing selected models and Reports; `--dry-run` and `--bundle-only` require existing targets and never create items.
 
 ## Source mapping and connections
 
-`data_sources` maps shared M expression names to typed `Warehouse/Name` or `Lakehouse/Name`. Repeatable `--data-source Expression=Warehouse/Name` (Python `data_sources=`) overrides configuration for that expression. Logical item targets resolve through selected Build bindings or configured `targets`; otherwise the typed name addresses the physical item. Expressions named by logical Lakehouse/Warehouse identity can use those mappings without an explicit override. Explicit mappings that reach no selected shared expression fail.
+`data_sources` maps shared M expression names to `Warehouse/Name` or `Lakehouse/Name`. Repeatable `--data-source Expression=Warehouse/Name` (Python `data_sources=`) overrides configuration for that expression. Logical item targets resolve through selected Build bindings or `targets`; otherwise the typed name addresses the physical item. Expressions named after a logical Lakehouse or Warehouse item resolve through `targets` automatically. Explicit mappings that match no selected shared expression fail.
 
-Supported SQL expressions are rebound to the source endpoint/database while retaining supported native options and query/navigation logic. Native Lakehouse connectors use workspace/item IDs where supported. This is opt-in typed shared-expression mapping, not arbitrary global replacement of M, every connector or an external database.
+Supported SQL expressions are rebound to the target endpoint and database while keeping native options and query logic; native Lakehouse connectors update workspace and item IDs where supported. This applies only to typed shared expressions, not arbitrary M expressions or external databases.
 
-`Weaver.Source` names a managed table/view and records lineage. Authored partitions are retained; bare tables can generate columns/partitions from source metadata. Unknown external lineage is not inferred into a complete managed graph.
+`Weaver.Source` names a managed Table or View and records lineage. Tables with an authored partition keep that partition; tables without a partition generate their columns and partition from managed source metadata.
 
-Definition/source mapping and credential binding are different steps. `--bind-data-sources` requests supported connection binding after deployment. The binding caller must own the semantic model and have access to the existing connection; Contributor workspace access alone is not model ownership. Load checks/binds supported sources as needed before refresh. Weaver uses existing matching connections; it does not create gateways, credentials or shared connections. Missing/ambiguous connections and unsupported source forms can warn or fail at their operation boundary; a successful deployment does not establish refresh rights.
+Source expression mapping and credential binding are separate steps. `--bind-data-sources` binds deployed models to existing matching Fabric connections; the caller must own the semantic model and have access to the connection (workspace Contributor alone is not model ownership). Load checks and binds supported connections before refresh as needed. Weaver only binds existing connections — it does not create gateways, credentials or shared connections. Missing or ambiguous connections fail or warn depending on the operation.
 
 See [workspace configuration](../configuration-files/workspace-config.md), [Annotations](annotations.md), [Build](../operation-behaviour/build.md), [Load](../operation-behaviour/load.md) and [DAX validations](validations.md).

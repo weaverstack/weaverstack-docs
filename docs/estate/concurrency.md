@@ -1,10 +1,10 @@
 # Control concurrency
 
-Independent branches can run at the same time, but they also share service and compute resources. An invocation's concurrency cap limits how many nodes Weaver schedules simultaneously; it does not make dependent work parallel or provision more compute. The example below uses a cap of two, without changing the project's normal configured limits.
+Independent branches in a dependency graph can run at the same time, sharing your workspace's Fabric compute and service limits. `--concurrency` caps how many nodes Weaver schedules at once for a single run, leaving the configured defaults in `workspace-config.yml` untouched.
 
 ## Limit one run
 
-The example uses the Landing/Operations project from [selective runs](selective-runs/index.md) and its existing `workspace-development.yml`. This command caps the Landing Load at two scheduled nodes:
+Using the Landing and Operations project from [selective runs](selective-runs/index.md) with `workspace-development.yml`, cap a Landing Load at two nodes at a time:
 
 ```bash
 weaver load Lakehouse/Landing --concurrency 2 --workspace-config workspace-development.yml
@@ -56,9 +56,9 @@ Load summary
 </figure>
 <!-- /cli-capture -->
 
-The dependency chain still ran in order. A cap of two permits two ready nodes; it does not make this chain parallel.
+The two independent Folders ran together while each Table still waited for its upstream Folder.
 
-Build and Test accept the same positive-integer option:
+Build and Test accept the same `--concurrency` option:
 
 ```bash
 weaver build --item Lakehouse/Landing --concurrency 2 --workspace-config workspace-development.yml
@@ -97,9 +97,9 @@ Test summary
 </figure>
 <!-- /cli-capture -->
 
-Here both validations started before either finished. The cap applies across the invocation, not separately to each item. With two Warehouses and a total cap of two, there are still at most two simultaneous scheduled nodes, not four. Dependencies and resource ceilings can keep actual concurrency lower.
+Both validations started in parallel. The cap applies across the whole command rather than per item: with two Warehouses and `--concurrency 2`, at most two nodes run at once across both Warehouses. Dependencies and per-resource limits can keep actual concurrency lower.
 
-The option does not change workspace configuration, retarget a bundle or rewrite its plan. Omission keeps the configured/default behaviour. It does not set Spark capacity, executor count or cluster size, and does not limit every nested HTTP request.
+`--concurrency` only limits how many nodes Weaver schedules at once; it does not change your Fabric Spark capacity, cluster size or individual HTTP calls inside a node. Omit it to use your configured defaults.
 
 ## Use the same cap in Python
 
@@ -118,7 +118,7 @@ if not result.succeeded:
 result.report()
 ```
 
-In a Fabric notebook, pass the supported project source location and let Weaver discover the notebook context, or reuse an established Session:
+In a Fabric notebook, pass the project folder and let Weaver pick up the notebook context, or reuse an existing Session:
 
 ```python
 import weaver
@@ -134,13 +134,11 @@ if not report.succeeded:
 report.report()
 ```
 
-Workspace selection and runtime prerequisites still apply. The invocation cap does not provision compute or make otherwise unavailable work runnable.
+File-mode Tests run serially by default; passing `concurrency` lets them run in parallel within your resource limits. The cap limits how many validations run at once (not individual DAX queries inside a single validation).
 
-Source/file-mode Tests are serial by default. Explicit concurrency lets them use the run scheduler, subject to their resource limits. A cap limits scheduled work, not the number of DAX queries a single validation contains.
+## Persistent resource limits { #tune-persistent-resource-limits-only-when-needed }
 
-## Tune persistent resource limits only when needed
-
-Build limits and run limits are separate. This is a **reference illustration of the defaults**, not configuration every project must paste:
+Build and run limits are configured separately under `execution` in `workspace-config.yml`. Below are the built-in defaults — you only need to add keys you want to override:
 
 ```yaml
 execution:
@@ -154,15 +152,15 @@ execution:
     warehouse_concurrency: 4
 ```
 
-Warehouse limits apply per Warehouse. Spark run lanes can use separate Spark sessions within one Spark application; they are not a newly provisioned cluster for each table. Build's other ceilings govern storage and shortcut work. An invocation cap remains the overall ceiling on top of those limits.
+`warehouse_concurrency` applies per Warehouse. Spark run lanes share one Spark application (using separate Spark sessions) rather than provisioning a new cluster per table. Build's other limits govern OneLake storage and shortcut calls. If you also pass `--concurrency`, it acts as an overall ceiling on top of these per-resource limits.
 
-There is no `execution.test`, target-level `parallel_workers` setting or `--spark-concurrency` CLI flag. Use [workspace configuration](../reference/configuration-files/workspace-config.md) for accepted keys and precedence.
+See [workspace configuration](../reference/configuration-files/workspace-config.md) for the exact keys and precedence rules.
 
 ## Measure before increasing a limit
 
-A cap affects elapsed time only when enough independent work is ready to use it. A single dependency chain will not become parallel merely because the number increases.
+Raising a limit only speeds up a run when independent nodes are actually waiting for a slot — a single linear dependency chain still runs one step at a time.
 
-For a fixed workload, waits, outcomes and resource usage show whether a higher limit helped or merely increased contention or throttling. Changing one setting at a time makes the comparison meaningful. The historical F64 benchmark used 24 Spark lanes and 12 per Warehouse; these are not defaults, small-capacity recommendations or hard maxima.
+Change one setting at a time and check wait times, failures and Fabric capacity throttling to see whether higher concurrency actually helped. For context, the F64 benchmark used 24 Spark lanes and 12 per Warehouse, which was tuned for that specific workload and capacity rather than general defaults.
 
 ## Related tasks
 

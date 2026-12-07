@@ -133,11 +133,11 @@ weaver fabric capacity status \
   --subscription-id 00000000-0000-0000-0000-000000000000
 ```
 
-Then run the intended Weaver or notebook operation. Capacity state and workspace readiness are separate boundaries: an active capacity does not prove that the caller can access a workspace, that an Environment is published or that a Fabric item exists.
+Then run your Weaver or notebook job. An active capacity does not guarantee workspace permissions, published Environments or item existence.
 
 ## Suspend only after work has settled
 
-Check the Fabric jobs and other operations sharing the capacity outside this command. When they have finished, request suspension:
+Check that no other Fabric jobs sharing the capacity are still running before requesting suspension:
 
 ```bash
 weaver fabric capacity suspend \
@@ -146,13 +146,13 @@ weaver fabric capacity suspend \
   --subscription-id 00000000-0000-0000-0000-000000000000
 ```
 
-Suspend also returns when Azure accepts the request rather than when the final state is reached. Run `status` again when your operating procedure requires confirmation.
+Suspend also returns as soon as Azure accepts the request rather than waiting for suspension to finish; poll `status` if your runbook needs confirmation.
 
-The command has no confirmation prompt, `--yes` option or dry-run mode. `resume` and `suspend` act immediately when Azure accepts them. Do not place unconditional suspension after a `--no-wait` notebook submission: that submission returns before the notebook reaches a terminal result.
+`fabric capacity` has no confirmation prompt, `--yes` flag or `--dry-run` mode — `resume` and `suspend` act immediately. Do not suspend immediately after a `--no-wait` notebook run, since `--no-wait` returns before the notebook finishes.
 
 ## Run from unattended automation
 
-Authenticate the Azure CLI before the job, then prevent Weaver's browser-sign-in fallback:
+Authenticate the Azure CLI before the job, then pass `--non-interactive` so Weaver never attempts browser sign-in:
 
 ```bash
 weaver fabric capacity resume \
@@ -162,16 +162,14 @@ weaver fabric capacity resume \
   --non-interactive
 ```
 
-`--non-interactive` does not authenticate or authorise the Azure CLI request. A missing CLI, expired sign-in, wrong subscription, insufficient Azure permission or missing resource makes the command fail.
+A missing Azure CLI, expired sign-in, wrong subscription, missing Azure permission or missing resource causes the command to fail.
 
-A bounded automation sequence should:
+A typical automated runbook:
 
-1. resume the capacity;
-2. poll `status` until it is active, with an external timeout;
-3. run the workload and wait for its real terminal outcome;
-4. check whether other workloads still require the capacity; and
-5. suspend it, then confirm the state if required.
+1. Resumes the capacity.
+2. Polls `status` (with a timeout) until it reports `Active`.
+3. Runs the workload and waits for completion.
+4. Verifies no other workloads still need the capacity.
+5. Suspends the capacity and optionally confirms the final state.
 
-Weaver does not provide the polling loop or decide whether other workloads have finished. Keep those estate-wide decisions in the scheduler or operating procedure that knows the shared capacity.
-
-See [`weaver fabric capacity`](fabric-capacity.md) for exact syntax, subscription selection and exit behaviour. Use [Push and run a Fabric notebook](fabric-notebook.md) for the adjacent notebook lifecycle.
+Weaver does not include a built-in polling loop or check other workloads on the capacity; handle those in your scheduler or runbook. See [`weaver fabric notebook`](fabric-notebook.md) for pushing and running notebooks.

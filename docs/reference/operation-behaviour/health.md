@@ -77,9 +77,9 @@ The report contains Load, Tests and Build sections, subject and outcome counts, 
 
 The Python operation returns `HealthReport`; `is_healthy` is true only for Green. The CLI exits `0` only for Green. Amber, Red and command errors exit `1`. Human output conveys status without requiring terminal colour.
 
-`--json` emits the current report mapping with an explicit `format_version`. The source does not promise that field set, ordering or format-version compatibility remains unchanged; consumers must not infer a broader stability guarantee from the current representation.
+`--json` emits the report with a `format_version` field (currently `2`); fields and ordering may evolve across versions.
 
-Health never writes current state or history. It reports partial state left by other operations; rerunning Health only rereads that state and does not repair, retry or roll it back.
+Health is read-only and never modifies catalogue state or triggers retries.
 
 ## Remote mirrored catalogues
 

@@ -123,94 +123,78 @@ weaver build \
 weaver install ./dist/parcel-bundle
 ```
 
-Installation executes the bundle in its frozen workspace/targets/runtime without reopening source or replanning. `build --dry-run` presents read-only changes without retaining a bundle; suitable existing targets are required. Build/Load/Test accept `--concurrency N` as a total invocation cap in addition to configured resource limits. Type/PowerBI project selectors are defined in [Shared selection](operation-behaviour/shared-selection-and-identity.md).
+`weaver install` executes the bundle against its frozen workspace, targets and runtime without reopening project source or replanning. `weaver build --dry-run` previews changes without keeping a bundle on disk and requires existing targets. Build, Load and Test all accept `--concurrency N` as a total cap on top of configured resource limits. See [Shared selection](operation-behaviour/shared-selection-and-identity.md) for item and Power BI selectors.
 
 ## Load, test and health selection
 
-`load --name` is repeatable whole-name case-insensitive regex selection. Without `--ancestors`/`--descendants` expansion it skips dependency ordering. Both recursive directions start from original seeds and stay within requested items. In a Lakehouse, qualify ambiguous names as `Tables/Schema.Object` or `Files/Schema.Object`; a Warehouse uses `Schema.Object`.
+`load --name` accepts repeatable case-insensitive regular expressions matching full object names. Without `--ancestors` or `--descendants`, it runs only the matching objects without dependency ordering; with either flag, expansion starts from the matched seeds and stays inside the requested items. In a Lakehouse, qualify ambiguous names as `Tables/Schema.Object` or `Files/Schema.Object`; in a Warehouse, use `Schema.Object`.
 
-`load --stale` selects objects whose load health is not Green. `--as-of` changes its freshness cutoff and is valid only with `--stale`. `--reload` reconstructs each selected table and cannot be combined with `--stale`. `--dry-run` reports the plan without running it.
+`load --stale` selects objects whose Load health is not Green (`--as-of` adjusts the freshness cutoff and requires `--stale`). `--reload` empties and reloads each selected Table and cannot be combined with `--stale`. `--dry-run` prints the plan without executing it.
 
-Test accepts repeated regex `--name` and repeated `--file` paths/directories/globs, which may be combined. Files force source mode without installation/recording; no catalogue also selects source mode. `--source` supplies project context. Targeted runs collect diagnostics. See [Test selection](operation-behaviour/test.md).
+`test` accepts repeatable regex `--name` patterns and repeatable `--file` paths, directories or globs, which can be combined. Passing `--file` (or running without a catalogue) runs in file mode without recording catalogue history; `--source` sets the project folder. See [Test behaviour](operation-behaviour/test.md).
 
-`health --as-of DATETIME` changes the freshness instant; it must include a time zone. `--no-inventory` skips the physical inventory check for certified objects. Health exits `0` for Green and `1` for Amber or Red.
+`health --as-of DATETIME` sets the freshness timestamp (must include a time zone), and `--no-inventory` skips the physical inventory check. Health exits `0` for Green and `1` for Amber or Red.
 
 ## Destructive commands
 
-`wipe --dry-run` displays the settled plan. Named source targets plus a resolved catalogue normally empty both the targets and that catalogue; `--unbind` keeps the catalogue but still empties targets. Semantic-only named Wipe retains the catalogue, resets model definitions and removes claims. Reports cannot Wipe. Standalone `unbind` removes only claims, leaving all physical items unchanged. Unscoped Wipe uses recorded installations only when configuration still binds those same targets. See [Wipe behaviour](operation-behaviour/wipe.md).
+`wipe --dry-run` prints the planned deletions without changing anything. Naming source targets with a configured catalogue empties both the targets and that catalogue by default; `--unbind` keeps the catalogue while still emptying the targets. A semantic-model-only Wipe resets the selected model definitions and removes their catalogue claims without emptying the catalogue. Reports cannot be wiped. Standalone `unbind` removes catalogue claims only, leaving physical items untouched. Running `wipe` with no targets empties the items recorded in the catalogue (when configuration still binds those same targets). See [Wipe behaviour](operation-behaviour/wipe.md).
 
-`mirror` also empties destination items. Inspect its plan and require `--yes` for unattended execution. The source catalogue is read before Weaver changes the destination, and the settled plan names the destination items it will empty.
+`mirror` also empties its destination catalogue and selected targets. Review the plan before confirming, or pass `--yes` for unattended runs. Weaver reads the source catalogue before modifying the destination.
 
 ## Shared CLI behaviour
 
-The Weaver CLI parses one command, applies one interaction policy and reports one command outcome. Command-specific arguments are listed on the command pages, and current result fields are in [JSON output](ai-agents.md#json-output).
+Command-specific flags live on each command's reference page, and JSON result fields are listed in [JSON output](ai-agents.md#json-output). The sections below cover the behaviour shared across CLI commands.
 
 ## Parsing and help
 
-The command parser owns command names, positional arguments, options, mutually exclusive choices and required values. Parsing completes before a command handler runs. An unknown command or option, a missing required value or an invalid parser-level combination is rejected without starting the requested operation.
+Argument parsing runs before any operation starts, rejecting unknown commands or options, missing values or conflicting flags with a non-zero exit code.
 
-A bare `weaver` invocation prints top-level help and performs no operation. `--help` and command help print the parser's current usage and options and complete successfully. Parser usage errors are written as parser diagnostics and complete with a non-success status. Exact option sets and generated synopsis text are documented on each command's Reference page.
-
-Workflow and Session entries use the same command parser as standalone invocations. A workflow parses every entry before its first operation. The interactive Session keeps running after help, a usage error or a command failure.
+Running bare `weaver` or passing `--help` prints usage text and exits `0`. `weaver workflow` and `weaver session` use the same parser: a workflow validates every entry before running the first one, and an interactive Session returns to the prompt after help, usage errors or failed commands.
 
 ## Interactive and non-interactive input
 
-An invocation can prompt only when input is an interactive terminal and `--non-interactive` is absent. Piped input is not treated as an operator available for an unexpected confirmation.
+Commands only prompt when stdin is an interactive terminal and `--non-interactive` is not set (piped stdin is never treated as interactive confirmation).
 
-`--non-interactive` is an input policy. It prevents stdin questions, single-key retry waits and browser sign-in. Required input or authorisation that is missing under that policy is an error. It does not select credentials and does not grant permission to mutate anything.
+`--non-interactive` disables stdin prompts, retry waits and interactive browser sign-in, turning any missing required input or confirmation into an error. It does not choose credentials or approve destructive actions.
 
-Some interactive source commands offer an edit-and-retry choice after a supported source error. Non-interactive and JSON invocations make one attempt. Commands that do not define a retry loop do not acquire one merely because a terminal is present.
+Some interactive commands offer an edit-and-retry prompt after a source error. Non-interactive and `--json` runs always make a single attempt.
 
-`weaver session` is itself interactive and does not take `--non-interactive`. When its input is a non-terminal stream, it reads ordinary command lines until end-of-file; it does not turn nested commands into implicitly authorised operations.
+`weaver session` is interactive and does not accept `--non-interactive`. When fed a non-terminal stream, it executes lines until EOF without automatically approving destructive commands.
 
 ## Destructive authorisation
 
-`--yes` grants the command-specific authorisation that would otherwise be requested. It does not make the invocation non-interactive, choose a workspace, authenticate, suppress a plan or repair invalid input.
+`--yes` supplies the confirmation a destructive or workflow command would otherwise prompt for. It does not enable `--non-interactive`, select credentials or bypass validation errors.
 
-A destructive command settles and displays the scope it will change before asking for confirmation. Declining an available prompt changes nothing. When a prompt is unavailable, authorisation is refused unless the command received `--yes`. An unattended destructive invocation therefore needs both `--non-interactive` and `--yes`.
+Before changing anything, a destructive command prints the scope it will affect and asks for confirmation. Declining changes nothing. When no interactive prompt is available, the command fails unless `--yes` was passed — unattended destructive jobs therefore need both `--non-interactive` and `--yes`.
 
-A confirmed Workflow authorises its displayed sequence once. Nested commands receive that authorisation and do not ask again. `--non-interactive` propagates into every Workflow entry and can only make the entry's input policy stricter.
+Confirming a Workflow approves its full sequence once and passes that approval to each command in the list. `--non-interactive` propagates to every entry and can only make inner commands stricter.
 
-Only commands that expose an authorisation boundary accept `--yes`. Its absence on another command is not a dry-run guarantee; use that command's documented execution mode.
+Only commands that ask for confirmation accept `--yes`.
 
 ## Human output and machine output
 
-In human mode, normal command results and requested reports are written to stdout. Errors and progress belong to stderr. Terminal colour and symbols may improve presentation but are not the only carrier of status.
+In normal terminal output, command results and reports go to stdout while errors and progress go to stderr.
 
-For a command that supports `--json`, stdout contains one JSON result or failure document after parsing succeeds. Prompts are not allowed to contaminate that document; a required authorisation becomes a JSON failure unless it was supplied. Progress remains on stderr or is suppressed. Parser help and parser errors occur before this JSON boundary and retain parser output semantics.
+For commands that support `--json`, stdout receives a single JSON document (on success or failure) once argument parsing succeeds, with progress on stderr or suppressed and no interactive prompts (missing confirmation becomes a JSON failure). Argument parsing errors and `--help` occur before JSON mode and print normal CLI text.
 
-JSON is a rendering mode, not approval, non-interactive credentials or a compatibility promise. The exact current fields, nesting and format versions belong to the command and Python result Reference pages. A command that always returns a machine document, or exposes no `--json`, is identified on its own Reference page.
+Each command's reference page notes whether it supports `--json` (or always outputs structured data), and [JSON output](ai-agents.md#json-output) lists the fields.
 
 ## Status and exit semantics
 
-A successful completed command returns a success process status. A rejected request, failed operation, unsuccessful report or missing required authorisation returns a non-success status. Argument parsing errors are parser failures rather than operation reports.
+Completed commands exit `0`; rejected requests, failed operations, unsuccessful reports, missing confirmations and argument errors exit non-zero.
 
-Report-bearing commands decide success from the report's semantics. For example, an unsuccessful Load or Test report is non-success even when the report itself was rendered completely. Health is successful only for a Green report. A command that submits asynchronous work can succeed when the documented submission boundary succeeds; that status does not assert a later remote outcome.
+Report-bearing commands set their exit code from the report itself: a Load or Test with failures exits non-zero even though the report printed cleanly, and Health exits `0` only when Green. Commands that submit asynchronous Fabric jobs report whether submission succeeded rather than waiting for the remote job unless documented otherwise.
 
-Interactive cancellation before execution is not universally a failure. A Workflow declined at its available confirmation, and setup cancelled before it changes state, complete without claiming that work ran. Destructive commands define their own cancellation status in Reference; callers should distinguish “nothing ran” from “the requested operation succeeded”.
+Cancelling an interactive prompt before anything changes (such as declining a Workflow or cancelling `initialise`) exits without claiming work ran. Destructive commands document their exact cancellation exit codes on their own pages.
 
-Test/Health non-success findings continue through a Workflow and cause final exit `1`; other non-success statuses or raised Weaver errors stop it immediately. Earlier effects remain. An interactive Session instead returns to its prompt after a failed command; the process eventually exits successfully through `exit`, `quit` or end-of-file rather than using an earlier command failure as its final status.
+Inside a Workflow, Test and Health findings let remaining steps run and then cause the workflow to exit `1`, whereas execution errors stop the workflow immediately with earlier steps left in place. Inside an interactive Session, failed commands return to the prompt and the Session exits `0` on `exit`, `quit` or EOF.
 
 ## Interruption
 
-At an interactive Session prompt, `Ctrl-C` abandons the current input and presents a clean prompt. During a Session command, interruption stops that command, reports `interrupted` and keeps the Session open. A pasted multiline entry stops after its first interrupted or failed command.
+At a Session prompt, `Ctrl-C` clears the current line and shows a fresh prompt. During a running Session command, `Ctrl-C` stops that command, reports `interrupted`, and keeps the Session open (pasted multiline input stops after the first interrupted or failed command). At a source edit-and-retry prompt, `Ctrl-C`, EOF and Escape decline the retry and keep the original failure.
 
-The source retry prompt treats `Ctrl-C`, end-of-file and Escape as declining the retry while preserving the original failure.
-
-Standalone commands do not define a separate cross-platform signal-to-status contract here. An interrupt can stop the process and leave the operation at its documented partial-state boundary. Automation must use the operation's idempotence and recovery contract rather than assuming interruption rolls work back or emits a final JSON document.
+Interrupting a standalone command stops the process without rolling back work already applied. For automation, use each operation's recovery and rerunnability rather than assuming an interrupt leaves a clean rollback or final JSON document.
 
 ## Defined behaviour
 
-Across commands, Weaver:
-
-1. completes parser validation before invoking a command handler;
-2. prints help without running an operation and rejects usage errors as parser failures;
-3. prompts only on an interactive input stream when interaction is permitted;
-4. treats `--non-interactive` as input suppression and `--yes` as separate authorisation;
-5. keeps human results on stdout and errors or progress on stderr;
-6. emits one stdout JSON document after successful parsing when a command's JSON mode applies;
-7. derives success or failure from the command or report semantics rather than from rendering completion;
-8. continues Workflow Test/Health findings but stops execution failures, while keeping an interactive Session alive after command failures; and
-9. handles prompt and Session interruption as described without promising rollback or a universal standalone signal status.
-
-See [Workflow behaviour](operation-behaviour/workflow.md), [Session and runtime behaviour](operation-behaviour/session-runtime.md), and [Health behaviour](operation-behaviour/health.md) for operation-specific boundaries.
+See [Workflow behaviour](operation-behaviour/workflow.md), [Session and runtime behaviour](operation-behaviour/session-runtime.md) and [Health behaviour](operation-behaviour/health.md) for operation-specific details.

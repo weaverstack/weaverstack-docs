@@ -15,78 +15,78 @@ breadcrumbs:
 
 # Sessions and execution contexts
 
-Every Weaver operation reaches Fabric through a Session, and where Weaver runs decides which capabilities that Session can acquire. A command that works at your interactive desktop therefore does not by itself define an unattended job. For automation you settle three things: where Weaver runs, how that process authenticates without interaction, and which result your job reads as the machine interface. [Workflows and controlled deployment](index.md) shows the commands; this page explains the context they run in.
+Every Weaver operation talks to Fabric through a Session, and where Weaver runs determines how that Session authenticates and connects to Spark, SQL and OneLake. Moving an interactive desktop command into an unattended job means deciding three things: where Weaver runs, how it authenticates without prompts, and what output your job reads. [Workflows and controlled deployment](index.md) shows the commands; this page covers the execution model behind them.
 
 ## The host supplies the execution context
 
-Weaver exposes the same lifecycle operations from a desktop process and from Python running inside Fabric, but each host supplies different capabilities.
+The same Build, Load, Test and Health operations work from a desktop CLI or Python inside Fabric, with the host supplying the underlying connections:
 
 | Context | Workspace and identity | Spark and data access |
 | --- | --- | --- |
-| Desktop or external runner | Resolves the configured Fabric workspace and uses the desktop credential chain. | Uses Fabric APIs, OneLake and Warehouse SQL endpoints. Lakehouse Python or Spark SQL work acquires a remote Spark session in the target workspace. Hosted Lakehouse Build/Load/Test needs a published Weaver Environment, including generated Spark SQL work. Spark-backed Build checks matching runtime compatibility before mutation. |
-| Fabric process addressing its attached workspace | Uses the notebook's current workspace and notebook identity. | Uses the active Spark session, notebook storage context and Fabric-hosted item resolution. Desktop credentials are not substituted. |
-| Fabric process addressing another workspace | Uses the cross-workspace Session path and authenticates to the requested workspace independently. | Acquires capabilities for that target workspace; it does not reuse the notebook's attached Lakehouse or identity as though the workspaces were one host. |
+| Desktop or external runner | Resolves the configured Fabric workspace and uses the desktop credential chain. | Uses Fabric REST APIs, OneLake and Warehouse SQL endpoints. Lakehouse Python and Spark SQL start a remote Spark session (over Livy) in the target workspace and need a published Weaver Environment. Spark-backed Build checks runtime compatibility before making changes. |
+| Fabric notebook targeting its own workspace | Uses the notebook's attached workspace and identity. | Uses the active Spark session, notebook storage context and Fabric-hosted item lookups. Desktop credentials are not used. |
+| Fabric notebook targeting another workspace | Authenticates to the target workspace independently. | Acquires connections for the target workspace rather than reusing the notebook's attached Lakehouse or identity. |
 
-A Session belongs to one physical workspace, and Weaver does not move it to another between commands. If the selected host cannot supply a required capability, the operation fails; Weaver does not fall back to local execution or silently change target. Livy is one mechanism Weaver uses when remote Spark execution is needed; it is not the definition of a Session.
+A Session is bound to one physical workspace. If the current host cannot provide a capability an operation needs, the operation fails rather than falling back to local execution or switching workspaces.
 
-Standalone Power BI deployment and refresh, and DAX file-mode validation, need their REST and query capabilities but not a catalogue or Spark runtime. They return operation reports without persisted Weaver history.
+Standalone Power BI deployment, refresh and file-mode DAX validation only need Power BI REST and query access — no catalogue or Spark runtime — and return reports directly without writing history to a catalogue.
 
-For hosted Spark work, publish the same Weaver release your runner uses into the Fabric Environment. [Running Python in Fabric](../../lakehouse/runtime.md) explains publication.
+For hosted Spark runs from a desktop or CI runner, publish the same Weaver release into the Fabric Environment (see [Running Python in Fabric](../../lakehouse/runtime.md)).
 
 ## A Session reuses acquired capabilities
 
-A standalone operation creates a Session and closes it afterwards. An interactive session, a workflow or your Python code can instead supply one Session to several operations, and a Session that you supplied stays open after each operation completes. A Session closes only the resources it opened.
+A standalone command creates a Session and closes it when finished. When you pass one Session across several operations — in `weaver session`, a workflow, or your own Python code — that Session stays open between operations and closes only the resources it opened.
 
-Weaver acquires capabilities from the host only when an operation needs them: authentication, workspace and item resolution, Warehouse connections, OneLake access, Spark execution context. A Warehouse-only operation does not start Spark because other operations support Lakehouses. Once Weaver has acquired a healthy capability, later commands in the same workspace reuse it, and concurrent requests for the same capability share one acquisition. Reuse avoids reacquiring remote resources for every command. It does not change what Build, Load, Test or Health means, and it does not merge their selections or state changes.
+Capabilities (authentication, workspace and item lookups, Warehouse connections, OneLake access and Spark sessions) are acquired lazily when an operation actually needs them — a Warehouse-only command never starts Spark. Once a healthy connection or Spark session is open, later commands in the same workspace reuse it, and concurrent requests share the same acquisition.
 
-A failed authored statement does not by itself discard a healthy capability. A capability or remote-session failure can make it unavailable to the failed operation, and a later operation may reacquire it a bounded number of times. Closing the Session releases the capabilities it acquired; Weaver does not start unused ones in order to close them.
+A failed query or validation does not tear down a healthy connection. If a remote session itself fails, later operations can reacquire it up to a retry limit. Closing the Session releases only the capabilities that were opened.
 
 ## A Workflow orders ordinary commands
 
-A Workflow is a named, ordered list of Weaver commands that you list once; Weaver parses and runs each entry as the same command available outside the Workflow:
+A Workflow is a named list of standard Weaver commands that run in order:
 
 ```text
 Build → Load → Test → Health
 ```
 
-Each entry keeps its normal selection, validation, state changes and failure behaviour, so a Workflow is not a second execution language. The sequence runs in one Session and one workspace configuration. A mixed project uses a source-item Build followed by a separate Power BI Build, and a Workflow can run both without combining their Build selection modes. Weaver can prepare the combined capabilities the commands need before the first entry. That changes startup timing, not command selection, authority or failure behaviour. Load and Test evidence produced during the sequence shares a workflow identifier, which makes related outcomes easier to correlate.
+Each entry runs with its normal options, selection rules and failure behaviour inside one Session and workspace configuration. For mixed estates, put the source-item Build and Power BI Build as separate entries in the list. Weaver may warm up the capabilities needed across the sequence up front, and all Load and Test runs inside the workflow share one workflow ID in the catalogue so their records stay correlated.
 
-In Python, `with weaver.workflow():` is the same composition. Operations inside it use the workflow's Session and configuration without `session=`, and Load and Test record under its workflow identifier. Your Python code decides the order and what a finding means: Test returns its report inside a workflow as it does outside one. See [Workflows](../../reference/python/session.md#workflows).
+In Python, `with weaver.workflow():` provides the same context: operations inside the block automatically share the workflow's Session, configuration and workflow ID, while your Python code controls ordering and handles each returned report. See [Workflows](../../reference/python/session.md#workflows).
 
-### Composition does not create a transaction
+### Failure and partial state { #composition-does-not-create-a-transaction }
 
-Commands still complete one at a time. An execution error stops later commands, and changes made by earlier commands remain. Test and Health findings do not stop the sequence; the completed workflow then exits unsuccessfully. An exception from a query or command is not a finding. The failing command leaves whatever partial state its own behaviour defines, and a Workflow adds no operation-wide rollback around the sequence.
+Commands run one at a time with no rollback across the sequence. An execution error (such as a failed query, connection error or Build failure) stops the remaining commands while leaving earlier completed work in place. Test and Health findings do not stop the sequence, but cause the workflow to exit non-zero once all steps finish.
 
-A Workflow records an accepted operating sequence; it does not hide the boundaries between its steps. After a failure, diagnose and recover the operation that failed, then rerun the appropriate sequence against the state that remains. [Fault tolerance](../recovery/fault-tolerance.md) explains partial state across commands. The [Workflow operation reference](../../reference/operation-behaviour/workflow.md) owns the file format and execution rules, and [Session and runtime behaviour](../../reference/operation-behaviour/session-runtime.md) owns capability and host behaviour.
+After a failure, fix the step that failed and rerun against the remaining state. See [Fault tolerance](../recovery/fault-tolerance.md) for partial state, [Workflow behaviour](../../reference/operation-behaviour/workflow.md) for the file format and continuation rules, and [Session and runtime behaviour](../../reference/operation-behaviour/session-runtime.md) for host and capability details.
 
 ## Make unattended policy explicit
 
-Non-interactive policy and destructive authorisation are separate controls.
+Unattended mode and destructive confirmation are two separate flags:
 
-- Non-interactive execution forbids reading standard input, waiting for keypresses and opening browser sign-in. Missing input or authorisation becomes an error.
-- Destructive authorisation approves the destinations or sequence the command has already settled. It does not configure credentials or make the process non-interactive.
+- `--non-interactive` disables stdin prompts, keypress waits and browser sign-in, turning any missing input or approval into an error.
+- `--yes` approves the planned destinations or workflow sequence without changing credentials or interaction mode.
 
-An unattended job that may empty or reconstruct state needs both. Keep the workspace configuration, item selection and artifact identity under change control, so that the scope you authorised is the scope the job resolves.
+An unattended Wipe, Mirror, Unbind or workflow needs both flags. Keep the workspace configuration, item selections and bundle ID under change control so the scope you approve is the scope the job runs.
 
-For a workflow you authorise the whole sequence before it starts. Weaver passes that authorisation to the entries, while the non-interactive policy can only become stricter inside the sequence. The [CLI reference](../../reference/cli.md) identifies which commands expose each control and which operations are destructive.
+For a workflow, approving the workflow passes approval down to its entries, while `--non-interactive` can only get stricter inside the sequence. See the [CLI reference](../../reference/cli.md) for which commands accept each flag.
 
 ## Supply credentials before the job starts
 
-For desktop execution, the CLI credential chain tries a configured service principal and then an existing Azure CLI sign-in. Interactive execution can also use browser sign-in, which non-interactive execution omits.
+On a desktop or CI runner, Weaver tries a configured service principal first, then an existing Azure CLI sign-in, and (in interactive runs only) browser sign-in.
 
-Store service-principal secrets or certificate material in the runner's secret store, not in project files, workflow definitions, command arguments or bundles. The identity also needs the Fabric control-plane, SQL and OneLake permissions the selected operations require; authenticating successfully does not imply permission to every target capability.
+Keep service-principal secrets and certificates in your runner's secret store — never in project files, workflows, command arguments or bundles. The account also needs the Fabric, SQL and OneLake permissions required by the commands you run (see [Permissions](../../reference/permissions.md)).
 
-Inside the attached Fabric workspace, the notebook identity is the host credential, and desktop credential environment variables do not replace it. A request from a Fabric process to another workspace authenticates independently through the cross-workspace context.
+Inside a Fabric notebook targeting its own workspace, the notebook's identity is used automatically and desktop credential environment variables are ignored. Targeting another workspace from a notebook authenticates independently.
 
-To tell credential and connectivity failures apart from lifecycle failures, run Doctor in the same runner and interaction mode. See [Session and runtime behaviour](../../reference/operation-behaviour/session-runtime.md) for credential selection and host boundaries.
+Run `weaver doctor` in the same runner and interaction mode to separate credential or network issues from pipeline failures. See [Session and runtime behaviour](../../reference/operation-behaviour/session-runtime.md) for the full credential rules.
 
 ## Treat machine-readable output as the automation interface
 
-For a command that advertises machine-readable output, read that output together with the process status:
+When automating commands that support `--json`:
 
-1. capture standard output as the command-specific result document;
-2. keep standard error separate for authentication, configuration and host diagnostics;
-3. fail the job on a non-zero process status; and
-4. validate the fields the automation consumes rather than parsing the human renderer.
+1. Read stdout as the command's JSON output.
+2. Keep stderr separate for authentication, configuration and host diagnostics.
+3. Fail the job on a non-zero exit code.
+4. Check the specific JSON fields your job uses rather than parsing formatted terminal output.
 
-No single JSON schema covers every Weaver command, and not every command has JSON output. A workflow gives you ordered execution and a process status, not a universal envelope for nested results; to get one operation's structured report, run that operation directly through its machine interface. Unversioned result documents carry no long-term compatibility promise. [JSON output](../../reference/ai-agents.md#json-output) records the exact fields, stream behaviour and exit conditions for each command.
+Not every command emits JSON, and each command has its own output shape. A workflow gives you ordered execution and an exit code; if you need structured JSON from a specific step, invoke that command directly with `--json`. See [JSON output](../../reference/ai-agents.md#json-output) for the exact fields, streaming behaviour and exit codes.

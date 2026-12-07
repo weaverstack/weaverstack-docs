@@ -166,13 +166,13 @@ Restoring the expected SQL and rerunning Test returned that item to Green.
 
 </details>
 
-A successful model refresh can later become stale because its source was loaded afterward. A passing DAX Test becomes stale when the model it reads changes. Reports have installation/model-dependency claims, but no independent data refresh or Test health. Health is not a Report rendering check.
+A model refresh becomes stale if its upstream source loads afterwards, and a passing DAX Test becomes stale when the model changes. Reports have installation and binding status in Health, with no data refresh, Test or visual rendering check.
 
-Age and dependency freshness are different. `load --stale` uses Load-health assessment to select non-Green work; it does not select every Green prerequisite. The optional freshness cutoff is documented in [Health behaviour](../../reference/operation-behaviour/health.md). [State and Health](state-and-health.md) explains stale versus failed state and installed Build consistency.
+Age and dependency freshness are tracked separately. `load --stale` selects objects whose Load health is not Green without reloading Green upstreams. See [Health behaviour](../../reference/operation-behaviour/health.md) for the optional `--as-of` freshness cutoff, and [State and Health](state-and-health.md) for how stale, failed and Build states are assessed.
 
 ## Follow a finding into the catalogue
 
-The configured catalogue Warehouse exposes queryable state in the `_` schema. These records answer different questions:
+The catalogue Warehouse stores its operational tables under the `_` schema:
 
 | Question | Inspect |
 | --- | --- |
@@ -184,7 +184,7 @@ The configured catalogue Warehouse exposes queryable state in the `_` schema. Th
 | What happened during earlier work? | `_.Log` and `_.LoadStatistic`, correlated with the operation’s workflow identifier |
 | Which objects still borrow source-owned data after Mirror? | `_.Mirror`, when borrowed state exists |
 
-Use read-only queries against the catalogue’s SQL endpoint when the report is not enough:
+Query the catalogue's SQL endpoint read-only when you want more detail than the Health summary shows:
 
 ```sql
 select * from [_].[Installation];
@@ -192,14 +192,14 @@ select * from [_].[LoadStatus];
 select * from [_].[TestStatus];
 ```
 
-Interpret current status separately from history. A blocked Load can have a current status without a row-movement statistic because no data work ran. Build establishes fresh current state for changed installed objects; earlier history remains. Do not edit catalogue rows by hand: use the operations that reconcile definitions, bindings and results together.
+Keep current status separate from history: a blocked Load has a `_.LoadStatus` row and a `_.Log` entry, but no `_.LoadStatistic` row because it never executed. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand.
 
 To browse the same state in Power BI, deploy the [Catalogue Dashboard](../catalogue-dashboard.md).
 
-[Reading the catalogue](../../reference/catalogue-tour.md) groups every table by the question it answers. The [Catalogue schema reference](../../reference/catalogue-schema.md) owns exact columns, keys and stored values, and [Row auditing and operational history](row-auditing.md) covers the audit datetimes and history kept for stored rows. The catalogue records resolved managed lineage, not every external connection.
+See [Reading the catalogue](../../reference/catalogue-tour.md) for a guided tour of the tables, the [Catalogue schema reference](../../reference/catalogue-schema.md) for exact columns and values, and [Row auditing and operational history](row-auditing.md) for row timestamps and history retention. (The catalogue records managed lineage, not external connections outside Weaver.)
 
-Health reads the configured catalogue. When another team's catalogue feeds yours, repeat `--catalogue` to read both together; see [Work across teams' catalogues](../across-catalogues.md).
+By default, Health reads your configured catalogue. When your estate reads data from another team's catalogue, pass `--catalogue` more than once to assess them together — see [Work across teams' catalogues](../across-catalogues.md).
 
-Catalogue-free Power BI deployment/refresh and source/file-mode Test return reports without persisted Weaver status/history. They are separate supported modes, not another installed estate for this Health command. In an optional mixed mirrored estate, borrowed data’s current Load state comes from its source catalogue while local work uses the destination.
+Catalogue-free Power BI runs and file-mode Tests return their reports directly without writing to a catalogue, so they do not appear in Health. In a mirrored development estate, borrowed objects take their Load state from the source catalogue while local objects use the destination catalogue.
 
-When the findings match the intended starting state, use [the development cycle](../development-cycle.md) for the next source change. If an installed operation failed, [recover that work](../recovery/index.md) instead of rebuilding or resetting everything.
+From here, see [The development cycle](../development-cycle.md) for making source edits, or [Recover failed work](../recovery/index.md) if Health reported a failure.

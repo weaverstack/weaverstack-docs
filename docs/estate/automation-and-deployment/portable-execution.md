@@ -59,9 +59,9 @@ For the ordinary top-level operation calls shown on this page, Weaver discovers 
 2. otherwise Weaver uses `workspace-config.yml` in the process working directory;
 3. otherwise Weaver reads the current Fabric workspace from `notebookutils.runtime`.
 
-An explicit `catalogue=` or `environment=` overrides that value on the selected base. The source-data lifecycle shown here needs a catalogue; discovering the notebook workspace does not invent one. Standalone Power BI deployment/refresh and source/file-mode Test have catalogue-free routes documented separately. You can write a Fabric Environment as `<environment-name>` in the operation workspace or as `<owner-workspace>/<environment-name>` when Fabric permits a cross-workspace attachment. The qualification changes the Environment's owner, not the operation's workspace.
+An explicit `catalogue=` or `environment=` overrides that field on the resolved workspace. Because workspace discovery only finds the workspace, pass `catalogue=` explicitly for Lakehouse and Warehouse operations. (Standalone Power BI deployment, refresh and file-mode Test work without a catalogue.) You can write a Fabric Environment as `<environment-name>` in the operation's workspace, or as `<owner-workspace>/<environment-name>` to attach a shared Environment from another workspace without changing which workspace the operation runs in.
 
-A notebook already executing in its attached workspace uses its active Spark session and notebook identity. It does not need an `environment=` argument merely to start a remote Livy session. Its attached runtime still needs Weaver and the project's Python dependencies. From a desktop, hosted Lakehouse Build/Load/Test needs Weaver in a published Environment that your configuration or `--environment` selects, including generated Spark SQL work. Spark-backed Build checks its matching runtime before mutation. Warehouse-only T-SQL and standalone Power BI do not acquire Spark merely because other operations support it.
+A notebook running in its own workspace uses its active Spark session and notebook identity directly, with no `environment=` argument needed, provided its attached runtime has Weaver and your project's Python libraries installed. From a desktop, hosted Lakehouse Build, Load and Test run in Spark (including for Spark SQL) and need a matching published Environment selected by your config or `--environment`; Build checks runtime compatibility before making changes. Warehouse-only T-SQL and standalone Power BI do not start Spark.
 
 ## 2. Move the project both ways with Fabric Git
 
@@ -79,7 +79,7 @@ The selected workspace configuration must bind `Lakehouse/Landing`, `Warehouse/O
 
 **Desktop to Fabric:** you edit the files beneath `Resources/builtin/project`, commit and push them, then update the Fabric workspace from the connected branch. The notebook again resolves the project as `Path("builtin") / "project"` and can Build it with the first example.
 
-`weaver fabric notebook push` is a different path: it transports a notebook definition, not local notebook Resources. When the project itself lives in built-in Resources, move it with Fabric Git. In either direction, the host changes; the Weaver documents do not.
+Note that `weaver fabric notebook push` only pushes the notebook definition itself, not local Resources — use Fabric Git when the project lives in built-in Resources. Either way, the Weaver project files stay identical across desktop and Fabric.
 
 ## 3. Operation portability: change the entry point
 
@@ -92,11 +92,11 @@ The CLI and top-level Python package expose the core lifecycle through both entr
 | Test | `weaver test ITEM...` | `weaver.test(items, ...)` |
 | Health | `weaver health --item ITEM` | `weaver.health(items, ...)` |
 
-The entry point changes, but logical identities, catalogue selection, installed bindings and the operation's selection rules do not. This is not a claim that every CLI command has a notebook counterpart. CLI interaction, confirmation and output remain CLI concerns.
+Logical item names, catalogue selection, installed bindings and selection rules behave the same through either entry point. Interactive prompts, confirmation and terminal formatting belong to the CLI, and some CLI helper commands have no direct Python counterpart (listed below).
 
-Mirror and Wipe are also public Python operations. They keep their operation-specific planning and destructive boundaries, so the routine lifecycle shorthand above leaves them out: inspect a Mirror or Wipe plan using the documented operation interface before you execute it. See [Mirror behaviour](../../reference/operation-behaviour/mirror.md) and [Wipe behaviour](../../reference/operation-behaviour/wipe.md).
+Mirror and Wipe are also available in Python. Because both are destructive, inspect their plans before running them; see [Mirror behaviour](../../reference/operation-behaviour/mirror.md) and [Wipe behaviour](../../reference/operation-behaviour/wipe.md).
 
-In an attached Fabric notebook, each top-level operation discovers the current workspace and uses the active Spark runtime and notebook identity. The catalogue remains explicit because workspace discovery does not invent one. Build binds the project items to physical Fabric items; Load, Test and Health then select the installed logical items:
+In an attached Fabric notebook, each top-level call picks up the current workspace, Spark runtime and notebook identity automatically, while you still pass `catalogue` explicitly. Build binds project items to physical Fabric items; Load, Test and Health then select the installed logical items:
 
 ```python
 from pathlib import Path
@@ -134,9 +134,9 @@ health_report = weaver.health(items, catalogue=catalogue)
 }
 ```
 
-This attached-workspace path needs no desktop credential or `environment=` argument. The attached runtime must still contain Weaver and the project's Python dependencies. You can supply a [Session](../../reference/python/session.md) when you want explicit context reuse or control; it is optional.
+This attached-workspace path needs no desktop credential or `environment=` argument, as long as the attached runtime has Weaver and your project's Python dependencies. You can optionally pass a [Session](../../reference/python/session.md) to reuse context across calls.
 
-The corresponding desktop sequence uses the configuration that binds the same logical items and catalogue:
+The corresponding desktop sequence uses a `workspace-config.yml` that binds the same logical items and catalogue:
 
 ```bash
 weaver build \
@@ -152,25 +152,23 @@ weaver health \
   --workspace-config "<path-to-workspace-config.yml>"
 ```
 
-Build records the physical bindings in the selected catalogue. Load, Test and Health use those installed bindings; if you change the current `targets` mapping, an installed generation keeps its bindings until Build installs the new ones.
+Build records the physical bindings in the selected catalogue. Load, Test and Health follow those installed bindings until a later Build updates them.
 
-The table leaves out the rest of the CLI:
+Other CLI commands outside the table above:
 
-- `weaver.initialise()` is a public Python function as well as a CLI setup command. It creates project files and requested Fabric items; it is not an installed-estate operation.
-- Doctor and frozen-bundle Install are CLI commands. `doctor` and `install` are not exports of the top-level `weaver` Python API.
-- Check is local project validation rather than a hosted estate operation.
-- `weaver fabric environment publish` and `weaver fabric notebook push|run` are CLI helpers for Fabric items. They have no top-level Python operation counterparts.
-- In Python you express a CLI workflow as an explicit sequence of public operation calls. Each call can discover the attached notebook context as shown above.
+- `weaver.initialise()` is available in Python as well as the CLI to scaffold a project and create requested Fabric items.
+- `weaver doctor` and `weaver install` (for frozen bundles) are CLI-only commands.
+- `weaver check` runs local project validation from the CLI.
+- `weaver fabric environment publish` and `weaver fabric notebook push|run` are CLI helpers with no top-level Python equivalents.
+- In Python, you write a workflow directly as a sequence of calls (optionally inside `with weaver.workflow():`).
 
 See [Python operations](../../reference/python/operations.md) and the [CLI reference](../../reference/cli.md) for exact signatures and selection rules.
 
 ## 4. Installed-artifact portability: run built work in Fabric
 
-Native deployed objects do not imply zero framework dependency. These generated Python classes and their operational methods still import Weaver; re-running custom TMDL annotations also requires Weaver. This page does not describe a compiled-TMDL export or automatic reverse migration.
+Build deploys Lakehouse load modules under the target Lakehouse's `Files/_/Load` directory. Python-authored Folders and Tables stay importable Python modules, and Spark SQL Tables compile into generated Python modules with the same `Schema__Object` class names. These installed modules still import `weaver` at runtime (and re-running custom TMDL annotations likewise requires Weaver).
 
-Build deploys Lakehouse load modules under the target Lakehouse's `Files/_/Load` tree. Python-authored Folders and Tables remain importable modules. A Spark SQL Table is compiled into a generated Python module with the same `Schema__Object` class spelling.
-
-The following notebook code assumes that Build installed the checked-in `examples/parcel-portability` project into the notebook's attached physical `Lakehouse/Landing`. That project contains the Python Folder `Parcel.Events`, Python Table `Parcel.Event`, Spark SQL Table `Parcel.CurrentStatus` and Python Assumption `Parcel.HasDestination` used below. Replace `<catalogue-name>` with the catalogue Warehouse for that installed estate:
+The notebook snippet below assumes Build has installed `examples/parcel-portability` into the notebook's attached `Lakehouse/Landing` (containing Folder `Parcel.Events`, Python Table `Parcel.Event`, Spark SQL Table `Parcel.CurrentStatus` and Assumption `Parcel.HasDestination`). Replace `<catalogue-name>` with your catalogue Warehouse:
 
 ```python
 import sys
@@ -221,22 +219,22 @@ validation_report = weaver.test(
 )
 ```
 
-The four call forms have different state boundaries:
+Each call records a different level of state:
 
-| Call | Catalogue anchor | Recorded effect |
+| Call | Catalogue required | Recorded effect |
 | --- | --- | --- |
-| Installed Table, Folder or Assumption `read()` | Not required | Runs the installed primitive directly. It does not advance a bookmark or write Load/Test evidence. |
-| Installed Table or Folder `load()` | Required | Resolves the installed identity and records Load status, statistics and log evidence. A clean load advances its bookmark. |
-| Installed validation `run()` | Required | Resolves the installed validation and records Test status and log evidence. |
-| `weaver.test(...)` | Required | Selects installed validation work through the catalogue, applies normal Test operation semantics and records estate evidence. |
+| Installed Table, Folder or Assumption `read()` | No | Runs the query or read logic directly without advancing a bookmark or writing Load/Test records. |
+| Installed Table or Folder `load()` | Yes | Resolves the installed identity, records Load status, statistics and logs, and advances the bookmark on a clean load. |
+| Installed validation `run()` | Yes | Resolves the installed validation and records Test status and logs. |
+| `weaver.test(...)` | Yes | Selects installed validations through the catalogue and records estate-level Test results. |
 
-A freestanding object can call `read()`, but `load()` and validation `run()` refuse to execute without a catalogue anchor. Direct `read()` therefore lets you inspect authored logic; it does not replace the recorded Load or Test lifecycle.
+You can call `read()` directly to inspect a Table, Folder or Assumption without touching catalogue state, whereas `load()` and `run()` require a catalogue so results stay recorded.
 
-Warehouse installation is native too. The parcel Warehouse example installs the `Parcel.StatusEvent` Table, its generated load procedure and the `Parcel.CurrentStatus` View. A Warehouse Assumption becomes a validation procedure, and an authored programmable such as `Parcel.RefreshSummary` remains an ordinary stored procedure. After Build, those SQL objects live and execute in the target Warehouse; no desktop Weaver process needs to remain alive. Build, Load and Test use the generated procedures, while callers can query Views or invoke authored programmables through the Warehouse SQL endpoint.
+Warehouse objects are installed natively too: `Parcel.StatusEvent` becomes a Table with its generated load procedure, `Parcel.CurrentStatus` becomes a View, Assumptions become validation procedures, and Warehouse programmables such as `Parcel.RefreshSummary` install as ordinary stored procedures. Once built, they live and run inside the Warehouse without a desktop process staying connected.
 
 ## 5. Keep the lifecycle in Fabric
 
-A complete hosted path can remain inside Fabric:
+A full run can stay entirely inside Fabric:
 
 ```text
 Fabric Git
@@ -250,6 +248,6 @@ weaver.build() → weaver.load() → weaver.test() → weaver.health()
 Fabric-native Lakehouse and Warehouse state
 ```
 
-Desktop Python is optional in this path. A desktop remains useful for local editing, CI/CD and remote orchestration, but you can store the project through Fabric Git, build and operate it from a Fabric notebook, and execute it against the installed estate without a personal machine running Python.
+A desktop is optional once you work this way: you can still use a local checkout for editing or CI/CD, or store the project in Fabric Git and build and run everything from Fabric notebooks.
 
-Fabric's notebook job scheduler or a Fabric pipeline can run the same notebook. That makes Fabric both the execution host and the scheduler for the shown sequence; it does not change Weaver's operation semantics or replace the catalogue. You configure scheduling, identity, capacity and retry policy in Fabric; a successful interactive run does not establish them. See Microsoft's [Fabric job scheduler](https://learn.microsoft.com/fabric/fundamentals/job-scheduler) documentation for that platform boundary.
+You can run the same notebook from Fabric's job scheduler or a Fabric pipeline, configuring schedules, identity, capacity and retry policies in Fabric itself. See Microsoft's [Fabric job scheduler](https://learn.microsoft.com/fabric/fundamentals/job-scheduler) documentation for those settings.

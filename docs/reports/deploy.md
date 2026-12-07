@@ -39,7 +39,7 @@ This starts in [Power BI-only mode, without a Catalogue](../semantic-models/inde
 
 The generated `workspace-config.yml` already binds `SemanticModel/Parcel` and `Report/Parcel` to their physical items in Parcel Development. Any Lakehouse or Warehouse bindings in that file remain unchanged; this Build selects only the linked pair.
 
-Build can create missing selected models and Reports or update existing ones. Choose item names you own. Sign in with an identity allowed to create/update and read back both items; the service licence and capacity must support the model mode. [Service requirements](../reference/power-bi/requirements-and-compatibility.md#runtime-and-service-access) give the platform boundaries.
+Build creates missing selected models and Reports or updates existing ones, so pick item names that do not collide with anything else in the workspace. Your account needs permission to create, update and read back both items, and the workspace licence and capacity must support the model's storage mode. See [Service requirements](../reference/power-bi/requirements-and-compatibility.md#runtime-and-service-access) for the full requirements.
 
 Run from the example directory:
 
@@ -98,7 +98,7 @@ Installation
 </figure>
 <!-- /cli-capture -->
 
-Check validates local definitions, not service access. These two selectors deploy the inline model and its linked Report without selecting any additional source-backed models. Build deploys and verifies `Parcel` before deploying the Parcel Report, then verifies the Report definition and its actual model binding. The deployed payload uses the resolved service workspace/model IDs; your authored `byPath` and native files stay unchanged.
+`weaver check` validates your local files without contacting Fabric. These two selectors deploy only the inline model and its Report, not the source-backed models. Build deploys and verifies `Parcel` first, then deploys the Parcel Report and checks its model binding. The deployed payload uses the service's workspace and model IDs while your local `byPath` and PBIR files stay untouched.
 
 Without a catalogue, a linked Report must include its local model in the same Build. In a catalogue-backed project, a Report-only Build can use an already certified installed model whose recorded binding matches the resolved destination and source requirements. See [Report binding](../reference/power-bi/requirements-and-compatibility.md#report-binding) before selecting only `Report/Parcel`.
 
@@ -114,4 +114,4 @@ weaver load SemanticModel/Parcel
 
 With permission to view the Report and query its model, open the card: it shows **Delivery Count 2**. Reports have no separate Load, Test or refresh operation; data refresh and validation belong to the model.
 
-The development Report now has a destination-specific model binding while the source still names `../Parcel.SemanticModel`. [Use the same Report in development and production](environments.md) by selecting a second configuration, not editing that path.
+The deployed Report now points to the development workspace's model while its source file still points to `../Parcel.SemanticModel`. Next, see [Development and production Reports](environments.md) to deploy the same Report to a second workspace with a different configuration file.

@@ -6,9 +6,9 @@ Weaver records state at three different levels:
 - current catalogue tables describe the latest state of an installed object; and
 - history tables record settled Load and Test work across workflows.
 
-These surfaces answer different questions. Row audit columns do not replace operation history, and the latest Load status is not a list of every earlier Load.
+Each level serves a different purpose: row audit columns tell you when a stored row last changed, current status tables tell you the latest state of each object, and history tables show every past run.
 
-Catalogue timestamps and successful-processing bookmarks use UTC. Each bookmark belongs to the object that consumes the data, not to a shared source/query watermark: if two of your objects read the same upstream data, each keeps its own clean-processing boundary.
+Catalogue timestamps and bookmarks use UTC. Each bookmark belongs to the consuming object rather than the source — if two tables read the same upstream table, each tracks its own progress independently.
 
 ## Row audit columns describe current rows
 
@@ -20,41 +20,39 @@ In a Python Table, `dataframe()` returns business columns by default. Pass `row_
 current = Parcel__CurrentStatus(self).dataframe(row_audit_columns=True)
 ```
 
-The result still describes rows currently held by the Table. It is not an append-only record of every prior value or of rows that have already been physically removed. If your application needs business-row version history, use upstream history, a history Table you model deliberately, or Change Data Feed.
+These columns describe the rows currently in the Table — they are not a full version log of past values or physically deleted rows. If you need historical versions of business rows, model a history Table or use Change Data Feed.
 
-The row signature used for keyed comparisons is also managed, but `dataframe()` never returns it. [Schemas, keys and managed columns](../../reference/weaver-documents/schemas-keys-and-columns.md) explains that boundary.
+Weaver also maintains a row signature column for keyed comparisons, which `dataframe()` never returns. See [Schemas, keys and managed columns](../../reference/weaver-documents/schemas-keys-and-columns.md) for the details.
 
 ## Bookmarks are current cursor state
 
-`_.Bookmark` contains the current incremental boundary for each loadable object. The boundary is the UTC instant immediately before its latest clean Load began. An object with no clean Load for its installed generation uses the initial boundary so incremental code asks for all available history.
+`_.Bookmark` holds the incremental cursor for each loadable object: the UTC timestamp immediately before its latest clean Load began. Before an object's first clean Load (or after a rebuild), it uses the initial timestamp (`1900-01-01`) so incremental queries ask for all available history.
 
-A clean Load advances the bookmark, including an incremental no-op. A failure, rejected-row result, blocked or pending node, or static skip does not. The row is current state: a later clean Load replaces the boundary for that logical object rather than appending another bookmark.
+A clean Load advances the bookmark, even when zero rows changed. A failure, rejected-row result, blocked or pending node, or static skip leaves it where it is. Each clean Load overwrites the object's bookmark row rather than appending a new one.
 
-A Table and Folder with the same `Schema.Object` name remain distinct because their installed identities include the Lakehouse area.
+A Table and Folder with the same `Schema.Object` name stay distinct because their identities include the Lakehouse area (`Tables` vs `Files`).
 
 ## Load and Test status answer “what is true now?”
 
-`_.LoadStatus` holds recorded Load state for managed source subjects and registered semantic-model refreshes. Reports have installation/binding claims but no independent data refresh. `_.TestStatus` holds the latest recorded outcome for each installed Test or Assumption. A later settled attempt replaces that object's current row.
+`_.LoadStatus` holds the latest Load state for managed Tables, Folders and registered semantic-model refreshes. (Reports have installation and binding records, not data refreshes.) `_.TestStatus` holds the latest outcome for each installed Test or Assumption. Each new run replaces that object's current row.
 
-A partial run updates only the objects it reaches. Current estate state can therefore contain rows produced by several workflow identifiers. Read these tables, or run Health, when you need to know whether the installed estate is pending, current, failed, rejected, blocked or stale now.
+Because a partial run updates only the objects it touches, current status rows can come from several different workflow IDs. Query these tables (or run Health) to see what is currently pending, up to date, failed, rejected, blocked or stale.
 
-Validating source files directly does not create installed Test history. Only executing an installed Test or Assumption updates `_.TestStatus` and appends operational evidence.
+File-mode validation (`--file` or catalogue-free runs) does not update `_.TestStatus` or write Test history.
 
 ## `_.Log` and `_.LoadStatistic` answer “what happened?”
 
-`_.Log` receives evidence for settled units of installed Load or Test work, including unsuccessful, blocked and pending outcomes recorded for an executed plan. It is the broad history surface for reconstructing a run.
+`_.Log` records every executed, failed, blocked or pending unit of installed Load and Test work across runs.
 
-`_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A blocked node can therefore have a Log row and current Load status but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
+`_.LoadStatistic` records row counts (read, inserted, updated, deleted and rejected) plus reload and static-skip flags whenever Load code actually ran. A blocked node has a `_.Log` row and a `_.LoadStatus` row, but no `_.LoadStatistic` row (since it never ran).
 
-These tables are append-oriented history. The public operations do not expose time-based retention, compaction or manual pruning. If you need another retention policy, query them read-only and copy them elsewhere.
+Both tables are append-only history; Weaver does not prune or compact them automatically. If you want custom retention, read from them and archive the rows elsewhere.
 
 ## Correlate a run by workflow and object
 
-Each orchestrated Load or installed Test run receives a workflow identifier. Commands composed in one Weaver workflow share that identifier. Standalone object execution also receives an identifier for its recorded unit.
+Every orchestrated Load or installed Test run gets a workflow ID, and commands inside one Weaver workflow share the same ID.
 
-Use the workflow identifier to gather the Log rows from one attempt. For Load statistics, combine it with logical object identity: a partial run may leave another object's current status pointing to an older workflow, and several objects can have statistics under the same workflow.
-
-This distinction is useful when Health shows a mixed current state:
+Filter `_.Log` by workflow ID to see everything that happened in one run. For `_.LoadStatistic`, filter by both workflow ID and object identity — after a partial run, different objects' current statuses may point to different workflows:
 
 ```text
 workflow A settled Parcel.StatusFiles
@@ -63,28 +61,27 @@ current estate = latest row for each object
 history for workflow A = only work recorded under A
 ```
 
-Health reads current status and the matching statistics behind that status. It does not present an arbitrary recent slice of all accumulated history.
+Health reads each object's current status together with the statistics for that status's workflow.
 
 ## Rebuild resets current state, not history
 
-Build starts fresh current state for work it rebuilds:
+When Build rebuilds an object, it resets that object's current state while leaving unchanged objects alone:
 
-- rebuilding a loadable object resets its bookmark and current Load state;
-- rebuilding a Test or Assumption resets its current Test state; and
-- unaffected objects retain their current rows.
+- Rebuilding a Table or Folder resets its bookmark and `_.LoadStatus`.
+- Rebuilding a Test or Assumption resets its `_.TestStatus`.
 
-`_.Log` and `_.LoadStatistic` remain as evidence of earlier generations. An unchanged source-item Build changes neither current state nor history. Selected semantic models still deploy; catalogue-backed unchanged Report-only builds and catalogue-free redeployment have different rules. An item-scoped Build leaves unselected items outside the reset boundary.
+Historical rows in `_.Log` and `_.LoadStatistic` stay intact. An unchanged Lakehouse or Warehouse Build touches neither current state nor history. Selected semantic models always redeploy, while unchanged catalogue-backed Report-only Builds can skip work and catalogue-free builds always redeploy. Items outside the Build selection are never reset.
 
-Reload is a different boundary. For each selected Table that execution reaches, Reload resets its bookmark and Load status before emptying and rereading the target. If that execution fails, Weaver does not restore the earlier bookmark and contents.
+`--reload` resets the bookmark and Load status of each selected Table it reaches, empties the Table and reloads it from scratch. If the reload fails partway through, the previous bookmark and rows are not restored.
 
-Preserving materialisation of a protected borrowed Table or Folder is not ordinary empty reconstruction: its retained bookmark survives. Wipe/Unbind and re-mirroring have their own claim/content/history boundaries, specified in [Operation behaviour](../../reference/operation-behaviour/index.md). A Build guard is not retention protection against those operations.
+When a protected borrowed Table or Folder (`Prohibit rebuild: true`) is materialised in a Mirror, its contents and bookmark are preserved. Note that `Prohibit rebuild` applies to Build only — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
 
 ## Mirror starts destination history at the boundary
 
-Mirror copies installed declaration state and current operational state into the destination catalogue. It does not copy the source estate's `_.Log` or `_.LoadStatistic` rows. The destination history tables begin empty and record only later work performed there.
+Mirror copies installed declarations and current status into the destination catalogue, leaving `_.Log` and `_.LoadStatistic` empty in the destination so they record only runs performed there.
 
-Mirror reconstructs the destination catalogue, so history that existed only in the previous destination catalogue is not preserved through that reset. Source history remains in the source catalogue.
+Because Mirror rebuilds the destination catalogue, any previous history in that destination catalogue is cleared while source history stays untouched in the source catalogue.
 
-Borrowed data keeps its Load ownership at the source. Health can use source current state and the matching source statistics when assessing borrowed objects, but those rows are not copied into destination history. Once an object is materialised locally, later local Load and Test work records destination state and history.
+Borrowed objects keep taking their Load state and matching statistics from the source catalogue without copying those rows into destination history. Once an object is materialised locally, later Loads and Tests write to the destination catalogue as usual.
 
-Use [Catalogue schema](../../reference/catalogue-schema.md) for exact tables, columns, keys and stored values. [Load behaviour](../../reference/operation-behaviour/load.md), [Test behaviour](../../reference/operation-behaviour/test.md) and [Mirror behaviour](../../reference/operation-behaviour/mirror.md) define their publication and reset boundaries.
+See [Catalogue schema](../../reference/catalogue-schema.md) for table and column definitions, and [Load](../../reference/operation-behaviour/load.md), [Test](../../reference/operation-behaviour/test.md) and [Mirror](../../reference/operation-behaviour/mirror.md) behaviour references for exact state transitions.

@@ -36,28 +36,28 @@ The destination catalogue and targets are in the resolved Fabric workspace. The 
 
 Build compares your project source, the copied certification and destination inventory. An unchanged borrowed object keeps its borrowed form and its `_.Mirror` row. When a selected borrowed object changed, or is an affected selected descendant, Build replaces the borrowed form with the authored local form and, after the physical work succeeds, marks that object's mirror record deleted. The record stays as the history of the catalogue mirrored.
 
-Materialisation is therefore object-selective, not an automatic conversion of the whole mirrored estate:
+Materialisation happens per object rather than converting the entire mirrored estate at once:
 
 ```text
-unchanged object             → borrowed source data
-changed selected object      → local development data
-affected selected descendant → local development data
+unchanged object               → borrowed source data
+changed selected object        → local development data
+affected selected descendant   → local development data
 unselected same-workspace item → copied source binding
 unselected remote item         → unclaimed in destination
 ```
 
-The result is a mixed estate. Load can run local materialised objects; borrowed objects continue to take their Load state from the catalogue where their data is owned. Health uses the installation and mirror records to inspect the corresponding state.
+The result is a mixed estate. Load runs the locally materialised objects, while borrowed objects keep taking their Load state from the source catalogue where their data lives. Health reads both the installation and mirror records to show the combined state.
 
 ## Retain protected borrowed contents
 
-A selected changed/impacted protected Table or Folder uses preserving materialisation rather than empty reconstruction: Warehouse CTAS, Lakehouse Delta shallow clone, or native recursive Folder copy. Its retained bookmark remains established. Protection does not make every physical shape change an in-place migration.
+When a protected Table or Folder (`Prohibit rebuild: true`) changes or is affected by an upstream change, Build preserves its borrowed data instead of recreating it empty: Warehouse Tables copy via CTAS, Lakehouse Tables use a Delta shallow clone, and Folders use recursive copy, keeping the existing bookmark intact. Note that `Prohibit rebuild` still does not migrate incompatible physical schema changes in place.
 
-Review the Build preview before this transition, because Weaver removes the destination wrapper/shortcut and and failed materialisation can leave partial local state without rollback. Delta shallow clones require source file retention; Folder copying does not promise an atomic point-in-time estate snapshot. Source content is not emptied by this path. [Protecting data](../../lakehouse/protecting-data.md) explains when the stronger external-ownership boundary is appropriate.
+Review the Build preview before running: Weaver removes the destination wrapper view or shortcut before copying, and a failed copy or clone can leave partial local state with no automatic rollback. Delta shallow clones depend on retained source files, and Folder copy is not an atomic snapshot if the source is changing at the same time. The source itself is never emptied. See [Protecting data](../../lakehouse/protecting-data.md) for when to keep data outside Weaver ownership altogether.
 
-## Treat re-mirroring as a reset
+## Re-mirroring resets the baseline { #treat-re-mirroring-as-a-reset }
 
-A later Mirror does not refresh borrowed objects in place around local work. It empties and reconstructs the destination catalogue and every selected destination target in the settled plan. Local materialisations inside that boundary are replaced by a fresh branch from the source estate.
+Running Mirror again empties and rebuilds the destination catalogue and every selected destination target from the source estate, replacing any local materialisations inside those targets with a fresh copy.
 
-Re-mirroring gives you a new source baseline; it is not an iteration step. Review the complete destination boundary first. Preflight failures leave destinations unchanged, but a failure after execution begins does not restore the previous catalogue or targets and does not undo destinations already completed.
+Treat re-mirroring as a full reset rather than part of your edit loop, and review the destination scope before confirming. Preflight failures leave destinations untouched, but a failure once execution starts does not restore the previous catalogue or targets.
 
-The ordinary edit, Build, Load, Test and Health loop belongs in [The development cycle](../development-cycle.md). Exact Mirror planning, confirmation and recovery behaviour is in the [Mirror operation reference](../../reference/operation-behaviour/mirror.md).
+For day-to-day edits after mirroring, use [The development cycle](../development-cycle.md). See the [Mirror operation reference](../../reference/operation-behaviour/mirror.md) for the exact planning, confirmation and recovery rules.

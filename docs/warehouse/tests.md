@@ -93,7 +93,7 @@ Test summary
 </figure>
 <!-- /cli-capture -->
 
-Test runs installed validations; it does not load their inputs. A failed validation ran and found a discrepancy or violation. An `invalid` result means the validation could not run, which is neither a finding nor a pass. [Test behaviour](../reference/operation-behaviour/test.md) owns the exact outcome and recording rules.
+Test runs installed validations without reloading their inputs. A failed validation ran and found a discrepancy or rule violation, whereas an `invalid` result means the validation itself could not execute. See [Test behaviour](../reference/operation-behaviour/test.md) for the full outcome and recording rules.
 
 When you add or edit a validation, `weaver check` and `weaver build --item Warehouse/Operations` install it first. Data that has not changed needs no Load.
 

@@ -1,16 +1,14 @@
 # The development cycle
 
-A typical development cycle involves editing a query or transformation, trying the change against development data and checking the result before releasing it. In Fabric, you may also need to update dependent tables, refresh a model and check whether earlier test results still apply to the changed data.
+Day-to-day development in Fabric means editing a query or Python module, testing the change against development data, updating downstream tables or models, and verifying that existing tests still pass.
 
-Weaver gives you a consistent set of commands for that work. You can check your files locally, review the deployment before applying it, then load and test the installed change. Health brings the results together so you can see what still needs attention. This guide takes one small correction through the loop and shows you how to check both the changed data and the results that should stay the same.
+This guide walks one small edit through that loop — checking your files locally, previewing the deployment, building, loading, testing and inspecting Health — to confirm both the fix and the downstream results that should stay unchanged:
 
 ```text
 edit → check → Build preview → Build → Load → Test → Health → repeat
 ```
 
-The example starts with the working [Landing → Operations project](connected-items/index.md) and `workspace-development.yml` from the mapping and Health pages. It corrects the depot on an earlier carrier event, then checks both the correction and the latest parcel statuses that should remain unchanged. The connection task sets up these items if they are not yet installed.
-
-For another source-data estate, select its actual changed items in the same loop. A Warehouse-only reader can use `--item Warehouse/Operations` with the [StatusEvent project](../warehouse/tests.md). If you have added the native Parcel model and managed-source models to this project, use [the model-inclusive loop](#include-semantic-models-and-reports) below.
+It starts from the [connected Landing and Operations project](connected-items/index.md) with `workspace-development.yml` (if you only have a Warehouse, use `--item Warehouse/Operations` with the [Warehouse project](../warehouse/tests.md); if your project also includes Power BI models and Reports, see [Include semantic models and Reports](#include-semantic-models-and-reports) below).
 
 ## Edit and iterate
 
@@ -26,18 +24,18 @@ with:
 P-1001,1,Accepted,East
 ```
 
-This corrects the first event's depot without changing its key or status. P-1001's later event is still `In transit` at `Central`, so its CurrentStatus should not change. Leave the logical names, imports and Operations connection intact.
+This fixes the first event's depot without changing its key or status. Because P-1001's later event is still `In transit` at `Central`, its current status should stay unchanged.
 
-Check the edited project and preview the installation:
+Check the project locally and preview what Build will change:
 
 ```bash
 weaver check
 weaver build --item Lakehouse/Landing --item Warehouse/Operations --dry-run --workspace-config workspace-development.yml
 ```
 
-Check catches declaration errors without contacting Fabric. Build preview reads existing targets and shows selected work and destructive consequences without changing the estate. Use ordinary Build for first deployment; previews require existing targets.
+`weaver check` catches syntax and metadata errors locally without contacting Fabric. `weaver build --dry-run` compares your project against the existing targets and shows what will change or be removed without applying anything. (For a brand-new deployment, run a normal Build first, since previews expect existing targets.)
 
-Look for the changed `Parcel.Events` Folder and its affected descendants in Landing. Operations is still selected so Build can reconcile its connected definitions too. A preview does not load the corrected CSV; if it shows unexpected removals or different targets, stop and correct the source or configuration. Otherwise, install and operate that selection:
+In the preview, look for `Parcel.Events` and its downstream objects in Landing, along with the connected definitions in Operations. If the preview shows unexpected removals or the wrong targets, fix your files or configuration before proceeding. Otherwise, build, catch up stale loads and tests, and check Health:
 
 ```bash
 weaver build --item Lakehouse/Landing --item Warehouse/Operations --workspace-config workspace-development.yml
@@ -55,19 +53,17 @@ where [Parcel ID] = 'P-1001'
 order by [Event sequence];
 ```
 
-Expect `Accepted / East` at sequence 1 and `In transit / Central` at sequence 2. Landing's `Parcel.CurrentStatus` and Operations' connected `Parcel.LakehouseCurrentStatus` should still show `In transit / Central` for P-1001. The correction reached the event history without changing which event is latest. The four Parcel validations should pass, and scoped Health should have no remaining findings if the estate was Green before the edit.
+You should see `Accepted / East` at sequence 1 and `In transit / Central` at sequence 2. Both Landing's `Parcel.CurrentStatus` and Operations' `Parcel.LakehouseCurrentStatus` should still show `In transit / Central` for P-1001, all four validations should pass, and Health should stay Green.
 
-Build reconciles source against installed state, including changed definitions and affected descendants inside its selected items. Changed loadable work begins with non-Green current state. `load --stale` selects installed loadables needing work; it leaves omitted Green producers alone. `test --stale` then runs the installed validations that are new, failed, or read something the load just changed, and Health shows Load, Tests and Build together. Drop `--stale` to run every validation.
+Build updates the changed definitions and affected downstream objects inside the selected items, marking rebuilt Tables and Folders as pending until they reload. `load --stale` runs only the objects that need loading while skipping unchanged Green ones. `test --stale` runs validations that are new, failed, or read tables touched by the load (drop `--stale` to run every validation), and Health pulls Build, Load and Test state together.
 
-Load and catalogue-mode Test use installed definitions. A source-data change needs another Load, while a changed project declaration needs Build before the installed work can use it. Source/file Tests offer an authoring check against edited validations, returning results separately from installed Test history.
+Because Load and catalogue-mode Test run what is installed in Fabric, a source-data change only needs Load, while editing a project file requires Build first. File-mode Test (`--file`) lets you run an edited validation directly from disk without updating catalogue history.
 
-An item-wide run is usually the simplest starting point because it follows the installed item's dependency graph. Plain named Load has a narrower purpose: it selects matching objects without automatically adding or ordering dependencies. [Run part of an estate](selective-runs/index.md) explains deliberate seed expansion and its preview when item-wide work is too broad. Completed changes remain in place after a later failure; [Recovery](recovery/index.md) explains how to inspect partial changes and work from the state that remains.
+An item-wide Load is usually the easiest default because it follows the item's dependency graph automatically. Named Load (`--name`) runs only the matching objects unless you ask for upstream or downstream dependencies; see [Run part of an estate](selective-runs/index.md) for selective runs and previews. If a run fails partway through, completed work stays in place — see [Recover failed work](recovery/index.md).
 
 ## Include semantic models and Reports
 
-The [managed-source Parcel extension](../semantic-models/managed-sources.md) adds model work to the same loop. Its starting state includes the working Landing/Operations pipelines, the native inline `Parcel` model and linked Report, and the separate `ParcelWarehouse` model over Operations `Parcel.CurrentStatus`. The model and Report targets are already in `workspace-development.yml`, as described in [workspace mappings](environments/index.md#a-model-and-report-variation). Source-backed Import refresh requires an existing supported SQL connection.
-
-Build source-data definitions first, then changed model/Report definitions separately:
+If your project also includes the native `Parcel` model, its linked Report and `ParcelWarehouse` from [Connect a managed Fabric source](../semantic-models/managed-sources.md) (with their targets in `workspace-development.yml`, as shown in [workspace mappings](environments/index.md#a-model-and-report-variation)), build the data items first and the Power BI items in a second call:
 
 ```bash
 weaver check
@@ -80,10 +76,10 @@ weaver test --workspace-config workspace-development.yml
 weaver health --workspace-config workspace-development.yml
 ```
 
-Use this iteration loop after deploying the model and Report targets; Build preview requires those existing items. The `PowerBI/Parcel` selection covers the inline model and linked Report alongside the additional source-backed models. Preview each changed Build before applying it. `--bind-data-sources` requests binding to an existing connection; it does not create credentials. Estate Load coordinates selected source work and model refreshes; a source change can make the dependent model stale even if its definition is unchanged. DAX validations are part of Test. **Reports have only a Build/deployment lifecycle, not Load or Test.** Inspect their actual binding and rendering through the [Report task](../reports/deploy.md).
+Once the models and Reports exist in the workspace, preview each Build before applying it. `--item PowerBI/Parcel` covers the native model, linked Report and source-backed models together, and `--bind-data-sources` binds to an existing SQL connection in Fabric (Weaver does not create credentials). Estate Load orders source loads before dependent model refreshes, and Test includes DAX validations. Reports are deployed by Build only — they have no Load or Test step (see [Deploy a native Report](../reports/deploy.md)).
 
 ## Optional: establish a mirrored development baseline
 
-[Mirror](mirror/index.md) provides an optional baseline for the ordinary development loop: development borrows existing source data rather than loading every unchanged object locally. It requires existing destination items, reads a source in this workspace or another, and empties the destination catalogue plus selected targets. Re-mirroring is a reset to a fresh baseline, not part of each edit.
+If you want to develop against existing data without copying and reloading every unchanged table, [Mirror](mirror/index.md) borrows existing source data into development targets. It requires existing destination items and empties the destination catalogue and selected targets when establishing the baseline, so run Mirror when you want a fresh baseline and use the normal Build/Load/Test loop for day-to-day edits.
 
-[Run, test and inspect the estate](operate/index.md) is the installed-state path when no source change needs Build. [How Weaver works](../getting-started/how-weaver-works/index.md) explains the operation boundaries behind both paths.
+When you want to run and inspect an already-built estate without making code edits, see [Run, test and inspect the estate](operate/index.md). See [How Weaver works](../getting-started/how-weaver-works/index.md) for how each operation fits together.

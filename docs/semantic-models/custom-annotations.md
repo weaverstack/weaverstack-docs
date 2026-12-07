@@ -4,9 +4,9 @@ A modelling convention that declarative TMDL and built-ins cannot express can li
 
 ## Before you start
 
-The example starts after [shared modelling standards](shared-policy.md), with the same Parcel model, policy and local format override. The handler and annotation extend those conventions; Delivery, Depot, their partitions and the workspace configuration stay unchanged. That task provides the starting state for direct entrants.
+This example builds on the Parcel model, shared policy and local overlay from [Share native modelling standards](shared-policy.md) (follow that page first if you are starting here).
 
-**Annotation files are trusted executable Python.** Weaver loads them while parsing a project, including Check. Do not Check or Build an untrusted project. They are not sandboxed metadata, and Power BI Desktop does not execute them.
+**Annotation files are trusted executable Python.** Weaver loads them while parsing a project, including during `weaver check`, so do not run Check or Build on an untrusted project. They are executable Python code, not passive metadata, and Power BI Desktop does not run them.
 
 ## 1. Define the handler
 
@@ -145,18 +145,18 @@ Build
 
 Run these commands one at a time. In an interactive terminal a refused Build waits at `Enter to retry, Esc to exit`, and a pasted next line would be read as that answer. Press Esc, then run `mv`.
 
-The handler calls `error` for an empty value. The diagnostic identifies the declaration's file and line. Check loads the class and checks declaration shape; handler application occurs during compilation, so the value failure belongs at that boundary.
+The handler calls `self.error(...)` on the empty value, and Weaver reports the exact file and line of the annotation. `weaver check` loads the class and checks the annotation syntax, while the handler itself runs during Build, which is why the value error appears at build time.
 
-## Choose a phase only when needed
+## Handler phases { #choose-a-phase-only-when-needed }
 
-`weaver.semantic_models` supplies the supported public handler base and native objects; compiler internals are outside that API. `self.error(...)` reports a located failure and stops the transformation.
+`weaver.semantic_models` provides the public handler base class and model objects; compiler internals are not part of that API. Calling `self.error(...)` reports a located error and stops compilation.
 
-The default `post_schema` phase sees columns after managed-source completion. This folder handler uses that default. A handler that introduces structure or a managed-source declaration needed for generation instead needs `phase = "schema"`, so that structure exists when generation begins. Adding a new managed source during `post_schema` is refused. Composition merges raw bases before handlers run once on the final model.
+By default, handlers run in the `post_schema` phase, after managed-source columns have been generated (which is what this display-folder handler uses). If a handler needs to add tables, columns or a `Weaver.Source` annotation before generation runs, set `phase = "schema"` — adding a managed source during `post_schema` is rejected. When models use composition, Weaver merges the raw base models first and then runs handlers once on the final model.
 
-A model over managed Warehouse data can carry these conventions too: the [managed-source task](managed-sources.md) adds one alongside Parcel. [Model validation](validation.md) checks the measures' results, independently of the conventions that shape their presentation.
+These conventions also apply to models backed by a Fabric Warehouse: [Connect a managed Fabric source](managed-sources.md) adds one alongside `Parcel`, and [Validate a semantic model](validation.md) checks measure results directly.
 
 ## Related tasks
 
 - [Look up the supported extension API](../reference/python/semantic-models.md).
-- [Prefer a built-in when it fits](../reference/power-bi/annotations.md).
+- [Built-in semantic-model annotations](../reference/power-bi/annotations.md).
 - [Compose model variants](composition.md).

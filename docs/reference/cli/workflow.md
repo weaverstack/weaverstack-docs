@@ -56,15 +56,13 @@ All entries must resolve to one workspace. The outer workspace options provide a
 
 Weaver reads and parses every entry, resolves the shared workspace and displays the complete sequence before execution. The commands then run in file order in one Session and share one workflow identifier. Reusable resources required by the sequence are prepared before the first command.
 
-Test/Health non-zero handler findings are collected and execution continues, with final exit `1`. Other non-zero handler statuses or raised Weaver errors stop immediately; later entries do not run. `--timings` reports Session timings after success or failure.
+Test and Health findings are collected and execution continues, with a final exit code of `1` (findings do not roll back earlier steps). Other non-zero results or raised Weaver errors stop immediately, and later entries do not run. Use separate source and Power BI Build entries for a mixed project. `--timings` reports Session timings after success or failure.
 
 ## Interaction
 
 Without `--yes`, Weaver asks once before running the displayed sequence. Confirming the sequence authorises all entries, including destructive commands, so they do not ask again. Declining an interactive prompt runs nothing.
 
 `--non-interactive` propagates to every entry and prevents input, keypress waits and browser sign-in. It does not authorise the sequence: unattended execution requires both `--non-interactive` and `--yes`.
-
-Test/Health non-zero findings continue to later entries, then cause final exit `1`. Other non-zero results or raised Weaver errors stop immediately. Findings do not mean deployment validation or rollback. Use separate source and Power BI Build entries for a mixed project.
 
 ## Output and exit behaviour
 

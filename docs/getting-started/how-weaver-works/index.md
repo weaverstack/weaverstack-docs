@@ -14,66 +14,66 @@ current validation state
 estate assessment
 ```
 
-The operations are separate because the things they act on are separate. Source is not installed state, installed work is not the data it produces, and a validation result is not the act of loading data. Each operation reads the state its predecessor left in the catalogue rather than reinterpreting project files.
+Keeping these four steps separate makes it clear what you are changing at any point. Editing a file changes your project; Build installs that definition into Fabric; Load runs the installed work to refresh data; Test checks the resulting data. Each step reads the state the previous one recorded in the catalogue instead of re-reading whatever happens to be in your working directory.
 
 ## The project holds the source
 
-Python and SQL define data work under `Lakehouse/` and `Warehouse/`. Native model and Report definitions live under `PowerBI/`. Models use standard TMDL; optional overlays and Weaver annotations add refinements and modelling rules, and play the same authoring role as the engineering declarations around SQL and Python. Tests and Assumptions live beside the items they check.
+Python and SQL define data work under `Lakehouse/` and `Warehouse/`. Native model and Report definitions live under `PowerBI/`. Models use standard TMDL, with optional overlays and Weaver annotations for refinements and modelling rules. Tests and Assumptions sit alongside the items they check.
 
-Your project declares logical identities, not development or production item names. Workspace configuration selects the destination, so you keep one copy of the source for every environment.
+Your project files use logical names rather than development or production item names. Workspace configuration maps those logical names to physical Fabric items, so the same source works in every environment.
 
-[Projects and estates](../../estate/projects-and-estates.md) describes how a project is organised. [Logical and physical items](../../estate/environments/logical-and-physical-items.md) describes the binding to Fabric. [Weaver documents](../../reference/weaver-documents/overview.md) specifies what each file declares.
+[Projects and estates](../../estate/projects-and-estates.md) describes how a project is laid out. [Logical and physical items](../../estate/environments/logical-and-physical-items.md) covers how items bind to Fabric. [Weaver documents](../../reference/weaver-documents/overview.md) documents what each file declares.
 
 ## Build installs definitions
 
-Build reads your Weaver documents. It combines the selected source with workspace configuration, works out what has to change in the bound Fabric items, applies it and records the resulting installed generation in the catalogue. It also deploys native semantic models and their linked Reports. Build does not run the authored data loads or refresh models.
+Build reads your Weaver documents and workspace configuration, works out what needs to change in the target Fabric items, applies those changes, and records the new installed generation in the catalogue. It also deploys native semantic models and their linked Reports. Build does not run data loads or refresh models.
 
-Each kind of document contributes something different:
+Each kind of document installs something different:
 
-- Tables and Folders contribute stored targets and loadable work.
-- Views contribute query-defined relations that Build installs directly.
-- Tests and Assumptions contribute validations for a later Test.
-- Shortcuts contribute installed connections.
-- Warehouse programmables and schema metadata contribute definitions with no separate Load step.
+- Tables and Folders install stored targets and load routines.
+- Views install query-defined relations directly.
+- Tests and Assumptions install validations for later Test runs.
+- Shortcuts install connections to existing data.
+- Warehouse programmables and schema metadata install definitions with no Load step.
 
-When you edit a document, you change the project, not the installed estate. The edit joins the operating estate when Build installs it, and not before.
+Editing a document only changes your local project files; the change takes effect in Fabric once Build installs it.
 
-You build Lakehouse and Warehouse work first, then models and Reports in a separate call against the same project. The second call can read the metadata the first one installed. A workflow can sequence both.
+Build Lakehouse and Warehouse work first, then build semantic models and Reports in a second call against the same project so the model build can read the metadata the first build installed. A workflow can run both in sequence.
 
 ## Load runs installed work
 
-Load reads installed items and their recorded bindings. It runs Table and Folder work and refreshes registered semantic models through one dependency graph. With no item selection it covers the installed estate, and selected source work runs before the consumers and model refreshes that depend on it.
+Load reads the installed items and bindings from the catalogue. It runs Table and Folder loads and refreshes registered semantic models in dependency order. Without an item selector it runs the whole installed estate, loading selected sources before the consumers and model refreshes that depend on them.
 
-Because Load does not reopen project source, a Table you edited after the last Build keeps running its previously installed work until another Build succeeds.
+Because Load runs what is installed in the catalogue, an unbuilt edit on disk does not affect Load until the next successful Build.
 
-Each consumer keeps its own bookmark of successful processing, so a failed node does not discard the progress of independent work that finished. Views, Tests, Assumptions, Shortcuts, Warehouse programmables and schema metadata have no Load step of their own, though loadable work can read from them. A Report has no Load or Test either; it uses its model's data.
+Each consumer keeps its own bookmark of what it has processed, so a failure in one branch does not wipe out progress in independent branches that finished. Views, Tests, Assumptions, Shortcuts, Warehouse programmables and schema metadata have no Load step of their own, though other loads can read from them. Reports have no Load or Test step either; they read from their semantic model.
 
-[Dependencies](../../estate/connected-items/dependencies.md) explains the graph, Incremental load via bookmarks in [Lakehouse](../../lakehouse/incremental.md) and [Warehouse](../../warehouse/incremental.md) shows bookmarks at work, [Incremental loading](../../reference/incremental-loading.md) specifies the contract, and [Fault tolerance](../../estate/recovery/fault-tolerance.md) covers what happens when a node fails.
+[Dependencies](../../estate/connected-items/dependencies.md) explains the dependency graph, Incremental load via bookmarks in [Lakehouse](../../lakehouse/incremental.md) and [Warehouse](../../warehouse/incremental.md) shows bookmarks in practice, [Incremental loading](../../reference/incremental-loading.md) specifies the contract, and [Fault tolerance](../../estate/recovery/fault-tolerance.md) explains what happens when a node fails.
 
 ## Test checks the data
 
-Test reads the catalogue and runs the installed validations in its selection. A Test compares expected and actual rows. An Assumption returns the rows that contradict a condition and passes when there are none. You can author both for Lakehouse and Warehouse data, or as DAX against a semantic model. A model's DAX result can be compared with SQL calculated independently from its managed source.
+Test reads the catalogue and runs the installed validations in its selection. A Test compares expected and actual rows; an Assumption returns rows that break a rule and passes when it returns none. Both work in SQL or Python against Lakehouse and Warehouse data, and in DAX against a semantic model (including comparing a DAX result against an independent SQL query over its managed source).
 
-Each validation's current outcome is recorded in the catalogue alongside its history. In catalogue mode an edited validation takes effect after Build installs it. File mode, selected with `--file` or by running without a catalogue, reads authored validations directly and records nothing. `--source` chooses the project folder; it does not by itself select file mode when a catalogue is configured.
+Each validation records its current outcome and history in the catalogue. With a catalogue configured, an edited validation takes effect once Build installs it. In file mode (selected with `--file`, or when running without a catalogue), Test reads validation files directly from disk and records nothing. `--source` chooses the project folder; it does not switch to file mode when a catalogue is configured.
 
-[Testing Warehouse data](../../warehouse/tests.md) and [Testing Lakehouse data](../../lakehouse/tests.md) introduce validations in each item's own terms.
+[Testing Warehouse data](../../warehouse/tests.md) and [Testing Lakehouse data](../../lakehouse/tests.md) walk through validations for each item.
 
 ## Health reads the whole estate
 
-Health brings Build, Load and Test state into one report, classified Green, Amber or Red. Without an item selector it covers the managed estate, including registered model refreshes and their DAX validations. It uses recorded state and, by default, the physical inventory of the selected targets. It runs no authored load or validation code and does not change the installed generation.
+Health pulls Build, Load and Test state into one report, graded Green, Amber or Red. Without an item selector it covers the whole managed estate, including registered model refreshes and their DAX validations. It reads recorded catalogue state and, by default, checks the physical inventory of the selected targets without running any load or validation code or changing what is installed.
 
-The shared view matters when something changes underneath earlier results. If a source is loaded after a downstream Table or model last ran, Health reports the downstream work as behind rather than presenting each successful run in isolation.
+Looking at the estate as a whole catches staleness that isolated runs miss: if a source loads after a downstream Table or model last ran, Health flags the downstream work as behind even though its own last run succeeded.
 
-[State and Health](../../estate/catalogue-and-health/state-and-health.md) explains how the classifications are assigned.
+[State and Health](../../estate/catalogue-and-health/state-and-health.md) explains how each grade is assigned.
 
-## Each operation draws its own boundary
+## Selection and scope { #each-operation-draws-its-own-boundary }
 
-Build selects project items and resolves their configured physical targets. Load and Test select from the installed estate and use the bindings Build recorded. Operations that work without a catalogue, such as standalone Power BI deployment and file-mode validation, use configuration and source instead. Dependencies can widen the work inside a selected item and determine its order, but they do not add another item to the selection.
+Build selects items from your project and resolves their configured physical targets. Load and Test select from what is installed in the catalogue and follow the bindings Build recorded. Catalogue-free operations, such as standalone Power BI deployment and file-mode validation, read configuration and source files directly. Dependencies can bring in related work inside a selected item and set its order, but they do not pull unselected items into the run.
 
-[Operation behaviour](../../reference/operation-behaviour/index.md) specifies the selection, ordering, state changes and failure boundary of each operation. [Sessions and execution contexts](../../estate/automation-and-deployment/sessions-and-hosts.md) covers running several operations together through a Session or a workflow.
+[Operation behaviour](../../reference/operation-behaviour/index.md) documents the exact selection, ordering, state changes and failure rules for each operation. [Sessions and execution contexts](../../estate/automation-and-deployment/sessions-and-hosts.md) covers running several operations together through a Session or workflow.
 
 ## Develop against existing data
 
-Mirror borrows unchanged data through Warehouse Views and OneLake Shortcuts, and Build materialises only the work you change. The project keeps the same logical names and operating flow throughout. [Borrowed and local data](../../estate/mirror/borrowed-and-local-data.md) explains the model, and [The development cycle](../../estate/development-cycle.md) shows it in use.
+Mirror lets you borrow unchanged data through Warehouse Views and OneLake Shortcuts while Build materialises only the objects you change, keeping the same logical names and commands. [Borrowed and local data](../../estate/mirror/borrowed-and-local-data.md) explains how that works, and [The development cycle](../../estate/development-cycle.md) walks through day-to-day changes.
 
-[Design principles](design-principles.md) gives the reasons for these boundaries.
+[Design principles](design-principles.md) explains the thinking behind these choices.

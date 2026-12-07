@@ -2,7 +2,7 @@
 
 Several models can share formatting and calculation conventions while retaining local exceptions. A shared TMDL policy holds those declarations in one place, without custom Python. In this example, Parcel inherits measure formats and a calculation group, then overrides one format locally.
 
-The starting point is the [native Parcel model](native-tmdl.md#hide-relationship-foreign-keys), with Delivery, Depot, their relationship and the same-name foreign-key overlay already working. The policy and format override extend that model; its workspace configuration stays the same. For direct entry, the [native model task](native-tmdl.md) establishes this starting state.
+This page builds on the [native Parcel model](native-tmdl.md#hide-relationship-foreign-keys) (if you are starting here, follow that page first to get Delivery, Depot, their relationship and the foreign-key overlay in place). The workspace configuration stays the same.
 
 ## 1. Add the shared policy
 
@@ -55,7 +55,7 @@ table Delivery
         formatString: 0 "deliveries"
 ```
 
-The effective definition merges the native source, then shared policy, then this model's same-name overlay. The overlay's Delivery Count format wins; InternalCost retains `#,##0.00`. Omission is not general deletion. [TMDL reference](../reference/power-bi/tmdl.md) owns exact merge and replacement rules.
+Weaver merges the native source, then the shared policy, then the model's own overlay. The local overlay's Delivery Count format overrides the policy, while `InternalCost` keeps `#,##0.00`. Leaving an object or property out of an overlay leaves it untouched rather than deleting it. See the [TMDL reference](../reference/power-bi/tmdl.md) for the exact merge and replacement rules.
 
 ## 3. Deploy and inspect
 

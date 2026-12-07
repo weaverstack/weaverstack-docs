@@ -21,7 +21,7 @@ cd parcel
 
 If your shell is already in the project, use `--project-folder .` and stay there. A Power BI-only project has no Environment yet, so Initialise asks for one: choose an existing Environment or let it create `Weaver`. Press Enter to skip the optional Lakehouse, then confirm. If Operations is already in the project, this is a rerun that changes nothing.
 
-Initialise adds the Operations Warehouse with its independent [Table and View](../warehouse/first-project.md), their validations, and a **separate** `ParcelWarehouse` model. It introduces the required Catalogue and Environment support for the data project. It retains `Parcel.SemanticModel`, the Report and previously authored files, including any same-name Parcel overlay. New target bindings are added to `workspace-config.yml` without changing existing physical bindings. This extends the same installation; it does not replace the inline Delivery partition or change the original model’s meaning.
+Initialise adds the Operations Warehouse (with its [Table and View](../warehouse/first-project.md) and validations), the Catalogue and Environment setup, and a separate `ParcelWarehouse` model alongside your existing `Parcel` model and Report, appending the new entries to `workspace-config.yml`.
 
 Open `PowerBI/Parcel/ParcelWarehouse.tmdl`:
 
@@ -37,9 +37,9 @@ table CurrentStatus
 ```
 <!-- /initialise -->
 
-The additional model composes the native Parcel foundation, so existing modelling policy still has its original Delivery/Depot tables to refine. `Weaver.Source` asks Build to generate this model’s CurrentStatus table from the managed Warehouse View. Its Import partition and columns are generated from the resolved source metadata. This is an additional model: it does not substitute a Warehouse partition into the native Delivery table. [Author from TMDL](from-tmdl.md#3-generate-from-a-managed-source-only-when-needed) explains source generation in detail.
+`ParcelWarehouse` builds on the native `Parcel` model (so existing policies still apply to `Delivery` and `Depot`) and adds a `CurrentStatus` table whose columns and Import partition are generated from the managed Warehouse View via `Weaver.Source`. See [Author a model from TMDL](from-tmdl.md#3-generate-from-a-managed-source-only-when-needed) for how source generation works.
 
-The project’s `targets` choose physical items. Optional `data_sources` mappings can independently choose which supported physical source a logical expression reads; see [workspace mappings](../estate/environments/index.md). Neither setting grants SQL access or creates a service connection.
+`targets` in `workspace-config.yml` chooses the physical items, and optional `data_sources` mappings let you override which physical source an expression reads (see [workspace mappings](../estate/environments/index.md)). Neither setting grants SQL access or creates a service connection.
 
 ## 2. Build and load the Warehouse first
 
@@ -57,7 +57,7 @@ FROM Parcel.CurrentStatus
 ORDER BY [Parcel ID];
 ```
 
-CurrentStatus returns two parcels: P-1001 / In transit / Central and P-1002 / Delivered / South. These are the rows the source-backed model will read. The Warehouse’s StatusEvent Table and CurrentStatus View remain the same independent pipeline introduced in the Warehouse journey.
+`CurrentStatus` returns two parcels: `P-1001` (`In transit`, `Central`) and `P-1002` (`Delivered`, `South`), which are the rows `ParcelWarehouse` will read. (These come from the same `StatusEvent` Table and `CurrentStatus` View covered in [A first Warehouse Table and View](../warehouse/first-project.md).)
 
 ## 3. Create the connection
 
@@ -186,7 +186,7 @@ CurrentStatus
 
 The model returns the same two rows as the Warehouse View: P-1001 / In transit / Central and P-1002 / Delivered / South.
 
-Adding a Lakehouse works the same way: Initialise retains both pipelines and adds `ParcelLakehouse` over Landing’s CurrentStatus Table. With Lakehouse and Warehouse selected, separately named Warehouse integration objects also connect the Lakehouse Event Table without replacing StatusEvent or changing the original View. [Connect items and dependencies](../estate/connected-items/index.md) follows that path.
+Adding a Lakehouse works the same way: Initialise adds `ParcelLakehouse` over Landing's `CurrentStatus` Table, along with Warehouse objects connecting to Landing's `Event` Table. See [Connect items and dependencies](../estate/connected-items/index.md).
 
 ## Connect the existing native model
 

@@ -10,7 +10,7 @@ Without a configured `mirror`, configured `catalogue` is the source and a separa
 
 The source is `Warehouse/Name` in the operation's workspace or `Workspace/Warehouse/Name` in another one. The destination is always in the operation's workspace; a destination qualified with another workspace is refused. Within one workspace, source and destination must be distinct Warehouses. A source in another workspace may share the destination's name.
 
-The source must contain the catalogue tables required by this Weaver revision. A missing, unreadable or incompatible source fails before any destination is emptied. A source in another workspace must also record Fabric item IDs for its installations; a catalogue that records none is refused until a Build with this Weaver version has upgraded it.
+The source must contain the catalogue tables required by Weaver. A missing, unreadable or incompatible source fails before any destination is emptied. A source in another workspace must also record Fabric item IDs for its installations; a catalogue without them is refused until Build has upgraded it.
 
 Mirror reads the source catalogue and each selected source item in their own workspaces. While the destination still borrows objects, Load, Test and Health read their current state from the source catalogue there too, so `mirror` must stay configured and the identity running these operations needs read access to the source catalogue and items. See [Permissions](../permissions.md).
 
@@ -35,10 +35,10 @@ Recorded logical Shortcuts are resolved against the run's final bindings before 
 
 ## Preflight and authorisation
 
-The public operation has three boundaries:
+The public operation has three stages:
 
 1. `plan_mirror()` resolves workspace, catalogue roles and written item selection without reading Fabric.
-2. `check_mirror()` proves the source, resolves source installations and final destinations, and checks borrowed relations, deployed work and recreatable Shortcuts without mutation.
+2. `check_mirror()` verifies the source, resolves source installations and final destinations, and checks borrowed relations, deployed work and recreatable Shortcuts without mutation.
 3. `mirror()` executes the settled plan. An unresolved `MirrorPlan` is checked first; a `ResolvedMirror` is executed as supplied.
 
 The CLI completes both planning and checking, displays the source, destination and selected mappings, then asks about that settled plan. Mirror has no dry-run mode.
@@ -49,7 +49,7 @@ Authorisation covers the destination catalogue and every displayed destination t
 
 ## Catalogue copy
 
-Execution empties and rebuilds the destination catalogue against known-empty state and reconstructs selected targets. Only after every required reconstruction/readiness action succeeds are forked claims, borrowed records and final item bindings published in one final transaction. The copied state includes source item bindings, Registry certification, declaration dictionaries, dependencies, Shortcuts, bookmarks, and current Load and Test status. The destination keeps its own built-in catalogue installation.
+Execution empties and rebuilds the destination catalogue against known-empty state and reconstructs selected targets. Only after every required reconstruction and readiness action succeeds are forked claims, borrowed records and final item bindings published in one final transaction. The copied state includes source item bindings, Registry certification, declaration dictionaries, dependencies, Shortcuts, bookmarks, and current Load and Test status. The destination keeps its own built-in catalogue installation.
 
 Within one workspace, the transaction copies the rows server-side from the source Warehouse. A Warehouse names another Warehouse only within its own workspace, so for a source in another workspace Mirror reads the rows over TDS while checking the plan and the transaction writes them as literal values.
 
@@ -68,17 +68,17 @@ Each selected destination target is emptied before its borrowed forms are create
 
 `_.Mirror` records each borrowed relation's source, including its workspace, and its physical form. All selected item bindings are published together after required borrowed forms, deployed work and readiness checks succeed. Copied code is local because execution is dispatched from the destination; it does not make borrowed data locally owned or loadable there.
 
-A later Build compares project source with copied Registry certification and destination inventory. An unchanged borrowed object keeps its borrowed form and `_.Mirror` row. A changed or affected selected object has its recorded borrowed form removed and is installed locally. After the physical work, Build sets its `_.Mirror` row's `Row delete datetime`; the row stays as the record of the catalogue mirrored. Catalogue reads take only live rows, so the object is then local. The estate can therefore contain borrowed and local objects together. Edited protected borrowed Tables/Folders materialise with retained data/bookmarks; Warehouse CTAS, Folder copy and Delta shallow clone keep the source unchanged. A clone still depends initially on source files/retention. Failed materialisation cannot certify; ordinary unprotected replacement/reset rules differ.
+A later Build compares project source with copied Registry certification and destination inventory. An unchanged borrowed object keeps its borrowed form and `_.Mirror` row. A changed or affected selected object has its recorded borrowed form removed and is installed locally. After the physical work, Build sets its `_.Mirror` row's `Row delete datetime`; the row stays as the record of the catalogue mirrored. Catalogue reads take only live rows, so the object is then local. The estate can therefore contain borrowed and local objects together. Edited protected borrowed Tables and Folders materialise locally while keeping their data and bookmarks: Warehouse CTAS, Folder copy and Delta shallow clone leave the source unchanged, though a shallow clone still depends initially on source data files and retention. Failed materialisation blocks certification, and ordinary unprotected objects follow standard replacement and reset rules.
 
 ## Failure, partial effects and re-mirroring
 
 Planning and checking failures leave all destinations intact. Once execution starts, effects are not transactional:
 
-1. the destination catalogue and selected targets are emptied/reconstructed under the action graph;
-2. independent target branches may overlap, with endpoint/shortcut/readiness dependencies enforced; and
+1. the destination catalogue and selected targets are emptied and reconstructed under the action graph;
+2. independent target branches may overlap, with endpoint, shortcut and readiness dependencies enforced; and
 3. copied claims, Mirror records and all selected bindings publish together only after required reconstruction. Until that transaction commits the destination records no copied source installations.
 
-A failure in catalogue rebuild or copy, target emptying, borrowed-form creation, deployed-work copy, Shortcut recreation, mirror recording or binding publication prevents successful final publication. Independent work may already have run or continue under the mutation failure policy. Earlier destructive/completed effects remain. No successful `MirrorResult` is returned for an incomplete run, and Weaver performs no operation-wide rollback.
+A failure in catalogue rebuild or copy, target emptying, borrowed-form creation, deployed-work copy, Shortcut recreation, mirror recording or binding publication prevents successful final publication. Independent work may already have run or continue under the mutation failure policy. Earlier destructive or completed effects remain. No successful `MirrorResult` is returned for an incomplete run, and Weaver performs no operation-wide rollback.
 
 Running Mirror again is a new reconstruction from the selected source. It empties the same settled destination scope again, so local materialisation inside that scope is replaced by a fresh borrowed baseline. This is a reset, not rollback or continuation of the earlier run.
 

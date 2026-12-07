@@ -2,22 +2,22 @@
 
 Once a carrier feed changes, reprocessing every file is not always necessary. A Folder records which files changed, and an incremental Table uses its own bookmark to read the changes since its last clean Load. This example follows an updated file and a removed file through to a Table update and an explicit deletion, without rebuilding the pipeline.
 
-The starting point is the working [Landing project](tests.md), with Events, Event, CurrentStatus and their validations. The example adds a separate `Parcel.StatusFiles` Folder and incremental `Parcel.LiveStatus` Table in the same project folder. The original constant example stays available and unchanged.
+This page starts from the working [Landing project](tests.md) (`Events`, `Event`, `CurrentStatus` and their validations) and adds a separate `Parcel.StatusFiles` Folder and incremental `Parcel.LiveStatus` Table alongside them.
 
 ## Let the consumer remember its progress
 
-The bookmark belongs to the consumer, not the source. It is the UTC instant immediately before that consumer's last clean Load began. Two Tables consuming the same Folder therefore read changes using separate boundaries; loading one does not move the other's bookmark. A clean no-op advances the boundary too; failed or rejected work does not.
+The bookmark belongs to the consumer, not the source. It is the UTC instant immediately before that consumer's last clean Load began. Two Tables reading the same Folder therefore track their own progress independently; loading one does not advance the other's bookmark. A clean run with zero changes still advances the bookmark; a failed or rejected run does not.
 
-A Table that consumes a Folder reads its own boundary and asks the Folder for what changed after it:
+A Table reading a Folder fetches its own bookmark and asks the Folder what changed after it:
 
 ```python
 changed = source.files_since(self.bookmark())  # files inserted or updated after the bookmark
 deleted = source.deleted_since(self.bookmark())  # paths deleted after the bookmark
 ```
 
-`files_since()` returns the managed files whose latest event is after the bookmark, and `deleted_since()` returns the paths deleted after it. Those two calls are the incremental read. The full Table below calls `self.bookmark()` once and passes the result to both.
+`files_since()` returns the managed files whose latest event is after the bookmark, and `deleted_since()` returns the paths deleted after it. The full Table below calls `self.bookmark()` once and passes the result to both.
 
-`Incremental: true` makes a Table's returned rows candidates for insert or update. Missing candidates do not delete existing rows. This example also returns explicit primary-key delete rows derived from removed filenames. [Table reference](../reference/weaver-documents/table.md#body-and-return-contract) owns all accepted return forms.
+With `Incremental: true`, returned rows are treated as candidates to insert or update — omitting a row does not delete it from the target Table. This example also returns explicit primary-key delete rows built from removed filenames. See the [Table reference](../reference/weaver-documents/table.md#body-and-return-contract) for all supported return forms.
 
 ## Provision the external Lakehouse
 
@@ -447,8 +447,8 @@ The Table read zero rows and made no changes. Its clean `return None` still adva
 
 ## Build only when the declaration changes
 
-The second Load changes source data only. Editing a Folder or Table instead changes the installed code only after Check and Build. For each rebuilt loadable object, Build resets current Load state and its bookmark to the initial boundary; the next Load must ask that new generation for all available history. Post-Build catch-up with `weaver load Lakehouse/Landing --stale` is therefore a different case from the data-only sequence above.
+In the runs above, only the source files changed, so Load ran without another Build. When you edit a Folder or Table file itself, Check and Build install the new version and reset that object's Load state and bookmark to the initial timestamp, so the next Load reads all available history. Catching up after a Build uses `weaver load Lakehouse/Landing --stale`.
 
-With a working mutable source, [Shortcuts and existing data](shortcuts.md) explains how to choose a managed logical source or an external physical boundary. For shared run state and recovery, continue to [Catalogue and Health](../estate/catalogue-and-health/index.md) and [Recover failed work](../estate/recovery/index.md).
+For more on how Shortcuts connect to managed or external data, see [Shortcuts and existing data](shortcuts.md). To inspect recorded state and recover from failures, continue to [Catalogue and Health](../estate/catalogue-and-health/index.md) and [Recover failed work](../estate/recovery/index.md).
 
-[Incremental loading](../reference/incremental-loading.md) covers source change evidence and other source types. [Load behaviour](../reference/operation-behaviour/load.md), [Python authored objects](../reference/python/objects.md) and [Row auditing and operational history](../estate/catalogue-and-health/row-auditing.md) own exact processing and inspection rules.
+See [Incremental loading](../reference/incremental-loading.md) for other source patterns, and [Load behaviour](../reference/operation-behaviour/load.md), [Python authored objects](../reference/python/objects.md) and [Row auditing and operational history](../estate/catalogue-and-health/row-auditing.md) for the detailed rules.

@@ -245,24 +245,24 @@ FROM Parcel.LakehouseCurrentStatus
 ORDER BY [Parcel ID];
 ```
 
-Expect P-1001 / In transit / Central and P-1002 / Delivered / South. `Parcel.CurrentStatus` still reads Operations’s independent seeded StatusEvent Table. `Parcel.LakehouseCurrentStatus` reads Landing’s managed data. Their names keep those meanings separate.
+You should see `P-1001` (`In transit`, `Central`) and `P-1002` (`Delivered`, `South`). `Parcel.CurrentStatus` continues reading Operations' `StatusEvent` Table while `Parcel.LakehouseCurrentStatus` reads Landing's data.
 
-The source identity in `shortcuts.yml` stays unchanged when [workspace mappings](../environments/index.md) choose different physical destinations.
+The source identity in `shortcuts.yml` stays the same even when [workspace mappings](../environments/index.md) point to different physical items.
 
-## Order selected work, not every related item
+## Ordering stays within selected items { #order-selected-work-not-every-related-item }
 
-Python imports and supported Warehouse SQL references normally supply document dependencies without a second authored graph. An explicit `Dependencies` declaration replaces inference, including an empty list. Spark SQL data documents still require that field explicitly. Items can read one another; [data cycles](../across-catalogues.md#cycles) are ordered deterministically, while physical mutation actions must remain free of circular waits.
+Python imports and supported Warehouse SQL references supply dependencies automatically. An explicit `Dependencies` field overrides inference (including `Dependencies: []`), and Spark SQL Tables and Views always require `Dependencies` explicitly. Items can read from each other — [data cycles](../across-catalogues.md#cycles) are ordered deterministically during Load, while physical Build actions must remain acyclic.
 
-For a connection with loadable work on both sides, an item-wide Load that selects both logical items can order their work together. Weaver places selected producers before consumers and inserts supported OneLake-publication and SQL-endpoint readiness barriers where the installed cross-engine path requires them. The Shortcut View has no separate Load, but its consuming LakehouseCurrentStatus Table does. Selecting both Landing and Operations includes that cross-item work in the same run.
+When you run an item-wide Load across both `Landing` and `Operations`, Weaver loads producers before consumers and automatically waits for OneLake publication and SQL endpoint readiness between engines. The Shortcut View has no Load step of its own, while its consuming `LakehouseCurrentStatus` Table does.
 
-Dependencies never add an unnamed item. Build changes affected descendants only inside selected items; item-wide Load orders only its selected work. Plain `--name` Load is an operator override without inferred dependency ordering or readiness barriers. [Run part of an estate](../selective-runs/index.md) shows how deliberate ancestor/descendant expansion restores ordering within the requested boundary.
+Dependencies never pull in items you did not select: Build rebuilds affected descendants only inside selected items, and Load runs only within selected items. Plain `--name` Load runs just the matching objects without adding upstream or downstream dependencies; see [Run part of an estate](../selective-runs/index.md) for `--ancestors` and `--descendants`.
 
-A physical Shortcut or a directly qualified external relation is different: it identifies data outside this project’s ownership, not a managed producer that Weaver can Build or order. See [Shortcuts and existing data](../../lakehouse/shortcuts.md) for that boundary and [Dependencies](dependencies.md) for the complete reasoning.
+A physical Shortcut or a direct reference to an external table points to data Weaver does not manage, so it has no managed producer to build or order. See [Shortcuts and existing data](../../lakehouse/shortcuts.md) and [Dependencies](dependencies.md).
 
 ## Extend the same coordination to a model
 
-A semantic model’s `Weaver.Source` annotation can connect its Table to a managed source. Estate Load then places selected source work before model refresh, and Health can show a model behind its source. A linked Report depends on the model for deployment, but has no data Load or Test of its own.
+A semantic model's `Weaver.Source` annotation connects a model table to a managed Lakehouse or Warehouse source so estate Load refreshes the model after its upstream data loads and Health flags when the model falls behind. Linked Reports deploy after their model and have no Load or Test step of their own.
 
-Add `--semantic-model Parcel --example Parcel` with Initialise against this same folder to generate the independent inline model and Report plus separately named `ParcelLakehouse` and `ParcelWarehouse` models. Build source items before source-backed models, using an existing approved service connection. [Connect a managed Fabric source](../../semantic-models/managed-sources.md) explains the additional models; it never replaces the native Delivery partition.
+Run `weaver initialise --semantic-model Parcel --example Parcel` in this project folder. Because Landing and Operations already exist, Initialise generates the inline `Parcel` model and Report plus `ParcelLakehouse` and `ParcelWarehouse`, which read their `CurrentStatus` objects. Build data items first, then build the models (using an existing SQL connection in Fabric); see [Connect a managed Fabric source](../../semantic-models/managed-sources.md).
 
-Once the connections work, [map development and production](../environments/index.md) without changing those logical source identities. [How Weaver works](../../getting-started/how-weaver-works/index.md) follows the source into installed operations; [Design principles](../../getting-started/how-weaver-works/design-principles.md) explains the choices behind keeping native authoring and queryable state.
+Next, see [Workspace and environment mappings](../environments/index.md) to deploy the same project to development and production, [How Weaver works](../../getting-started/how-weaver-works/index.md) for the full lifecycle, or [Design principles](../../getting-started/how-weaver-works/design-principles.md).

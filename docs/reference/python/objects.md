@@ -1,8 +1,8 @@
 # Python authored objects
 
-These classes are the public Python surface for Lakehouse object modules and authored shortcut declarations. Import them from `weaver`; the separately documented [semantic extension modules](semantic-models.md) are additional supported imports, not a blanket public surface for all internal modules.
+These classes are the public Python API for Lakehouse object modules and authored shortcut declarations. Import them from `weaver` (the [semantic extension modules](semantic-models.md) are also public imports; other submodules are internal).
 
-Python object classes are not the YAML metadata, SQL document, or CLI forms of the same concepts. See [Weaver documents](../weaver-documents/overview.md) for the document model, [Lakehouse pipeline](../../lakehouse/python.md) for an end-to-end authoring path, and [Shortcuts](../../lakehouse/shortcuts.md) for shortcut target forms.
+See [Weaver documents](../weaver-documents/overview.md) for the document model, [Lakehouse pipeline](../../lakehouse/python.md) for an end-to-end authoring path, and [Shortcuts](../../lakehouse/shortcuts.md) for shortcut target forms.
 
 <!-- BEGIN GENERATED PYTHON -->
 
