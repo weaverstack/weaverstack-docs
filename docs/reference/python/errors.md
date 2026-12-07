@@ -45,9 +45,9 @@ Catching this class does not catch unrelated Python exceptions such as `KeyError
 CommandError(message: object, *, executor: str | None = None)
 ```
 
-Raised when an explicitly requested operation is invalid. Examples include incompatible operation arguments, an unresolved requested target, or a destructive plan that violates its preconditions.
+Raised when a requested operation is invalid — for example, incompatible arguments, an unresolved target, or a destructive plan whose preconditions are not met.
 
-Use this class when application control flow distinguishes a rejected request from other Weaver failures.
+Catch this class when you want to separate an invalid request from other Weaver failures.
 
 ## `ConfigError`
 
@@ -55,9 +55,9 @@ Use this class when application control flow distinguishes a rejected request fr
 ConfigError(message: object, *, executor: str | None = None)
 ```
 
-Raised when workspace configuration or supplied configuration-dependent values are invalid. This category covers configuration parsing and validation, not every missing runtime prerequisite.
+Raised when workspace configuration or configuration-dependent values are invalid. This covers configuration parsing and validation rather than missing runtime prerequisites.
 
-See [Workspaces and Environments](../../estate/environments/index.md) for the configuration boundary.
+See [Workspaces and Environments](../../estate/environments/index.md) for configuration details.
 
 ## `IdentityError`
 
@@ -77,7 +77,7 @@ ValidationError(
 )
 ```
 
-Raised when a validation cannot be evaluated by its direct validation interface or a comparison cannot be formed. The public `weaver.test` operation returns completed findings/invalid reports rather than providing a strict-mode parameter.
+Raised when a direct validation call cannot be evaluated or a comparison cannot be formed. `weaver.test` returns a report containing findings and invalid outcomes rather than raising on failed assertions.
 
 - `result` carries a failed-to-run validation result when one is available.
 

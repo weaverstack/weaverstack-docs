@@ -8,11 +8,11 @@ schema_type: TechArticle
 
 # Incremental loading
 
-Incremental processing is foundational, and it is easy to get wrong. [Principles of Data Engineering](https://principlesofdataengineering.org/) explains the correct way to handle incremental loads, in [Tracking changes](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/tracking-changes/) and [Responding to change](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/responding-to-change/). What follows is an extract of that approach, applied to Fabric.
+Incremental loading is easy to get subtly wrong. [Principles of Data Engineering](https://principlesofdataengineering.org/) covers the underlying design in [Tracking changes](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/tracking-changes/) and [Responding to change](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/responding-to-change/); this page applies that approach to Fabric.
 
-An incremental Table or Folder applies only the changes since its own last clean Load. Three things make that work, and this page takes you through each: a bookmark that records how far your consumer has processed, an audit datetime on every source row or file that records when it changed, and a return contract that turns those changes into target actions. [Incremental load via bookmarks](../lakehouse/incremental.md) builds the pipeline step by step over a Lakehouse Folder source, and [the Warehouse task](../warehouse/incremental.md) does the same over a Warehouse source. [Load behaviour](operation-behaviour/load.md) owns selection, reload and failure outcomes.
+An incremental Table or Folder applies only the changes since its own last clean Load. Three pieces make that work: a bookmark recording how far the consumer has caught up, an audit datetime on each source row or file recording when it changed, and a return contract that turns those changes into target inserts, updates and deletes. For worked examples, see [Lakehouse incremental load](../lakehouse/incremental.md) and [Warehouse incremental load](../warehouse/incremental.md). See [Load behaviour](operation-behaviour/load.md) for selection, reload and failure rules.
 
-Incremental loading and [incremental Build selection](../estate/selective-runs/build-selection.md) answer different questions. Build selection decides which definitions Weaver installs, while incremental loading decides which source changes an installed Table or Folder applies. When only the source data changes, you load again without building:
+Incremental loading is separate from [incremental Build selection](../estate/selective-runs/build-selection.md): Build decides which definitions to install, while incremental loading decides which source data changes an installed Table or Folder applies. When only source data changes, run Load without rebuilding:
 
 ```text
 initial Build + first Load
@@ -41,7 +41,7 @@ That works until the target's data stops mirroring the source's changes, which i
 
 A bookmark records progress instead of inferring it from the data. Weaver keeps one for each of your consumers, sets it to the instant before a Load began, and advances it only when that Load completes cleanly, including a Load that found nothing. A change that lands while the Load is running is read again by the next Load rather than missed, and because Weaver compares what it reads with the target and applies only genuine inserts and updates, reading a change twice does not duplicate it.
 
-## The correct way: a bookmark and an audit datetime, kept in step
+## Bookmarks and audit datetimes, kept in step { #the-correct-way-a-bookmark-and-an-audit-datetime-kept-in-step }
 
 To load incrementally you need two pieces of state, and they have to come from the same pipeline rather than be inferred from each other:
 
@@ -73,14 +73,14 @@ Your incremental Table returns candidate rows to insert or update and, when need
 
 | Return value | Meaning |
 | --- | --- |
-| `staging` | Insert or update candidates, with no delete claim. |
+| `staging` | Insert or update candidates, with no deletes. |
 | `(staging, deletes)` | Insert or update candidates and explicit delete keys. |
 | `None` | No candidates and no deletes. The load succeeds as a no-op. |
 | `(None, deletes)` | Deletion-only work. Weaver supplies an empty staging frame with the target shape. |
 
-`staging` holds every declared business column and `deletes` holds the declared primary-key columns, so an incremental Table requires a primary key. In SQL you express the same contract as result sets: the first supplies the candidates and an optional second supplies delete keys. An incremental Folder may return `(staging_folder, files_to_delete)`. [Table](weaver-documents/table.md#body-and-return-contract), [Folder](weaver-documents/folder.md) and [Python authored objects](python/objects.md) own the accepted forms.
+`staging` holds every declared business column and `deletes` holds the declared primary-key columns, so an incremental Table requires a primary key. In SQL you express the same contract as result sets: the first supplies the candidates and an optional second supplies delete keys. An incremental Folder may return `(staging_folder, files_to_delete)`. See [Table](weaver-documents/table.md#body-and-return-contract), [Folder](weaver-documents/folder.md) and [Python authored objects](python/objects.md) for all accepted forms.
 
-A source operation does not have to become the same target operation. After filters, joins or aggregation, a source update can produce a target delete, for example when a parcel's `Status` changes to `Cancelled` and your query returns its key as a delete claim. Your target query decides which target keys to delete, whether the evidence is a CDC tombstone, a cancellation, a deleted file, an API status or any other source it can read.
+A source operation does not have to become the same target operation. After filters, joins or aggregation, a source update can produce a target delete, for example when a parcel's `Status` changes to `Cancelled` and your query returns its key to delete. Your target query decides which target keys to delete, whether the evidence is a CDC tombstone, a cancellation, a deleted file, an API status or any other source it can read.
 
 
 ## Bookmark
@@ -124,7 +124,7 @@ Your bookmark says where your consumer stopped. Which incoming data changed afte
 | --- | --- | --- |
 | Weaver Folder | Weaver managed | `files_since()` and `deleted_since()`, compared with your bookmark. |
 | Weaver Table | Weaver managed | The audit datetime Weaver sets on each row, `[Row update datetime]` in a Warehouse and `row_update_datetime` in a Lakehouse, compared with your bookmark. |
-| Incoming source | Unmanaged | Depends on the source. The most sophisticated set-up uses polling tables. |
+| Incoming source | Unmanaged | Depends on the source; polling tables are a common pattern. |
 
 If the data already loads through a Weaver pipeline, Weaver knows exactly what changed in every Folder and Table it manages, so you can load incrementally at every stage of the pipeline, as the worked example below does.
 
@@ -408,4 +408,4 @@ Run the same Load again without changing the source. The Folder reports no chang
 
 In both stages you left the declarations as they were, each Load saw only the window since the previous Load's boundary, and each consumer's bookmark moved independently of the others'.
 
-[Load behaviour](operation-behaviour/load.md) owns exact bookmark, reload and selection rules. [Row auditing and operational history](../estate/catalogue-and-health/row-auditing.md) explains where current state and Load activity are recorded.
+See [Load behaviour](operation-behaviour/load.md) for the exact bookmark, reload and selection rules, and [Row auditing and operational history](../estate/catalogue-and-health/row-auditing.md) for where current state and Load activity are recorded.

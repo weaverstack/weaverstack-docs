@@ -1,14 +1,14 @@
 # Development and production Reports
 
-Development and production copies of a Report need different service bindings, not different native definitions. The selected workspace configuration changes the model and Report's physical names and the Report's deployed model binding; their logical names and authored files stay the same.
+Development and production copies of a Report use the same project files with different workspace configurations. Changing the configuration switches the physical model and Report names and updates the Report's deployed model binding without editing its PBIR files.
 
-This example starts with the linked pair from [Deploy a native Report](deploy.md) in the same `parcel` project, including any existing model overlays and source bindings. That page generates and deploys the pair for direct entrants. The two configurations below change destinations without changing the model's content.
+This page builds on the linked model and Report from [Deploy a native Report](deploy.md) (follow that page first if you are starting here). The two configurations below deploy that same pair to separate workspaces.
 
 ## Select the two destinations
 
-The two configurations below describe an inline-model project in two existing disposable workspaces; neither destination needs a source workload. An estate with Lakehouse or Warehouse items also needs its working catalogue, runtime and source bindings. In that case, a copy of the working configuration provides the starting point, with only the intended destinations changed.
+The configurations below are for a standalone Power BI project in two disposable workspaces, with no Lakehouse or Warehouse. If your project also manages Fabric data items, copy your existing working configuration and update its workspace, catalogue, runtime and target names instead.
 
-Create `workspace-development.yml` and `workspace-production.yml` as shown below for the inline project. If these files already exist from the [estate pages](../estate/environments/index.md), add the two targets to each instead of replacing the files. Use disposable workspaces: the production label here illustrates a destination mapping, not a live release.
+Create `workspace-development.yml` and `workspace-production.yml` as shown below (or add the two `targets` entries if you already have these files from the [estate pages](../estate/environments/index.md)). Use disposable workspaces for both — the `Production` name here is just a second test workspace.
 
 ```yaml title="workspace-development.yml"
 workspace: Parcel Development
@@ -24,11 +24,11 @@ targets:
   Report/Parcel: Parcel_Report_Production
 ```
 
-`SemanticModel/Parcel` and `Report/Parcel` remain the logical items in both files. The Report's native `definition.pbir` still contains the [same `byPath`](deploy.md#start-with-the-linked-pair) to `../Parcel.SemanticModel`.
+`SemanticModel/Parcel` and `Report/Parcel` stay the same logical names in both files, and the Report's `definition.pbir` keeps its [`byPath`](deploy.md#start-with-the-linked-pair) link to `../Parcel.SemanticModel`.
 
 ## Build and check each binding
 
-Use an identity with model/Report create or update and readback rights in each workspace. Build updates existing selected items, so choose names you own.
+Your account needs permission to create, update and read back models and Reports in both workspaces. Because Build updates existing items with matching names, pick item names that do not collide with anything else in those workspaces.
 
 ```bash
 weaver check
@@ -185,12 +185,12 @@ Load summary
 </figure>
 <!-- /cli-capture -->
 
-Each model returns Delivery Count = 2, and each Report's card shows **2**. Those observations establish that the refreshed data reaches the Report, separately from Build's definition and binding checks. There is no Report Load or Test.
+Each model returns `Delivery Count = 2`, and each Report card shows **2**, confirming that the refreshed data reaches the Report. (Reports have no Load or Test step of their own.)
 
-An unrelated authored `byConnection` with no local model association stays as authored. Weaver does not reverse-map that external connection to a development or production model. The linked-pair behaviour above applies to the local association; [Report binding rules](../reference/power-bi/requirements-and-compatibility.md#report-binding) also describe same-name model precedence and the catalogue-backed Report-only case.
+An unrelated `byConnection` pointing to an external model stays untouched — Weaver does not rewrite external connections into development or production mappings. See [Report binding rules](../reference/power-bi/requirements-and-compatibility.md#report-binding) for same-name model precedence and catalogue-backed Report-only builds.
 
-The Report now follows its model into each workspace without a source edit. When you also need to move its Lakehouse or Warehouse sources, use [workspace and environment mappings](../estate/environments/index.md) for the whole project. Destination names alone do not change source expressions or credentials. For changes to the model itself, return to [native TMDL and overlays](../semantic-models/native-tmdl.md).
+The Report now follows its model into each workspace without editing the source files. When you also need to move Lakehouse or Warehouse sources between environments, see [workspace and environment mappings](../estate/environments/index.md) (changing destination names alone does not change source expressions or credentials). To work on the model definition itself, return to [Deploy a native model](../semantic-models/native-tmdl.md).
 
-## Remove only the example items
+## Clean up { #remove-only-the-example-items }
 
 When you are done, delete the example Reports and models from both workspaces.

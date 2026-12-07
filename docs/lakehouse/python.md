@@ -411,8 +411,8 @@ The result should contain the three rows in `EVENTS`. The managed file is `Files
 
 ## What Weaver handled
 
-The Folder staged the file, and Weaver published it under `Files/Parcel/Events`. The Python import supplied the Folder → Table dependency, so Load ran the file work first. Build installed the Table and its code; Load applied the three rows and recorded the result. `Lineage` remains a description, not another dependency declaration.
+The Folder staged the file and Weaver published it under `Files/Parcel/Events`. Your Python import created the Folder → Table dependency, so Load ran the Folder first. Build installed the Table and its code, and Load applied the three rows and recorded the result. (`Lineage` is descriptive only and does not affect load order.)
 
-You now have the event history in a Table. The [Spark SQL CurrentStatus Table](spark-sql.md) answers the next question: where is each parcel now? The next page explains that generated transformation in the same project, alongside the Python Event and its Folder.
+You now have the event history in a Delta Table. Next, [Working with Spark SQL](spark-sql.md) walks through the `CurrentStatus` Table that Initialise already generated in the same project.
 
-Edits to either declaration take effect after Check and Build; `weaver load Lakehouse/Landing --stale` then catches up the changed installed work. Changing the `EVENTS` constant is a code change, not an external data-only incremental run. [Incremental load via bookmarks](incremental.md) supplies that later variation. Exact authored forms are in [Folder](../reference/weaver-documents/folder.md) and [Table](../reference/weaver-documents/table.md).
+Whenever you edit either file, run Check and Build to install the change, then `weaver load Lakehouse/Landing --stale` to rerun what changed. Because `EVENTS` is hardcoded in Python, editing it requires a Build; for an external source that changes between runs without rebuilding, see [Incremental load via bookmarks](incremental.md). For the full document syntax, see [Folder](../reference/weaver-documents/folder.md) and [Table](../reference/weaver-documents/table.md).

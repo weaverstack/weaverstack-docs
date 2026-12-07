@@ -16,14 +16,14 @@ For a project with Fabric Lakehouses and Warehouses, a Fabric Warehouse serves a
 
 The Catalogue records installed definitions, dependencies, Load and refresh results, validations and operational state. This enables coordinated execution, recorded testing and Health across the managed estate.
 
-### Start where you are
+### Switching modes later { #start-where-you-are }
 
-Both modes use the same Weaver package and native Power BI project files. A project can start with Power BI alone and later gain a Catalogue and managed data sources without replacing its existing model and Report definitions.
+Both modes use the same Weaver package and native Power BI project files. You can start with Power BI alone and add a Catalogue and managed data sources later without replacing your existing model and Report definitions.
 
-The distinction is whether a Catalogue is configured, not which licence you hold. See [requirements and the detailed mode matrix](../reference/power-bi/requirements-and-compatibility.md#mode-matrix) for service, licensing and capability boundaries.
+The mode depends on whether a Catalogue is configured, not which licence you hold. See [requirements and the detailed mode matrix](../reference/power-bi/requirements-and-compatibility.md#mode-matrix) for service, licensing and capability details.
 
-[Deploy a native model](native-tmdl.md), then add one overlay to hide relationship foreign keys. If the convention belongs on several models, [share it as policy](shared-policy.md) instead of repeating it.
+Start by [deploying a native model](native-tmdl.md) and adding an overlay to hide foreign keys. To reuse a convention across several models, move it into a [shared policy](shared-policy.md).
 
-[Connect a managed Fabric source](managed-sources.md) when the model needs Warehouse or Lakehouse data; [validate the model](validation.md) when a successful refresh is not enough to establish the right number.
+When a model needs Warehouse or Lakehouse data, see [Connect a managed Fabric source](managed-sources.md). To check measure results beyond a passing refresh, see [Validate a semantic model](validation.md).
 
-Go further with [custom annotations](custom-annotations.md), [model variants](composition.md) or [authoring directly from TMDL](from-tmdl.md). [Reports](../reports/index.md) covers their native deployment and bindings.
+For more specialised patterns, see [custom annotations](custom-annotations.md), [model variants](composition.md) and [authoring directly from TMDL](from-tmdl.md). [Reports](../reports/index.md) covers native Report deployment and bindings.

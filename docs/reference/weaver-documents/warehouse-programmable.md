@@ -1,6 +1,6 @@
 # Warehouse programmable
 
-A Warehouse programmable is an authored stored procedure managed by Build. No other programmable kind is accepted on this authoring surface.
+A Warehouse programmable is an authored stored procedure managed by Build; other programmable kinds are not supported.
 
 ## Location and identity
 
@@ -38,6 +38,6 @@ Path: `Warehouse/Reporting/programmables/Parcel.RefreshSummary.sql`.
 
 - **Check** validates location, suffix, filename shape, UTF-8 text, the single `CREATE OR ALTER PROCEDURE` declaration, name agreement and reserved schema.
 - **Build** creates a new procedure, replaces one whose source changed, leaves an unchanged one alone and drops a removed managed procedure. It is installed as managed Warehouse structure with role `Programmable`.
-- **Load** and **Test** do not invoke authored programmables. Their callers execute them outside Weaver's Load/Test scheduler.
+- **Load** and **Test** do not invoke authored programmables. Callers run them outside Weaver's Load and Test scheduler.
 
 `_.Registry` records the procedure identity, physical type `Stored procedure`, role `Programmable`, source signature and Build publication state. There is no separate programmable dictionary, Load status, Test status or Weaver-managed result column for its body.

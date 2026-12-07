@@ -526,13 +526,11 @@ Plan
 </figure>
 <!-- /cli-capture -->
 
-This selects Events, Daily and Summary in Operations, then DashboardInput in Reporting. It still omits RawEvents and Depot. Keep both current before that run. A Lakehouse-to-Warehouse equivalent may also need OneLake publication and SQL endpoint readiness; these are ordered by the supported installed graph, not replaced with an arbitrary delay.
+This selects `Events`, `Daily` and `Summary` in Operations, then `DashboardInput` in Reporting, while skipping `RawEvents` and `Depot`. For Lakehouse-to-Warehouse flows, Weaver also inserts the OneLake publication and SQL endpoint readiness waits in the dependency graph automatically.
 
 ## 7. Match several names and diagnose a refusal
 
-Repeat `--name` to take the union of matching seeds. Every supplied pattern must match at least one loadable object inside the requested scope:
-
-The first selects Events and Depot, then Daily, which waits for both, and Summary. The second is a no-match error, not an empty successful run, and lists the installed names:
+Repeat `--name` to select the union of matching seeds. Every pattern must match at least one loadable object inside the requested scope. In the two commands below, the first selects `Events` and `Depot` plus their downstream `Daily` and `Summary`; the second fails with an error listing the installed names instead of succeeding silently:
 
 ```bash
 weaver load Warehouse/Operations --name 'Parcel[.]Events' --name 'Reference[.]Depot' --descendants --dry-run --workspace-config workspace-development.yml
@@ -560,27 +558,24 @@ Targets
 </figure>
 <!-- /cli-capture -->
 
-Check installed spelling and item scope. `Parcel.Events` leaves its dot as a regex wildcard; `[.]` expresses the literal identity.
+Check the spelling and item scope — remember that `.` in a regex matches any character, so use `[.]` for a literal dot.
 
-Lakehouse identities can include `Tables/` or `Files/`. A bare identity can be ambiguous when both areas contain it. Use an area-qualified name, for example:
+Lakehouse names can include `Tables/` or `Files/` to disambiguate a Table and Folder with the same name:
 
 ```bash
 weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
-This selects Landing in the same project and development configuration used at the start of this page.
-
-
 </details>
 
 ## Choose the right kind of rerun {#8-choose-the-right-kind-of-rerun}
 
-- Ordinary item-wide Load runs the installed item graph.
-- `--stale` selects non-Green work by Load health. It does not refresh every omitted Green prerequisite. `--as-of` supplies its freshness cutoff and requires `--stale`.
-- `--reload` **empties reached selected tables and resets their bookmarks/progress before loading them**. Expansion can enlarge that destructive scope. Preview first; the old data is not automatically restored after failure. Reload is not supported for Folders, and cannot be combined with stale selection.
-- `--fault-tolerant` changes continuation and reject policy, not the item boundary or source definitions. Read the [failure boundary](../../reference/operation-behaviour/load.md) before using partial output.
+- **Item-wide Load** runs the whole installed dependency graph for the named items.
+- **`--stale`** selects objects whose Load health is not Green without refreshing Green upstreams. `--as-of` sets its freshness cutoff (and requires `--stale`).
+- **`--reload`** **empties each reached selected Table and resets its bookmark before loading it**. Adding `--ancestors` or `--descendants` widens that destructive scope, so preview first; failed reloads do not restore previous rows. Folders cannot be reloaded, and `--reload` cannot be combined with `--stale`.
+- **`--fault-tolerant`** lets independent branches continue and publishes valid rows alongside rejects without changing item scope. See [Load behaviour](../../reference/operation-behaviour/load.md) before relying on partial output.
 
-Ancestors and descendants are Load options, not Build or Test options. Catalogue-free semantic-model refresh does not provide installed-graph name, stale, reload or recursive selection; name the model to refresh instead.
+`--ancestors` and `--descendants` apply to Load only (not Build or Test). Catalogue-free semantic-model refreshes do not support `--name`, `--stale`, `--reload` or graph expansion — name the model directly instead.
 
 ## Related tasks
 

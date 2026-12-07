@@ -11,13 +11,15 @@ Use Reference to look up current public interfaces, exact representations and op
 | Semantic models | [Native layout](power-bi/project-layout.md#model-discovery-and-identity), [TMDL merging](power-bi/tmdl.md), [annotations](power-bi/annotations.md), [extension API](python/semantic-models.md) and [DAX validations](power-bi/validations.md). |
 | Reports | [Discovery and local model association](power-bi/project-layout.md#report-discovery-and-association), [deployment binding](power-bi/requirements-and-compatibility.md#report-binding) and [target mappings](configuration-files/workspace-config.md#targets). |
 
-For Lakehouse and Warehouse validation declarations, use [Test](weaver-documents/test.md), [Assumption](weaver-documents/assumption.md) and [Python validation objects](python/validation.md). [Test behaviour](operation-behaviour/test.md) distinguishes installed definitions and recorded results from source/file execution. Reports have no Load or Test; refresh and validate their semantic model.
+For Lakehouse and Warehouse validations, see [Test](weaver-documents/test.md), [Assumption](weaver-documents/assumption.md), [Python validation objects](python/validation.md) and [Test behaviour](operation-behaviour/test.md). Reports have no Load or Test step; refresh and validate their semantic model instead.
 
 ## Look up a shared operation
 
-[Selection and identity](operation-behaviour/shared-selection-and-identity.md) defines item and document names. [Load selection](operation-behaviour/load.md#selection) defines whole-name regular expressions and ancestor/descendant expansion; [reload](operation-behaviour/load.md#reload) defines the destructive scope. [Workspace execution settings](configuration-files/workspace-config.md#execution) defines resource ceilings alongside the invocation caps in [Build](cli/build.md), [Load](cli/load.md) and [Test](cli/test.md).
-
-[Model source mappings and connections](power-bi/requirements-and-compatibility.md#source-mapping-and-connections) are distinct from destination names and credentials. [Build behaviour](operation-behaviour/build.md#inputs-and-selection) defines the separate source-item and model/Report Build calls. For recorded estate evidence, use [Health behaviour](operation-behaviour/health.md) and the [catalogue schema](catalogue-schema.md).
+- [Selection and identity](operation-behaviour/shared-selection-and-identity.md) — item and document naming rules.
+- [Load selection](operation-behaviour/load.md#selection) and [reload](operation-behaviour/load.md#reload) — `--name` regexes, `--ancestors`/`--descendants` and `--reload`.
+- [Workspace execution settings](configuration-files/workspace-config.md#execution) — resource concurrency defaults, alongside `--concurrency` in [Build](cli/build.md), [Load](cli/load.md) and [Test](cli/test.md).
+- [Build behaviour](operation-behaviour/build.md#inputs-and-selection) and [Model source mappings](power-bi/requirements-and-compatibility.md#source-mapping-and-connections) — source-item vs. model/Report builds and connection binding.
+- [Health behaviour](operation-behaviour/health.md) and [Catalogue schema](catalogue-schema.md) — how state is assessed and stored.
 
 ## Complete reference areas
 
@@ -30,16 +32,16 @@ For Lakehouse and Warehouse validation declarations, use [Test](weaver-documents
 | [Python API](python/index.md) | Public exports, call shapes and result types. |
 | [CLI](cli.md) | Commands, options and shared CLI behaviour. |
 | [Configuration files](configuration-files/index.md) | Workspace, workflow and Fabric Environment definitions. |
-| [Operation behaviour](operation-behaviour/index.md) | Selection, state changes, outcomes and failure boundaries. |
-| [Incremental loading](incremental-loading.md) | The return contract, the consumer bookmark and source change evidence. |
+| [Operation behaviour](operation-behaviour/index.md) | Selection, state changes, outcomes and failure rules. |
+| [Incremental loading](incremental-loading.md) | The return contract, the consumer bookmark and source change tracking. |
 | [Reading the catalogue](catalogue-tour.md) | The catalogue tables grouped by the question each answers. |
 | [Catalogue schema](catalogue-schema.md) | Public `_` tables, columns, types and keys. |
 | [Build bundle format](build-bundle-format.md) | Manifest, payload and destination-bound installation handoff. |
 
-For options in an installed CLI version, run:
+For options in your installed CLI version, run:
 
 ```bash
 weaver <command> --help
 ```
 
-These pages record current formats where no separate compatibility policy exists. They do not make every machine shape or stored column a stable cross-version contract.
+Unless a page specifies an explicit format version, JSON shapes and catalogue columns document the current release and may change between versions.

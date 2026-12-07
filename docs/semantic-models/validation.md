@@ -10,16 +10,14 @@ With a Catalogue, Build can install authored validations. Installed Test runs re
 
 ## Choose the model you are checking
 
-- **ParcelWarehouse already reads the managed Warehouse:** [Compare DAX with source SQL](#compare-dax-with-source-sql) starts from that loaded source and model, with no inline-data setup or new provisioning.
-- **You are checking the native inline Parcel model:** [the DAX Assumption](#start-from-the-model-you-already-deployed) extends that existing model without changing its overlay.
+- **If `ParcelWarehouse` already reads the managed Warehouse:** jump to [Compare DAX with source SQL](#compare-dax-with-source-sql).
+- **If you are checking the inline `Parcel` model:** start with [the DAX Assumption](#start-from-the-model-you-already-deployed) below.
 
 ## Start from the model you already deployed
 
-The Assumption starts with the [native model](native-tmdl.md): Parcel has inline Import data, Delivery Count evaluates to 2, and its same-name overlay hides the relationship foreign key. One DAX file adds the check; the overlay and workspace configuration stay unchanged, with no new project or deployment setup.
+This Assumption builds on the deployed [native Parcel model](native-tmdl.md) (follow that page first if you are starting here). Adding one DAX file checks the model without changing its overlay or workspace configuration.
 
-For direct entry, the [native Parcel example](native-tmdl.md#before-you-start) provides the deployed model for the Assumption below.
-
-DAX queries need model Read and Build permissions and an identity permitted by the tenant’s Execute Queries setting. Reconciliation also needs SELECT access to the Warehouse source. Use existing permissions; do not change tenant settings for this exercise.
+DAX queries require model Read and Build permissions, and your account must be allowed to use the tenant's Execute Queries setting. Reconciliation also needs `SELECT` access on the Warehouse source.
 
 ## 1. Add the DAX Assumption
 
@@ -33,7 +31,7 @@ Description: The delivery count is positive.
 EVALUATE FILTER(ROW("DeliveryCount", [Delivery Count]), [DeliveryCount] <= 0)
 ```
 
-The filename, metadata ID and `assumptions` directory agree. `Parcel` in the directory is the logical model name, whatever the physical model is called in a given workspace. An Assumption returns violating rows; zero rows passes. [DAX validation reference](../reference/power-bi/validations.md) owns the complete metadata rules.
+The filename, `Assumption ID` and `assumptions/` directory match each other. `Parcel` in the path is the logical model name, regardless of what the physical model is called in a given workspace. An Assumption returns rows that break the rule and passes when it returns none. See the [DAX validation reference](../reference/power-bi/validations.md) for the full metadata syntax.
 
 ## 2. Run the authored query
 
@@ -151,7 +149,7 @@ Test summary
 
 The Assumption passed again, and the overlay is back as it was, including its foreign-key rule.
 
-`--file` explicitly selects source/file mode even when the configuration contains a catalogue. `--source .` identifies the project; it does not force file mode by itself. Without a configured catalogue, `--source .` alone uses source mode. Source/file mode records no installed `_.TestStatus` or Test history. Repeat `--file` for paths/directories/globs and `--name` for case-insensitive whole-validation regex seeds; each supplied name pattern must match.
+`--file` explicitly runs in file mode even when a catalogue is configured. `--source .` only tells Weaver where the project lives; without a catalogue, `--source .` runs in file mode automatically. File mode does not write to `_.TestStatus` or Test history. You can repeat `--file` with file paths, directories or globs, and repeat `--name` with case-insensitive regular expressions matching full validation names (each `--name` pattern must match at least one validation).
 
 To install this Assumption in a catalogue-backed project, Build the model, then run Test without `--file`. Installed mode reads the validation definition Build recorded in the catalogue and records its result for Health; an edited local DAX file changes nothing until the next Build.
 
@@ -332,10 +330,10 @@ The expected row (`ParcelCount` 2, from SQL) is missing and the actual row (3, f
 mv ParcelWarehouse.tmdl.saved PowerBI/Parcel/ParcelWarehouse.tmdl
 ```
 
-This edits the additional model’s measure, not Warehouse data or the native Parcel model. Access or query errors make the validation `invalid`, not a discrepancy; installed `_.TestStatus` records them as `Error`.
+This edits only `ParcelWarehouse`'s measure. Note that permission or query errors mark the validation `invalid` (and record `Error` in `_.TestStatus`) rather than reporting a row mismatch.
 
 </details>
 
 ## Read the estate result
 
-In a catalogue-backed project, `weaver test` without item selectors runs installed Lakehouse, Warehouse and model validations. [Run and inspect the estate](../estate/operate/index.md) combines those outcomes with source loads and model refreshes. Exact diagnostics and recording boundaries belong in [Test behaviour](../reference/operation-behaviour/test.md).
+In a catalogue-backed project, `weaver test` without item selectors runs all installed Lakehouse, Warehouse and semantic-model validations. See [Run and inspect the estate](../estate/operate/index.md) to combine those checks with loads and refreshes, and [Test behaviour](../reference/operation-behaviour/test.md) for the exact diagnostic and recording rules.

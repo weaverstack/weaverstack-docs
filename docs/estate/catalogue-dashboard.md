@@ -156,7 +156,7 @@ weaver catalogue-dashboard export --path dashboard-pages --workspace-config work
 
 The folder receives one file per page, named by the page, and `index.html`, the Workspaces page. A bar of links at the top of each page opens the others. The data is the deployed model's as it is when you export, with no Filters pane selection. Each page is joined outside Power BI, so it is not limited to the 2 million characters one measure returns. `--name` defaults to `catalogue_dashboard:`.
 
-`--path` is a writable local folder or a OneLake `abfss://` location where the running identity can write. A file retained only in a Lakehouse still requires access to that storage; exporting it does not make an unavailable Lakehouse accessible. The export runs from a desktop or in a Fabric notebook, so a scheduled notebook can keep a copy in a Lakehouse:
+`--path` is a writable local folder or a OneLake `abfss://` location where the running identity can write. The export runs from a desktop or in a Fabric notebook, so a scheduled notebook can keep an up-to-date snapshot in a Lakehouse:
 
 ```python
 import weaver
@@ -203,13 +203,9 @@ The chooser picks what a page draws from the data it holds. To reduce the data i
 
 ### Workspaces
 
-Which items depend on Operations? In the Parcel Dashboard, set **Show** to items and select **Operations**. Read the connected-item list to distinguish what supplies Operations from what reads it. Select a connected item's node, then choose that item on **Orchestration** to inspect the objects it reads and their last outcomes. If Operations has no downstream item yet, select Landing and follow its connection to Operations from the connected-items task.
-
-Open **Health** for the selected item to see which recorded loads or validations need attention. If its source loaded after its last successful run, check the resulting stale finding before choosing what to rerun. Use `weaver health` when you also need physical inventory or borrowed-source state.
-
 The network shows the workspaces and items the catalogues describe, with what each supplies to and receives from the others. **Show** switches between workspaces and items; with one workspace, the page starts with its items. A dependency is one object reading another directly, and a shortcut is the dependency rather than whatever reads through it. Dependencies inside one item are left out, and an item that two catalogues record counts once.
 
-The tiles count workspaces, items and the dependencies between them. Select a workspace or item to list its items or the items it is connected to, with the dependencies in and out and each item's load state. Workspaces or items that read from one another, directly or through others, are listed as loops. Load state here is each item's last loads and validations, not a Health assessment.
+The tiles count workspaces, items and the dependencies between them. Select a workspace or item to list its items or the items it is connected to, with the dependencies in and out and each item's load state. Workspaces or items that read from one another, directly or through others, are listed as loops. Load state here is each item's last loads and validations, not a full `weaver health` assessment (use `weaver health` when you also need physical inventory or borrowed-source state).
 
 <div class="dashboard-demo"><iframe src="../../assets/catalogue-dashboard/workspaces.html" title="Catalogue Dashboard demo: Workspaces" loading="lazy"></iframe></div>
 <p class="dashboard-demo-open" markdown>[Open the Workspaces page full size](../assets/catalogue-dashboard/workspaces.html){ target="_blank" }</p>
@@ -242,7 +238,7 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 
 ### Performance
 
-Did the run finish in time. Each workflow is one vertical bar in a column for its day, from the time it started at the bottom to the time it finished at the top, with the time of day up the side in the page's time zone. The bar is drawn in blue for the Load part and violet for the Test part, and outlined in red when a record failed. Runs that overlap are never added together. Set a deadline, an hour of that zone, to see which runs ended after it.
+Shows whether runs finished on time. Each workflow is one vertical bar in a column for its day, from the time it started at the bottom to the time it finished at the top, with the time of day up the side in the page's time zone. The bar is drawn in blue for the Load part and violet for the Test part, and outlined in red when a record failed. Runs that overlap are never added together. Set a deadline, an hour of that zone, to see which runs ended after it.
 
 Choose a window of 24 hours, 7 days or 30 days, a task and the items. Select a run, in the chart or its table, to list its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
 

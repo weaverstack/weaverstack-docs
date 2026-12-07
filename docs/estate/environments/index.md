@@ -31,11 +31,11 @@ The logical Shortcut has no Load, but the additional Operations LakehouseCurrent
 
 Build reads `targets` and records settled physical bindings. Catalogue-backed Load, Test and Health use those recorded bindings. After editing `targets`, run Build to install the intended bindings; see [Build behaviour](../../reference/operation-behaviour/build.md) for existing-target and replacement rules.
 
-The exact filename `workspace-config.yml` is discovered only in the process’s current working directory. Other names, including the one above, require `--workspace-config`; filenames do not confer development or production semantics. See [Workspace configuration](../../reference/configuration-files/workspace-config.md) for all keys and precedence.
+Weaver automatically picks up `workspace-config.yml` only when it sits in your current working directory. Any other filename — such as `workspace-development.yml` — must be passed with `--workspace-config`; the filename itself has no special meaning to Weaver. See [Workspace configuration](../../reference/configuration-files/workspace-config.md) for all keys and precedence rules.
 
 ## Keep development and production bindings separate
 
-Use a second configuration to install that same Landing/Operations source in another workspace. For example:
+Use a second configuration file to deploy the same Landing and Operations project to another workspace:
 
 ```yaml title="workspace-production.yml"
 workspace: Parcel Production
@@ -46,19 +46,19 @@ targets:
   Warehouse/Operations: ParcelOperations
 ```
 
-Use existing compatible catalogue and item targets, and a matching published runtime in that destination. For this exercise, both workspaces should be disposable. Repeat the same commands with `--workspace-config workspace-production.yml`; the Shortcut still names `Lakehouse/Landing/Tables/Parcel.Event`, not the production Lakehouse's physical name. Keep `workspace-development.yml` selected for the following Health and development pages.
+Create existing catalogue and item targets plus a published Environment in that second workspace (use disposable workspaces for both while trying these examples). Re-run the same commands with `--workspace-config workspace-production.yml` — your logical Shortcut still refers to `Lakehouse/Landing/Tables/Parcel.Event` without naming the production Lakehouse directly. Use `workspace-development.yml` again for the Health and development guides that follow.
 
 ### A model and Report variation
 
-Add the native model and linked Report to this same working project. From its root:
+Add the native model and linked Report to the same project:
 
 ```bash
 weaver initialise --workspace "Parcel Development" --project-folder . --semantic-model Parcel --example Parcel
 ```
 
-The original pipelines remain in place. Parcel’s native model has inline sample data; the additional ParcelLakehouse and ParcelWarehouse models read their respective managed CurrentStatus sources. [Managed sources](../../semantic-models/managed-sources.md) explains their connection requirements.
+Initialise adds the inline `Parcel` model and Report alongside `ParcelLakehouse` and `ParcelWarehouse` (which read Landing's and Operations' `CurrentStatus` sources; see [Managed sources](../../semantic-models/managed-sources.md) for their connection setup).
 
-Initialise adds the targets to the default `workspace-config.yml`. Copy its new model/Report bindings into the existing development configuration, keeping all source, catalogue and runtime bindings:
+Initialise appends the new targets to `workspace-config.yml`. Copy those bindings into `workspace-development.yml`:
 
 ```yaml title="Add under targets in workspace-development.yml"
   SemanticModel/Parcel: Parcel
@@ -67,7 +67,7 @@ Initialise adds the targets to the default `workspace-config.yml`. Copy its new 
   SemanticModel/ParcelWarehouse: ParcelWarehouse
 ```
 
-Add the corresponding destinations to `workspace-production.yml`:
+And add the matching destinations to `workspace-production.yml`:
 
 ```yaml title="Add under targets in workspace-production.yml"
   SemanticModel/Parcel: Parcel_Production
@@ -76,9 +76,9 @@ Add the corresponding destinations to `workspace-production.yml`:
   SemanticModel/ParcelWarehouse: ParcelWarehouse_Production
 ```
 
-Use existing compatible catalogue and source targets in both disposable workspaces, and service permissions for the model/Report operations. The source-backed Import models need existing supported connections with SQL access. Weaver does not create credentials.
+Both workspaces need existing catalogue and data targets, Power BI item permissions, and an existing SQL cloud connection for the source-backed Import models (Weaver does not create credentials).
 
-Choose one configuration for the whole lifecycle:
+Run the lifecycle against `workspace-development.yml`, then repeat with `workspace-production.yml`:
 
 ```bash
 weaver check
@@ -89,22 +89,22 @@ weaver test --workspace-config workspace-development.yml
 weaver health --workspace-config workspace-development.yml
 ```
 
-Repeat with `workspace-production.yml` for that destination. Source-data and Power BI definitions use separate Builds. The inline model and linked Report do not depend on a source workload; the additional managed models participate in source Load ordering. Reports have no separate Load or Test.
+Data items and Power BI items run as separate Builds. The inline model and linked Report are independent of the data items, while `ParcelLakehouse` and `ParcelWarehouse` refresh after their upstream sources during Load. Reports have no Load or Test step.
 
 ## Keep destination names separate from native sources
 
-`targets` chooses where items deploy. `Weaver.Source` in an additional model identifies its logical managed source; Build resolves that source’s connector and metadata. Optional `data_sources` mappings can choose a different supported physical source without editing logical source declarations. These mappings do not rewrite arbitrary M or grant SQL access.
+`targets` chooses where items deploy. `Weaver.Source` declares a model's logical source so Build resolves its connector and metadata. Optional `data_sources` mappings let you override which physical source a logical reference reads without editing your TMDL files (they do not rewrite arbitrary M queries or grant SQL access).
 
-`--bind-data-sources` requests a supported existing matching connection. Explicit `--data-source` values can override configured source mappings. [Managed sources](../../semantic-models/managed-sources.md#1-configure-destination-and-source-separately) owns the declaration and connection procedure.
+`--bind-data-sources` binds to an existing matching connection in Fabric, and `--data-source` overrides configured mappings on the command line. See [Managed sources](../../semantic-models/managed-sources.md#1-configure-destination-and-source-separately) for the full setup.
 
-Check the source-backed models’ refreshes in each workspace. In service lineage view, the development Parcel Report must link to its development inline Parcel model; the production Report must link to Parcel_Production in the production workspace. The [Report environment task](../../reports/environments.md) shows this ordinary binding check. An unrelated authored `byConnection` remains authored instead of automatically switching destinations.
+After loading, check the refreshes and open **lineage view** in each workspace to verify that each Report points to the model in its own workspace (see [Development and production Reports](../../reports/environments.md)). Any unrelated `byConnection` pointing to an external model stays untouched.
 
 ## Apply the mapping to Lakehouses and runtime
 
-A Lakehouse target uses the same logical-to-physical mapping. For the existing [Landing → Operations connection](../connected-items/index.md), keep both bindings in its complete configuration; native project references still name `Lakehouse/Landing` rather than its physical development name.
+Lakehouse targets use the same logical-to-physical mapping, so your code keeps naming `Lakehouse/Landing` regardless of the physical name in each workspace.
 
-An `environment` binding selects an existing published Fabric Environment for Spark work. It does not create or publish that Environment. Desktop Lakehouse Build/Load/Test, including generated Spark SQL work, needs the matching hosted Weaver runtime; a Spark-backed Build checks compatibility before mutation even though it does not call authored `read()` methods. Pure Warehouse T-SQL and standalone Power BI avoid that Spark prerequisite. [Running Python in Fabric](../../lakehouse/runtime.md) owns publication and attached-notebook runtime setup.
+The `environment` key points Spark work to an existing published Fabric Environment (it does not create or publish one). Desktop Lakehouse Build, Load and Test (including Spark SQL) need a matching published Weaver Environment, and Build checks compatibility before making changes. Warehouse-only T-SQL and standalone Power BI work do not need Spark. See [Running Python in Fabric](../../lakehouse/runtime.md) for publishing Environments and running inside notebooks.
 
-A `mirror` binding selects a source catalogue, in this workspace or another, for deliberate [Mirror](../mirror/index.md). Run Mirror when you want to reset development to that baseline; use the [development cycle](../development-cycle.md) for ordinary edits.
+A `mirror` key points to a source catalogue for [Mirror](../mirror/index.md). Use Mirror when you want to reset a development workspace to a fresh baseline, and [The development cycle](../development-cycle.md) for day-to-day edits.
 
-With one configuration selecting the intended estate, [read Catalogue and Health](../catalogue-and-health/index.md) to see what was installed and what happened there. [Logical and physical items](logical-and-physical-items.md) explains why the project keeps its identities while physical bindings change.
+Next, see [Catalogue and Health](../catalogue-and-health/index.md) to inspect what was installed and what ran, or [Logical and physical items](logical-and-physical-items.md) for how logical names map to Fabric items.

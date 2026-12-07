@@ -53,7 +53,7 @@ The stability percentages are strict upper bounds checked before writes on keyed
 
 When `Schema` is declared, all locally named columns in keys, `Not null`, `Comparison columns` and `Column notes` must exist. With an inferred SQL shape, Build performs the same check. Duplicate or case-only query columns are invalid.
 
-Explicit Delta minima participate in declaration signatures. Omitted minima use creation defaults frozen into the plan; a default-only Weaver upgrade does not rebuild unchanged Tables solely to raise their protocol. Existing data and destructive replacement still follow Build protection. These keys do not apply to Warehouse Tables.
+Explicit Delta reader and writer versions are included in declaration signatures. When omitted, Build applies its creation defaults when creating the table, so upgrading Weaver does not rebuild unchanged Tables just to raise their protocol version. Existing data and destructive replacement still follow Build protection. These keys do not apply to Warehouse Tables.
 
 ## Body and return contract
 

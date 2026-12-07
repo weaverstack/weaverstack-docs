@@ -2,7 +2,7 @@
 
 Operations return frozen result and report values. Import every type on this page from `weaver`; nested implementation types named in annotations are not additional public import paths.
 
-The constructors below describe the returned shape and are useful in tests. Normal application code receives these values from the corresponding operation. Use `report()` for a consistent Notebook display. It delegates to the result's existing representation; existing `to_mapping()` and `as_dict()` names remain unchanged. These representations do not promise a version-independent JSON schema. See [How Weaver works](../../getting-started/how-weaver-works/index.md) for lifecycle semantics and the operation's [CLI reference](../cli.md) for command behaviour.
+The constructors below show the returned shape and are useful in tests; normal application code receives these values from operations. Call `report()` for a readable Notebook display. Existing `to_mapping()` and `as_dict()` methods remain available, though their dict layout is not a versioned JSON schema. See [How Weaver works](../../getting-started/how-weaver-works/index.md) for lifecycle details and the [CLI reference](../cli.md) for command behaviour.
 
 <!-- BEGIN GENERATED PYTHON -->
 
@@ -297,7 +297,7 @@ LoadNodeReport(
 )
 ```
 
-One planned or executed node. `executed` is true only when work touched the target. `succeeded` is true for `succeeded` and dry-run `validated` statuses; a `succeeded_with_rejects` node is not cleanly successful. `result` carries primitive row counts or semantic refresh evidence; model refresh has no invented row counts. `to_mapping()` and `from_mapping(payload)` round-trip the report shape.
+One planned or executed node. `executed` is true only when work touched the target. `succeeded` is true for `succeeded` and dry-run `validated` statuses; a `succeeded_with_rejects` node is not cleanly successful. `result` carries primitive row counts or semantic refresh details (model refreshes do not report row counts). `to_mapping()` and `from_mapping(payload)` round-trip the report shape.
 
 ### `LoadRunReport`
 

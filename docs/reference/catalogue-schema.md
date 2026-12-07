@@ -1,10 +1,10 @@
 # Catalogue schema
 
-The Weaver catalogue is a set of Warehouse tables in schema `_`. This page records the current physical inspection surface: table names, public column names, keys, nullability, types, and meanings.
+The Weaver catalogue is a set of Fabric Warehouse tables in the `_` schema. This page lists the table names, column names, keys, nullability, types and meanings.
 
-It is a read-only integration boundary. Query these tables for inspection and reporting; do not insert, update, delete, truncate, rebuild, or add application-owned objects under `_`. Build and runtime operations own their rows and lifecycle.
+Treat these tables as read-only for querying and reporting — do not insert, update, delete, truncate or add your own objects under `_`. Build, Load, Test and Unbind manage all rows in `_`.
 
-The catalogue schema is unversioned: it has no schema-version table or compatibility number. Weaver checks the tables and columns it needs when opening a catalogue and rejects missing or incompatible state.
+The catalogue schema is unversioned (there is no schema-version table). Weaver verifies the tables and columns it needs when opening a catalogue and rejects missing or incompatible tables.
 
 ## Reading the tables
 
@@ -18,7 +18,7 @@ select
 from [_].[Installation];
 ```
 
-In the definitions below, **key** lists the current logical key in order. `required` means Weaver declares the column non-null; `nullable` means null is part of the current representation. Keys are identity definitions even where Fabric Warehouse does not enforce a relational constraint.
+In the definitions below, **key** lists the logical key in order, `required` means non-null, and `nullable` means null is allowed. Keys describe row identity even where Fabric Warehouse does not enforce a relational constraint.
 
 Every table also has these required `datetime2(6)` audit columns:
 
@@ -36,14 +36,14 @@ Every table also has these required `datetime2(6)` audit columns:
 | What did model readback record? | `_.SemanticModel`, `_.SemanticModelTable`, `_.SemanticModelColumn`, `_.SemanticModelMeasure`, `_.SemanticModelRelationship` |
 | Which DAX validation definition was installed? | `_.SemanticModelTest`, separate from `_.TestDictionary` and current `_.TestStatus` |
 | What has loaded or passed, and where is progress? | `_.Bookmark`, `_.LoadStatus`, `_.TestStatus` |
-| What happened over time? | Append-oriented `_.Log` and `_.LoadStatistic`; not the same thing as current state |
-| What is borrowed in a Mirror? | Optional `_.Mirror`, created on the first borrowed-state write; no built-in SQL document declares it |
+| What happened over time? | Append-only `_.Log` and `_.LoadStatistic` |
+| What is borrowed in a Mirror? | Optional `_.Mirror`, created on the first borrowed-state write |
 
-Semantic metadata is projected from deployed readback, not a claim to discover all unmanaged workspace models. Report registrations live in Installation/Registry; there is no separate Report dictionary table. A catalogue-free deployment/refresh or file-mode Test adds no rows here. Signatures are equality tokens for reconciliation, not a public cross-version hash algorithm.
+Semantic metadata comes from deployed readback of Weaver-managed models rather than scanning all unmanaged models in the workspace. Reports are recorded in `_.Installation` and `_.Registry` (there is no separate Report dictionary table). Catalogue-free Power BI runs and file-mode Tests do not write rows here. Signatures are internal equality tokens used for Build reconciliation.
 
-`_.Mirror` records local object identity and physical source/form. When an object becomes local, Build sets its `Row delete datetime` and the row stays as the record of the catalogue mirrored; catalogue reads take only live rows. Protected mirror materialisation retains data/bookmarks under its specific Build rules; ordinary replacement and Wipe have different boundaries.
+`_.Mirror` records each borrowed object's local identity, physical source and form. When an object becomes local, Build sets its `Row delete datetime` and leaves the row as history while catalogue reads ignore soft-deleted rows.
 
-The generated inventory includes every physical column, including audit columns. Keys are shown in stored order. Vocabulary spellings are recorded in the checked-in manifest; they do not imply relational constraints or a versioned migration policy.
+The generated table reference below lists every physical column, including audit columns, with keys in stored order.
 
 <!-- BEGIN GENERATED CATALOGUE REFERENCE -->
 
@@ -573,10 +573,10 @@ A successful operation includes its required catalogue publication. Build certif
 
 ## Standard item surface
 
-For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Bookmark`, `_.LoadStatus`, `_.LoadStatistic`, and `_.TestStatus` as views. For each installed Lakehouse, it exposes the same tables as OneLake shortcuts. The catalogue Warehouse remains the owner; these per-item objects are inspection and runtime access paths, not writable copies.
+For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Bookmark`, `_.LoadStatus`, `_.LoadStatistic`, and `_.TestStatus` as views. For each installed Lakehouse, it exposes the same tables as OneLake shortcuts. The catalogue Warehouse remains the owner; these per-item objects are read-only inspection and runtime access paths rather than writable copies.
 
 ## Read and format boundary
 
 Read-only SQL over `_` is the supported inspection path. Direct writes, triggers, replacement procedures, or dependencies on Weaver's statement ordering are not supported.
 
-The catalogue has no schema-version row. Weaver checks the tables, columns, and stored vocabulary needed by an operation. A missing catalogue can be bootstrapped; state that cannot be interpreted or reconciled within the operation's authority is rejected. Some specifically introduced tables can be added by Build, but there is no general migration or cross-version compatibility promise for the inventory documented here.
+The catalogue has no schema-version row. Weaver checks the tables, columns, and stored vocabulary needed by an operation. A missing catalogue can be bootstrapped; unrecognised or incompatible state is rejected. Some specifically introduced tables can be added by Build, but there is no general migration or cross-version compatibility guarantee for the tables documented here.

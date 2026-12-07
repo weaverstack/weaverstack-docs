@@ -4,9 +4,9 @@ Models for different audiences often share a foundation but differ in their meas
 
 ## Before you start
 
-This example extends the [native Parcel project](native-tmdl.md) with two audience variants. A **copy** named ParcelBase supplies their source foundation; the working Parcel model, Report and overlays remain in place. Nothing renames or removes Parcel.
+This example extends the [native Parcel project](native-tmdl.md) with two audience variants built from a local copy named `ParcelBase`, leaving your existing `Parcel` model and Report untouched.
 
-From the project root, make the local source copies below. Existing destinations cause `copytree` to refuse rather than overwrite them:
+From the project root, make the local source copies below (`copytree` will refuse to overwrite if the folders already exist):
 
 ```python title="prepare-variants.py"
 import json
@@ -24,7 +24,7 @@ for name in ("ParcelOperations", "ParcelExecutive"):
     path.write_text(json.dumps(definition, indent=2) + "\n")
 ```
 
-Run `python prepare-variants.py` once. ParcelBase retains Delivery, Depot, their inline partitions and relationship. Add `PowerBI/Parcel/ParcelBase.tmdl` to supply the internal-cost table used by this example:
+Run `python prepare-variants.py` once. `ParcelBase` keeps `Delivery`, `Depot`, their inline partitions and relationship. Add `PowerBI/Parcel/ParcelBase.tmdl` to supply the `InternalCosts` table used by this example:
 
 ```tmdl
 model Model
@@ -39,7 +39,7 @@ table InternalCosts
         source = #table(type table [Amount = Int64.Type], {{7}})
 ```
 
-The output TMDL files below compose that local foundation. They are not precompiled, independently populated Desktop models. Their Reports use ordinary native Report definitions and Build resolves each same-name model association.
+The two variant TMDL files below compose `ParcelBase` at build time. Their Reports are ordinary PBIR definitions, and Build links each one to the model with the matching name.
 
 ## 1. Read each difference
 
@@ -232,7 +232,7 @@ mv ParcelExecutive.tmdl.saved PowerBI/Parcel/ParcelExecutive.tmdl
 weaver check
 ```
 
-The failing overlay names MissingBase. The first Check refuses it in the local project scope; restoring the file makes discovery valid again. Bases must be local to the same Power BI group. Composition recursively merges raw local bases before final policy and overlays, then applies handlers once to the final model. Cycles and repeated ancestors are refused, not silently deduplicated. A base contributes source, not another selected deployment or copied validations.
+The failing overlay names `MissingBase`, so `weaver check` rejects it before Build runs; restoring the file makes the project valid again. Base models must live in the same Power BI group. Weaver merges the raw base models first, applies shared policy and overlays, and runs annotation handlers once on the final model. Cycles and duplicate ancestors are rejected. A base model only contributes source definitions — it is not deployed on its own, and its validations are not copied into derived models.
 
 ## Related tasks
 

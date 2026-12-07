@@ -61,7 +61,7 @@ Health does not prompt for report choices. Interactive credential selection may 
 
 Human output gives the overall `Green`, `Amber`, or `Red` verdict, then load, test and build sections with counts and findings. It can also show recent load activity and slowest loads. Plain redirected output does not depend on terminal colour for meaning.
 
-`--json` emits the current complete health report as one JSON document. The current payload carries its own format version, but this page does not declare compatibility between format versions.
+`--json` emits the complete health report as one JSON document, including its format version.
 
 The command exits `0` only for a Green report. Amber, Red, or a command error exits `1`. Argument errors exit through `argparse`.
 
@@ -90,4 +90,4 @@ weaver health --workspace-config workspace-config.yml
 
 This reads the installed estate without separate commands for its data items and models. Source loads, model refreshes and installed SQL, Python and DAX validations contribute to the same Build, Load and Tests assessment. A source change can make a model or its previously passing validation stale.
 
-For models and Reports, Health uses recorded catalogue evidence rather than a live model/Report inventory. Check Report rendering in the service. The [Health behaviour reference](../operation-behaviour/health.md) defines the exact evidence and status rules.
+For models and Reports, Health uses recorded catalogue state rather than a live model or Report inventory; check Report rendering in the service. The [Health behaviour reference](../operation-behaviour/health.md) defines the exact status rules.

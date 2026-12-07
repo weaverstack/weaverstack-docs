@@ -65,21 +65,21 @@ weaver build [-h] [--item ITEM[=TARGET]] [--data-source EXPRESSION=KIND/NAME] [-
 
 Build snapshots and validates project source, prepares a destination-bound plan and normally installs it. `SOURCE` defaults to the current directory on a desktop or Notebook Resources in Fabric; Fabric also accepts an `abfss` source.
 
-Repeat `--item ITEM[=TARGET]` for exact logical bindings, item-type selectors or `PowerBI/<project>`. Omission selects configured targets. Explicit binding targets must match the item kind. Build Lakehouse/Warehouse source items and Power BI items in separate calls.
+Repeat `--item ITEM[=TARGET]` for exact logical bindings, item-type selectors or `PowerBI/<project>`. Omission selects configured targets. Explicit binding targets must match the item kind. Build Lakehouse or Warehouse source items and Power BI items in separate calls.
 
 ## Execution modes
 
-- Normal Build deploys selected changes and can create missing selected model/Report targets. Selected semantic models deploy/verify even when unchanged; source-item fixed points and catalogue-backed Report-only fixed points differ.
+- Normal Build deploys selected changes and can create missing selected model and Report targets. Selected semantic models deploy and verify even when unchanged; unchanged source items and catalogue-backed Report-only Builds can skip work.
 - `--dry-run` reads state and returns the canonical preview without mutations, target creation or a retained bundle. Suitable existing targets are required.
-- `--bundle-only` retains a frozen executable bundle without installing. `--bundle-path` requires this mode and an absent/empty destination. It does not provision missing targets.
+- `--bundle-only` writes a frozen executable bundle without installing. `--bundle-path` requires this mode and an absent or empty destination. It does not create missing targets.
 
-Dry run and bundle-only are mutually exclusive. Install executes retained input without reopening source or replanning/retargeting. `--concurrency N` caps total scheduled actions alongside configured resource limits; it does not edit configuration. `--data-source Expression=Warehouse/Name` overrides supported typed shared-expression mappings; `--bind-data-sources` requests existing connection binding, not credentials creation.
+Dry run and bundle-only are mutually exclusive. Install runs a retained bundle without reopening source, replanning or retargeting. `--concurrency N` caps total scheduled actions alongside configured resource limits without editing configuration. `--data-source Expression=Warehouse/Name` overrides supported typed shared-expression mappings; `--bind-data-sources` binds existing connections and does not create credentials.
 
 ## Interaction and outcomes
 
-Interactive source-discovery/metadata/identity/graph errors may offer edit-and-retry within the Session. Configuration/service failures are not source-edit retries. JSON/non-interactive runs make one attempt. Installation is not an operation-wide transaction; earlier physical/current-state changes can remain after failure.
+Interactive source-discovery, metadata, identity and graph errors can offer edit-and-retry within the Session. Configuration and service failures are not retried. JSON and non-interactive runs make one attempt. Installation is not an operation-wide transaction; earlier physical and current-state changes can remain after failure.
 
-Human output presents selection/action outcomes, warnings and retained bundle/report paths as applicable. JSON emits the current result, including preview evidence in dry-run mode. CLI exit is `0` for a succeeded result and `1` for failed operations/results; parser usage errors exit `2`.
+Human output shows selection and action outcomes, warnings and retained bundle or report paths as applicable. JSON emits the result, including preview details in dry-run mode. CLI exit is `0` for a succeeded result, `1` for failed operations or results, and `2` for parser usage errors.
 
 ## Examples
 
@@ -90,7 +90,7 @@ weaver build . --item PowerBI/Parcel --concurrency 2 --workspace-config workspac
 weaver build . --item Warehouse/Operations --bundle-only --bundle-path ./dist/parcel-bundle --workspace-config workspace-dev.yml
 ```
 
-Use [Build behaviour](../operation-behaviour/build.md) for reconciliation/protection/failure rules, [shared selection](../operation-behaviour/shared-selection-and-identity.md) for grammar and [Power BI requirements](../power-bi/requirements-and-compatibility.md) for modes/bindings.
+Use [Build behaviour](../operation-behaviour/build.md) for reconciliation, protection and failure rules, [shared selection](../operation-behaviour/shared-selection-and-identity.md) for selection syntax and [Power BI requirements](../power-bi/requirements-and-compatibility.md) for modes and bindings.
 
 ## Build source items, then models and Reports
 

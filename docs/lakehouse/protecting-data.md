@@ -1,12 +1,12 @@
 # Protecting data
 
-Weaver treats the Tables and Folders it manages as reproducible. When a declaration changes, Build normally drops and recreates the affected object, and a later Load rebuilds its contents from source. That is the right behaviour for a derived Table. It is the wrong one for data that was costly to acquire and cannot be fetched again: an API history the provider no longer serves, a manually supplied workbook, an archive another team owns. Acquired source files usually land in a Lakehouse, but the choices below are the same for Warehouse Tables.
+By default, Weaver assumes it can drop and recreate any Table or Folder it manages when its definition changes, then refill it on the next Load. That works for derived tables, but not for data that was expensive to collect or cannot be fetched again — an API history the provider no longer serves, a hand-supplied workbook, or an archive owned by another team. Acquired source files usually land in a Lakehouse, though the same rules apply to Warehouse Tables.
 
-**Ownership should match recoverability.** Before you bring data under Weaver management, ask whether you can reconstruct the physical contents. For truly irreplaceable data, keep the contents in an external physical item and expose them through a physical Shortcut. If Weaver should own the object but Build must preserve its existing contents, declare `Prohibit rebuild: true`.
+Before putting data under Weaver management, decide whether you can rebuild it from scratch. If you cannot, leave it in an external item and expose it through a physical Shortcut. If Weaver should manage the object's loads and metadata but Build must not drop and recreate it, add `Prohibit rebuild: true`.
 
 ## Choose the ownership boundary
 
-Choose the strongest boundary that fits the source:
+Pick the option that matches how replaceable the data is:
 
 | Situation | Pattern |
 | --- | --- |
@@ -17,11 +17,11 @@ Choose the strongest boundary that fits the source:
 | Weaver-managed Folder containing unrecoverable API responses | `Prohibit rebuild: true` |
 | Ordinary reproducible derived Table | Normal Weaver management |
 
-The distinction matters. A Shortcut keeps the data beyond Weaver's ownership boundary. `Prohibit rebuild` keeps the data inside that boundary and changes how Build reconciles an existing object.
+With a Shortcut, the underlying data stays outside Weaver's control. With `Prohibit rebuild`, Weaver still owns the object, but Build will not drop and recreate it when its definition changes.
 
 ## Keep irreplaceable sources outside Weaver ownership
 
-A physical Shortcut fits a source that no repeatable process can reconstruct. Typical examples include:
+Use a physical Shortcut for anything you cannot regenerate automatically:
 
 - manually supplied Excel workbooks;
 - one-off historical extracts;
@@ -30,58 +30,53 @@ A physical Shortcut fits a source that no repeatable process can reconstruct. Ty
 - external archives; and
 - any source without repeatable extraction.
 
-Weaver manages the Shortcut destination in the local item: it may create, replace or remove that pointer as you change its declaration. Weaver does **not** manage the underlying physical source named by the Shortcut. This is the strongest ownership boundary because Build and Load do not treat the source contents as a Weaver-owned Table or Folder.
+Weaver manages the Shortcut pointer itself — creating, updating or removing it as your declaration changes — while leaving the underlying source untouched. Build and Load never treat the target of a physical Shortcut as a Weaver-owned Table or Folder.
 
-For example, a Lakehouse physical Folder Shortcut can expose an archive held in another workspace without making that archive part of the local estate's managed data. Follow [Connect data with Shortcuts](shortcuts.md) for the authoring workflow, and use the [Shortcut reference](../reference/weaver-documents/shortcut.md) for exact physical target forms and workspace rules.
+For example, a Lakehouse physical Folder Shortcut can expose an archive held in another workspace without bringing that archive under Weaver management. See [Connect data with Shortcuts](shortcuts.md) for how to declare one, and the [Shortcut reference](../reference/weaver-documents/shortcut.md) for the supported physical target forms and workspace rules.
 
 ## Retain an existing Weaver-owned object
 
-Declare `Prohibit rebuild: true` on a Table, Folder or View when Weaver should own the object, but Build must not satisfy a change by dropping and recreating the existing physical object. Add the field to the document's metadata header:
+Add `Prohibit rebuild: true` to a Table, Folder or View header when Weaver should own the object, but Build must not drop and recreate the existing physical object on a definition change:
 
 ```yaml
 Prohibit rebuild: true
 ```
 
-This is appropriate for Weaver-owned data such as:
+This fits Weaver-owned objects such as:
 
 - costly API history accumulated over many Loads;
-- API history that the provider no longer makes available;
-- a Folder containing retained external responses;
-- an object whose reconstruction is expensive;
-- history built from an upstream that exposes only current state; or
-- data whose reconstruction would breach rate limits or operational constraints.
+- API history the provider no longer serves;
+- a Folder holding retained external responses;
+- an object that is expensive to reconstruct;
+- history built from an upstream that only exposes current state; or
+- data whose reconstruction would hit rate limits or operational caps.
 
-When planning finds an existing protected object that would otherwise be rebuilt, it records that object as prohibited and omits its physical drop and build actions. The existing object is retained; Build does not fail merely because the changed object is protected. Other work in the plan can continue, including installation of new objects. Catalogue metadata, certification and separately generated load work can still reconcile when the change does not require replacing the protected physical object.
+When Build plans a change that would normally recreate a protected object, it marks that object as prohibited and skips dropping or rebuilding it. The existing physical object stays in place, Build continues with the rest of the plan (including installing new objects), and metadata, certification and load code still update as long as the physical object itself does not have to be replaced.
 
-A source change that requires a different physical shape does not update that shape in place. The old object remains. Review the plan and the resulting physical shape; the edited declaration is not necessarily materialised. [Build behaviour](../reference/operation-behaviour/build.md) owns the exact planning, certification and installation semantics; [Common metadata](../reference/weaver-documents/common-metadata.md) owns the accepted field and default.
+If your edit requires a different physical table or column layout, Build does not alter the table in place — the old object stays as it is. Check the Build preview and the physical table to see whether your change was applied. See [Build behaviour](../reference/operation-behaviour/build.md) for the planning and installation rules, and [Common metadata](../reference/weaver-documents/common-metadata.md) for the field syntax and default.
 
 ## A protected borrowed object can become local without resetting its contents
 
-For selected changed/impacted protected Tables and Folders in a Mirror, Build uses a preserving materialisation path rather than dropping the borrowed data and starting empty. Warehouse Tables use native CTAS after removing the destination wrapper View. Lakehouse Tables use a Delta shallow clone after removing the shortcut; Folders use native recursive copy. The retained bookmark is not reset for that materialisation. Ordinary unprotected reconstruction has a different boundary.
+In a Mirror, when Build materialises a changed or affected protected Table or Folder, it preserves the borrowed data instead of dropping the shortcut and starting empty. Warehouse Tables copy rows with native CTAS after removing the destination wrapper View; Lakehouse Tables use a Delta shallow clone after removing the shortcut; Folders use recursive copy. The bookmark is preserved as well. Unprotected objects in a Mirror are dropped and recreated empty instead.
 
-Inspect the Build preview, because removing the destination pointer is still a destructive destination change. The source is retained, but a failed copy/clone can leave incomplete destination state; there is no whole-operation rollback. A Delta shallow clone still depends on retained source files, so this is not independent backup storage. A Folder copy is not a guaranteed atomic snapshot while its source changes. If you need that stronger guarantee, preserve or migrate the data deliberately.
+Check the Build preview before running, because removing the destination shortcut or view is still a change to the destination item. The source stays untouched, but if the copy or clone fails partway through there is no automatic rollback and the destination can be left incomplete. Note also that a Delta shallow clone still depends on the source's underlying files (so it is not an independent backup), and a Folder copy is not an atomic snapshot if the source is changing at the same time. If you need a clean backup or snapshot, copy or migrate the data separately.
 
-## Know what `Prohibit rebuild` does not do
+## What `Prohibit rebuild` does not cover { #know-what-prohibit-rebuild-does-not-do }
 
-**Warning:** `Prohibit rebuild` guards destructive replacement during Build only. It is not consulted as a general data-retention policy by Load, reload, Wipe, or Mirror.
+**Warning:** `Prohibit rebuild` only stops Build from dropping and recreating an existing object. Load, reload, Wipe and Mirror do not treat it as a general retention lock.
 
-`Prohibit rebuild` is a Build replacement guard, not a general freeze:
+Specifically:
 
-- A normal Load can insert, update, or delete data according to the installed Table or Folder contract.
-- `weaver load --reload` empties each reached selected Table before reconstructing it from the initial bookmark boundary.
-- Wipe removes managed contents within its confirmed destructive scope.
-- Re-mirroring empties and reconstructs the selected destination catalogue and targets.
-- The flag does not prevent first installation when no existing physical object is present.
-- It does not put the physical object outside Weaver ownership.
-- It does not protect an external target behind a Shortcut; that target is already outside Weaver ownership.
+- A normal Load still inserts, updates or deletes rows according to the Table or Folder logic.
+- `weaver load --reload` empties each selected Table and rebuilds it from the initial bookmark.
+- Wipe removes managed contents within the confirmed scope.
+- Re-mirroring empties and rebuilds the selected destination catalogue and targets.
+- First-time Build still creates the object when nothing exists yet.
+- The object remains Weaver-owned.
+- External data behind a physical Shortcut is already outside Weaver's ownership, so the flag has no effect there.
 
-A non-destructive metadata or load-logic change may therefore be installed while the physical object remains in place. A change requiring destructive recreation does not replace the existing object. If the physical shape must change, preserve or migrate the data deliberately before you remove the protection or the existing object.
+Non-destructive metadata or load-logic changes still install while the physical object stays untouched. If you actually need to change the physical structure, back up or migrate the data first before removing `Prohibit rebuild` or dropping the object.
 
 ## Revisit the choice when recovery changes
 
-Recoverability can change independently of your code. A repeatable upstream may stop retaining history, a manual archive may gain a governed extraction process, or an API may impose new limits. When that happens, reassess both questions:
-
-1. Should Weaver own the physical data at all?
-2. If it should, can Build recreate the object without unacceptable loss or cost?
-
-If the answer to the first question is no, a physical Shortcut fits. If the first answer is yes and the second is no, `Prohibit rebuild` fits. If both answers are yes, ordinary Weaver ownership fits.
+Recoverability changes over time: an upstream feed might stop keeping history, a manual archive might get a proper extraction job, or an API might tighten its rate limits. When that happens, revisit the same two questions — whether Weaver should own the data at all, and whether Build can safely recreate it — and switch between a physical Shortcut, `Prohibit rebuild: true`, and normal ownership accordingly.

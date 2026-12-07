@@ -41,7 +41,7 @@ A metadata reference is the whole value, not prose containing a reference:
 
 Use `$$` for a literal dollar sign. Metadata references in `Description`, `Lineage` and column notes are descriptive and do not add graph edges.
 
-Each `Revision notes` entry starts with a date-shaped value in a plausible day/month range and then a note. A document must use one date shape throughout. Accepted shapes are `YYYY-MM-DD`, `YYYY/MM/DD`, `DD/MM/YYYY`, `DD-MM-YYYY` and `DD.MM.YYYY`; slash-separated day-first and month-first dates are not distinguished.
+Each `Revision notes` entry starts with a date followed by a note. A document must use one date format throughout. Accepted formats are `YYYY-MM-DD`, `YYYY/MM/DD`, `DD/MM/YYYY`, `DD-MM-YYYY` and `DD.MM.YYYY`; slash-separated day-first and month-first dates are not distinguished.
 
 ## Dependency inference and override
 
@@ -97,4 +97,4 @@ This example uses dependency inference; it imports no other Weaver document.
 
 Check validates the complete project statically. Build validates it again, resolves dependencies and installs selected items; Build does not call Python `read()`. Load later executes installed Table and Folder load definitions. Test executes installed Tests and Assumptions, not these data documents. See [Build](../operation-behaviour/build.md), [Load](../operation-behaviour/load.md) and [Test](../operation-behaviour/test.md).
 
-Build records installed identity and signatures in `_.Registry`, declarations in the appropriate dictionary, and resolved graph edges in `_.Dependency`. Exact fields are in the [catalogue schema](../catalogue-schema.md). These tables describe current output; this page does not add a catalogue-format compatibility guarantee.
+Build records installed identity and signatures in `_.Registry`, declarations in the appropriate dictionary, and resolved graph edges in `_.Dependency`. Exact fields are in the [catalogue schema](../catalogue-schema.md).

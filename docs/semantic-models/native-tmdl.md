@@ -281,9 +281,9 @@ In the Power BI service, open the generated **Parcel** Report in **Edit** mode a
 | `Depot[DepotId]` | Visible | Visible |
 | Delivery Count | 2 | 2 |
 
-The native files and inline data remain in place. Desktop does not execute Weaver annotations when opening the local PBIP, so the changed field list belongs to the service-connected model, not the local project. Hidden fields are not a security policy or RLS/OLS.
+Your native PBIP files and inline data stay untouched on disk. Because Power BI Desktop does not run Weaver annotations locally, the hidden column only appears in the deployed service model. Keep in mind that hiding a column is a presentation choice, not row-level or object-level security.
 
-To stop requesting the transformation, remove the annotation and rebuild. Setting it to `false` is a no-op, not an instruction to undo an independently authored native hide.
+To stop hiding foreign keys, remove the annotation and rebuild. Setting it to `false` simply disables the rule — it will not unhide columns that are already hidden in your native TMDL files.
 
 <details markdown="1">
 <summary>Inspect the native relationship</summary>

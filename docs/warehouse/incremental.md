@@ -15,7 +15,7 @@ physical:
   "Warehouse/Operations/Source.Parcel": "Warehouse/ParcelSource/Source.Parcel"
 ```
 
-Build installs `[Source].[Parcel]` as an item-local View without taking ownership of the physical source. Warehouse physical Shortcuts stay within the configured workspace; [Shortcut reference](../reference/weaver-documents/shortcut.md) owns the exact target forms.
+Build installs `[Source].[Parcel]` as a local View without taking ownership of the physical source. Warehouse physical Shortcuts must stay in the configured workspace; see the [Shortcut reference](../reference/weaver-documents/shortcut.md) for the supported target forms.
 
 Open a **New SQL query** on ParcelSource and create the source table:
 
@@ -58,11 +58,11 @@ from [Source].[Parcel]
 order by [Parcel ID];
 ```
 
-It should return `P-1001` as `In transit` at `Central` and `P-1002` as `Delivered` at `South`. A missing source or denied access is an error to fix, not an empty change window. These source scripts sit outside `Warehouse/Operations`; Weaver does not install them.
+It should return `P-1001` as `In transit` at `Central` and `P-1002` as `Delivered` at `South`. If the source table is missing or unreadable, fix that first rather than treating it as empty data. These setup scripts live outside `Warehouse/Operations`; Weaver does not install them.
 
 ## Let the consumer ask for its own changes
 
-Weaver keeps each consumer's bookmark in the catalogue's `_.Bookmark` table, and every installed Warehouse sees it as a view. The Table therefore reads its own boundary with an ordinary query:
+Weaver keeps each consumer's bookmark in the catalogue's `_.Bookmark` table, and every installed Warehouse sees it as a view. The Table reads its own bookmark with a normal query:
 
 ```sql
 -- This Table's bookmark: when its last clean Load began.
@@ -74,7 +74,7 @@ where [Item type] = N'Warehouse'
   and [Object name] = N'LiveStatus';
 ```
 
-The value is the UTC instant immediately before this Table's last clean Load began; before the first one it is the initial boundary, `1900-01-01`. Filtering the source on that instant is the whole incremental read: a Load asks only for what changed after it. The complete `Warehouse/Operations/Parcel.LiveStatus.sql` is:
+The value is the UTC instant immediately before this Table's last clean Load began; before the first one it defaults to `1900-01-01`. Filtering the source on that timestamp is the whole incremental read: each Load asks only for rows updated since then. Here is the complete `Warehouse/Operations/Parcel.LiveStatus.sql`:
 
 ```sql
 /*
@@ -124,11 +124,11 @@ where [Row update datetime] > @bookmark_datetime  -- audit datetime after the bo
   and [Status] = 'Cancelled';
 ```
 
-The first result set supplies every business column for insert or update candidates. The second supplies primary keys to delete. Absence from the first result set leaves a target row alone; it is not a deletion claim.
+The first result set supplies every business column for rows to insert or update. The second supplies primary keys to delete. Leaving a row out of the first result set leaves it untouched in the target Table; it does not delete it.
 
-The bookmark belongs to this consumer, `Warehouse/Operations/Parcel.LiveStatus`. The source's `[Row update datetime]` says when its row changed; the catalogue's `[Bookmark datetime]` says how far this Table has processed. The initial 1900 boundary asks for all retained source rows. Later Loads read changes after the previous clean boundary.
+The bookmark belongs to `Warehouse/Operations/Parcel.LiveStatus`. The source's `[Row update datetime]` records when a source row changed; the catalogue's `[Bookmark datetime]` records how far this Table has caught up. On the first run, the `1900-01-01` fallback pulls all source rows; later Loads only read rows changed since the previous clean run.
 
-`Dependencies: []` is required here: T-SQL inference does not resolve `[Source].[Parcel]` to a physical Warehouse Shortcut. The override removes the nonexistent managed producer edge, not the source access requirement. There is no Weaver-managed source Load to order.
+`Dependencies: []` is required because T-SQL dependency inference does not recognise a physical Warehouse Shortcut as a managed upstream Table, and there is no Weaver-managed source Load to run before this one. Your account still needs read access to `ParcelSource`.
 
 ## Establish the first successful boundary
 
@@ -364,6 +364,6 @@ A hard source deletion leaves no row for either SELECT. To propagate it, retain 
 
 ## Keep Build separate from a data-only run
 
-Editing a Weaver document changes the source definition, not the installed one. Check and Build install that change; for each rebuilt loadable object, Build resets its bookmark to the initial boundary. The next Load must ask for all available history. That is why changing a VALUES constant and rebuilding it would not demonstrate this data-only loop.
+When only source rows change, you just run Load. When you edit a Weaver SQL file, run Check and Build to install the change; Build resets the bookmark for each rebuilt Table so the next Load reads all available history.
 
-[Incremental loading](../reference/incremental-loading.md#return-contract) covers result forms and change-source design; [Load behaviour](../reference/operation-behaviour/load.md) owns exact bookmark, reload and failure rules. [Protecting data](../lakehouse/protecting-data.md) follows from the next question: which data can you reconstruct, and which must stay outside a managed target?
+See [Incremental loading](../reference/incremental-loading.md#return-contract) for result forms and change-tracking patterns, [Load behaviour](../reference/operation-behaviour/load.md) for bookmark, reload and failure rules, and [Protecting data](../lakehouse/protecting-data.md) for deciding which data should stay outside a managed target.

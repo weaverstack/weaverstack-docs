@@ -397,4 +397,4 @@ Build created the physical Table, generated its loading procedure and installed 
 
 The View now gives you one row per parcel. [Testing Warehouse data](tests.md) explains the two validations you just ran and shows what a failing one looks like.
 
-If you edit either SQL document, Check and Build install the changed definition before another Load. [The development cycle](../estate/development-cycle.md) covers that loop; [Table reference](../reference/weaver-documents/table.md) owns the exact authoring and load contract.
+If you edit either SQL file, run Check and Build before the next Load. See [The development cycle](../estate/development-cycle.md) for that loop and the [Table reference](../reference/weaver-documents/table.md) for the full authoring and load rules.

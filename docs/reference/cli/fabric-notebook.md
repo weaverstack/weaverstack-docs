@@ -174,13 +174,13 @@ targets:
 
 The catalogue is not used as the notebook's default Lakehouse. `fabric notebook run` uses `--lakehouse` when supplied; otherwise it selects the one configured Lakehouse only when the configuration contains exactly one.
 
-If `ParcelRuntime` does not yet exist or its definition changed, publish it before the notebook run. [Configure workspaces and Fabric Environments](../../estate/environments/index.md) covers that boundary.
+If `ParcelRuntime` does not exist yet or its definition changed, publish it before running the notebook (see [Workspace and environment mappings](../../estate/environments/index.md)).
 
 ## Push the notebook definition
 
-A Fabric notebook-source `.py` file starts with the `# Fabric notebook source` prologue. `# CELL` and `# MARKDOWN` markers divide cells, while each `# METADATA` section contains JSON represented by `# META` lines. A normal `.py` module without that structure is not a Fabric notebook definition.
+A Fabric notebook `.py` export starts with `# Fabric notebook source`, with `# CELL` and `# MARKDOWN` markers dividing cells and `# META` lines holding JSON metadata. Plain Python modules without those markers are not Fabric notebook definitions.
 
-This is the complete checked fixture at `examples/parcel-notebook/notebooks/ParcelRefresh.py`:
+Here is the example notebook at `examples/parcel-notebook/notebooks/ParcelRefresh.py`:
 
 ```python
 # Fabric notebook source
@@ -211,9 +211,9 @@ print("Parcel refresh notebook started")
 # META }
 ```
 
-Use a `.py` definition exported by Fabric or copied from Fabric Git when the notebook already exists. Keep `.ipynb` when that is the source format you maintain; `push` accepts it directly and does not require conversion to `.py`.
+Use a `.py` file exported by Fabric or synced via Fabric Git, or keep `.ipynb` directly (`push` accepts `.ipynb` without conversion).
 
-Deploy the checked Fabric notebook source:
+Push the notebook definition:
 
 ```bash
 weaver fabric notebook push examples/parcel-notebook/notebooks/ParcelRefresh.py \
@@ -222,15 +222,15 @@ weaver fabric notebook push examples/parcel-notebook/notebooks/ParcelRefresh.py 
   --workspace-config workspace-development.yml
 ```
 
-The filename stem becomes the Fabric display name when `--name` is omitted. If that name does not exist, Weaver creates the Notebook and applies the optional description. If it exists, Weaver replaces the notebook definition; it does not update that item's existing description.
+Without `--name`, Weaver uses the filename stem as the Fabric display name. If the notebook does not exist yet, Weaver creates it with the optional description; if it already exists, Weaver replaces its definition while keeping the existing description.
 
-Push transports only the `.py` or `.ipynb` notebook definition. It does not turn an ordinary Python file into a notebook, and local Notebook Resources are not included. If a Weaver project lives in the notebook's built-in Resources, move that project separately with Fabric Git and enable Resources-folder support there. [Portable execution between desktop and Fabric](../../estate/automation-and-deployment/portable-execution.md#2-move-the-project-both-ways-with-fabric-git) covers that project transport. Put required Python packages in the attached Environment and make other inputs available through Fabric items or services the notebook can access.
+`push` uploads only the `.py` or `.ipynb` definition — not local Notebook Resources. If your Weaver project lives inside built-in Resources, sync it with Fabric Git instead (see [Move the project both ways with Fabric Git](../../estate/automation-and-deployment/portable-execution.md#2-move-the-project-both-ways-with-fabric-git)). Put required Python packages in the attached Environment.
 
-The command reports whether it created or updated the item, its Fabric ID and the local source path. Treat a successful push as deployment evidence, not execution evidence.
+The command prints whether the item was created or updated along with its Fabric ID and source path (it deploys the notebook without running it).
 
 ## Run and wait for the result
 
-Start the deployed notebook with an explicit Lakehouse when the configuration could be ambiguous:
+Run the deployed notebook, specifying `--lakehouse` if your configuration lists more than one:
 
 ```bash
 weaver fabric notebook run ParcelRefresh \
@@ -240,15 +240,15 @@ weaver fabric notebook run ParcelRefresh \
   --poll-interval 15
 ```
 
-Weaver resolves the Notebook and default Lakehouse in `Parcel Operations`, resolves `ParcelRuntime`, submits a Spark notebook job and polls until Fabric reports a terminal result. A successful waited run prints the terminal status and job URL, plus the notebook exit value when Fabric returns one.
+Weaver resolves the Notebook, default Lakehouse and Environment, submits the Spark job, and polls until Fabric reports completion, printing the final status, job URL and any notebook exit value.
 
-`--timeout` limits how long the CLI waits; it does not set a notebook runtime limit or cancel the remote job. If waiting times out, use the reported Fabric context to inspect the job before starting another run.
+`--timeout` only limits how long the CLI waits; it does not cancel the remote Fabric job. If waiting times out, inspect the job at the printed URL before starting another run.
 
-A failed or cancelled terminal result makes the command fail and includes the provider's reported reason when one is available. Correct the notebook, Lakehouse, Environment, permissions or capacity condition named by that result, push a changed definition when necessary, and start a new run.
+If the notebook fails or is cancelled in Fabric, the command exits non-zero and prints Fabric's error reason when available.
 
 ## Submit without waiting
 
-For an external scheduler that tracks the Fabric job URL, submit and return after Fabric accepts it:
+For an external scheduler that tracks the Fabric job URL itself, pass `--no-wait`:
 
 ```bash
 weaver fabric notebook run ParcelRefresh \
@@ -259,18 +259,16 @@ weaver fabric notebook run ParcelRefresh \
   --json
 ```
 
-`--no-wait` reports acceptance, not completion. The command can exit successfully while the remote job later fails or is cancelled. Persist the returned job URL and add a separate completion check in the scheduler; do not treat process exit alone as the notebook outcome.
-
-`--non-interactive` prevents browser sign-in. It does not supply credentials, change the Lakehouse or publish the Environment. Configure an unattended credential path before using the command from a scheduler.
+With `--no-wait`, exit code `0` means Fabric accepted the job, not that the notebook succeeded — save the returned `job_url` and check completion separately. Configure unattended credentials before running with `--non-interactive`.
 
 ## Use an Environment from another workspace
 
-An Environment binding can be qualified as `Workspace/Environment`:
+An Environment binding can point to another workspace with `Workspace/Environment`:
 
 ```yaml
 environment: Shared Runtimes/ParcelRuntime
 ```
 
-The notebook and its default Lakehouse still run in the workspace selected for the command. Fabric must allow the consumer workspace to attach the qualified Environment, and the caller needs access to both workspaces. Qualifying the Environment does not make the Notebook or Lakehouse cross-workspace.
+The notebook and default Lakehouse still run in the workspace configured for the command. Your account needs access to both workspaces, and Fabric must allow cross-workspace attachment between them.
 
-See [`weaver fabric notebook`](fabric-notebook.md) for complete options and output behaviour. See [Session and runtime behaviour](../operation-behaviour/session-runtime.md) for attached-workspace and cross-workspace execution rules.
+See [Session and runtime behaviour](../operation-behaviour/session-runtime.md) for attached-workspace and cross-workspace execution rules.

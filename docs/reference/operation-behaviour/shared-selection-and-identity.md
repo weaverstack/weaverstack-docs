@@ -195,12 +195,12 @@ Mirror does not accept object names or Wipe-style positional targets. A logical 
 
 ## Selection and dependency boundary
 
-A selected logical item grants authority over work owned by that item. A managed dependency may:
+Selecting a logical item scopes the operation to work in that item. A managed dependency can:
 
 - order selected Build or item-wide Load work;
 - carry Build impact to a selected descendant; or
 - supply ancestry used by Health.
 
-It does not select an unselected item. To operate on both sides of a cross-item relationship, select both items. Unexpanded named Load intentionally omits graph expansion and ordering, while Test dependencies describe inspected data rather than a producer chain.
+It does not pull in an unselected item. To operate on both sides of a cross-item relationship, select both items. Unexpanded named Load intentionally omits graph expansion and ordering, while Test dependencies describe inspected data rather than a producer chain.
 
-See [Workspace configuration](../configuration-files/workspace-config.md) for physical binding precedence and the individual [operation behaviour](index.md) pages for state and failure boundaries.
+See [Workspace configuration](../configuration-files/workspace-config.md) for physical binding precedence and the individual [operation behaviour](index.md) pages for state and failure details.

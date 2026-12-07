@@ -48,7 +48,7 @@ weaver load \
   --workspace-config workspace-development.yml
 ```
 
-This uses the definitions last installed by Build. Build first if the correction changed project source. Green upstream work is not added merely because a selected descendant reads it.
+This runs the definitions last installed by Build (run Build first if your fix changed project files). Green upstream objects stay untouched.
 
 ## Include related work deliberately
 
@@ -58,7 +58,7 @@ After correcting the cause, preview a seed and its downstream work:
 weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
-Remove only `--dry-run` if the selection is correct. This is a whole-name regex, not an exact-name shortcut. Expansion stays inside named items, and a descendant's omitted sibling prerequisite is not automatically refreshed. [Run part of an estate](../selective-runs/index.md) gives the deterministic example and both directions. This command does not request reconstruction.
+Drop `--dry-run` once the selection looks right. `--name` takes a full-name regular expression (hence `[.]` for the literal dot). Expansion stays within the named items and does not pull in unselected sibling prerequisites. See [Run part of an estate](../selective-runs/index.md) for examples in both directions.
 
 ## Reconstruct a Table
 
@@ -139,40 +139,40 @@ Load summary
 
 The three events were inserted into an empty Table (`+3`), each with a new `Row insert datetime`, and the Table's bookmark restarted from that Load.
 
-Plain named Reload follows its matching selection without expansion. Ancestors/descendants can deliberately enlarge the reached set and therefore enlarge the destructive scope. Folders cannot be reloaded; stale and reload cannot be combined. If execution fails after the reset or emptying step, the previous Table contents are not restored automatically.
+Plain named Reload runs only the matched Tables; adding `--ancestors` or `--descendants` widens both the selection and which Tables get emptied. Folders cannot be reloaded, and `--stale` cannot be combined with `--reload`. If a reload fails partway through after emptying a Table, the previous rows are not automatically restored.
 
 ## Continue partial work only when its output is usable
 
-`--fault-tolerant` lets independent work continue and can publish valid rows/files alongside retained rejects. It does not turn failures into success. A descendant may run after an upstream execution failure settles and read whatever state that failure left; invalid or unresolved upstream work still blocks descendants. Review node outcomes before using partial output. Rejecting loads do not establish a clean bookmark boundary.
+`--fault-tolerant` lets independent branches continue after a failure and lets a Table or Folder publish valid rows or files while setting rejected ones aside. Downstream nodes can still run after an upstream execution failure (reading whatever data is currently in the upstream table), whereas unresolved or invalid upstream nodes still block their descendants. Loads with rejects do not advance the bookmark, so review the run report before relying on partial output.
 
 ```bash
 weaver load Warehouse/Operations --stale --fault-tolerant --workspace-config workspace-development.yml
 ```
 
-A delete/update stability-threshold breach still refuses the change without modifying the target. Fault tolerance changes how that refusal is returned, not whether it is applied. If the large change is intended, review it and explicitly waive those thresholds for this invocation:
+Stability-threshold breaches still refuse the load even with `--fault-tolerant`. When a large update or delete is intentional, waive the percentage caps for that single run with `--ignore-stability-threshold`:
 
 ```bash
 weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --ignore-stability-threshold --workspace-config workspace-development.yml
 ```
 
-This flag does not waive null or unique-key checks, change definitions or reset bookmarks. An incremental merge violating an existing unique key is fatal even with fault tolerance. See [rejected data and thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#outcomes-and-failure-policy) before choosing continuation.
+Null and unique-key checks still apply even with `--ignore-stability-threshold` and `--fault-tolerant`. See [Partial failures, rejected data and stability thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#outcomes-and-failure-policy) for the full rules.
 
 ## Rerun validation
 
-Correct the data, runtime or validation condition. Build edits before catalogue-mode Test; source/file-mode Test can use the edited validation without recording installed history. For the installed route:
+Fix the data, runtime or validation issue. Rebuild before running catalogue-mode Test if you edited a validation file (file-mode Test reads local files without recording catalogue history):
 
 ```bash
 weaver test --workspace-config workspace-development.yml
 weaver health --workspace-config workspace-development.yml
 ```
 
-Test has no rollback step. A failed validation remains the current finding until a later run records another outcome.
+A failed validation stays failed in Health until a later Test passes.
 
 ## Recover a model or Report
 
-Model recovery uses the same project and the existing bindings in `workspace-development.yml`. In a project with [native and source-backed models](../../semantic-models/managed-sources.md), those models remain alongside the independent pipelines; the recovery does not require a replacement project or native model.
+Model recovery uses the same project and `workspace-development.yml` bindings as your data items.
 
-A semantic-model refresh is Load work. Fix its source, connection or refresh condition, then rerun Load. A DAX finding is validation work: correct the model, data or query, then rerun Test. Their installed results appear in the same Health report as Lakehouse and Warehouse work.
+A semantic-model refresh is Load work: fix its source, connection or refresh error, then rerun Load. A DAX failure is validation work: fix the model, data or query, then rerun Test. Both appear in the same Health report as your Lakehouse and Warehouse items.
 
 A definition or binding change needs Build instead. Select the model and linked Report through their project, after any source-data Build:
 
@@ -251,11 +251,11 @@ Any object that had become local in OperationsDev is borrowed again, so its deve
 weaver health --item Warehouse/Operations --workspace-config workspace-mirror.yml
 ```
 
-## Wipe only when the desired state is empty
+## Emptying a target with Wipe { #wipe-only-when-the-desired-state-is-empty }
 
-Wipe is not rollback and is not the normal response to a failed Build or Load. It empties selected Lakehouse/Warehouse contents, including unmanaged content, and **normally also empties the resolved catalogue even when only one Warehouse is named**. No Fabric item is deleted. Use it only when that complete resolved boundary should end empty; Reports cannot be wiped.
+Wipe empties selected Lakehouses or Warehouses — including unmanaged objects inside them — and **by default also empties the resolved catalogue even if you only name one Warehouse**. No Fabric item itself is deleted, and Reports cannot be wiped. Only use Wipe when you genuinely want those targets empty (not as a rollback for a failed Build or Load).
 
-To empty this physical target while retaining the catalogue and removing that target’s claims, request `--unbind` explicitly and inspect the full settled plan:
+To empty a single physical target while keeping the catalogue and removing only that target's claims, pass `--unbind` and preview the plan first:
 
 ```bash
 weaver wipe Warehouse/Operations --unbind --dry-run --workspace-config workspace-development.yml
@@ -324,13 +324,13 @@ weaver load Lakehouse/Landing Warehouse/Operations --workspace-config workspace-
 
 The first Build into a just-emptied Warehouse can fail with a Fabric `Snapshot isolation transaction failed` error while the service settles its metadata. Rerun the Build; it reconciles from the state that remains.
 
-Wipe target arguments are physical Fabric items, not logical Weaver item identities. Naming no target selects the physical estate recorded by the catalogue and retains the normal catalogue-removal default; preview that full boundary before authorising it. Semantic-model-only named Wipe instead resets the selected model definitions and retains the catalogue while removing their claims; it does not empty their sources or shared connections. Wipe is not transactional: completed or independent mutations remain after failure. Inspect remaining state before retrying uncertain destructive work.
+Wipe takes physical Fabric item names (not logical Weaver item names). Running Wipe with no target arguments empties the entire estate recorded in the catalogue, including the catalogue itself — always preview with `--dry-run` first. A semantic-model-only Wipe resets the selected model definitions and unbinds their claims while keeping the catalogue and source data intact. Wipe is not transactional, so if a step fails partway through, inspect what changed before retrying.
 
-Exact Wipe catalogue handling, unbinding and authorisation rules are in [Wipe operation behaviour](../../reference/operation-behaviour/wipe.md).
+See [Wipe operation behaviour](../../reference/operation-behaviour/wipe.md) for the exact catalogue, unbinding and confirmation rules.
 
 ## Remove a claim without emptying the item
 
-Unbind removes the catalogue's ownership claims for the resolved physical items; it does not delete those physical items or contents. It is not Wipe, rollback or a way to repair rows by hand. Review the exact scope and confirmation in the [Unbind reference](../../reference/operation-behaviour/unbind.md).
+`weaver unbind` removes the catalogue's ownership records for the named physical items without deleting the items or their data. See the [Unbind reference](../../reference/operation-behaviour/unbind.md) for scope and confirmation details.
 
 ## Verify the result
 

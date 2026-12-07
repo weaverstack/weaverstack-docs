@@ -88,6 +88,6 @@ Capitalisation above is the stored display value; Python constants and report ma
 
 ## Message severity and compatibility
 
-Load message objects currently use `info`, `warning` and `error` severity. These describe messages, not node or report success.
+Load message objects use `info`, `warning` and `error` severity. These describe individual messages, not node or report success.
 
-The terms on this page are the exact current surfaced vocabularies. Their containing fields and JSON documents are command-specific and mostly unversioned. Do not parse one operation's term set as another operation's schema or infer compatibility between them. See [JSON output](../ai-agents.md#json-output) for current field placement.
+Each operation has its own status vocabulary and command-specific JSON structure, and most JSON shapes are unversioned. Parse each command's output against its own fields rather than treating one operation's terms as another's. See [JSON output](../ai-agents.md#json-output) for current field placement.

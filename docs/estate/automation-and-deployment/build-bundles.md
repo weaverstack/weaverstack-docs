@@ -1,6 +1,6 @@
 # Build bundles and controlled installation
 
-A build bundle separates installation planning from installation execution. One process reads your reviewed project source and the intended destination, then emits frozen installation work. Another process transfers and installs that work without reopening the project.
+A build bundle splits installation planning from installation execution. One step reads your reviewed project and target workspace and writes a frozen bundle of actions and payloads; a second step transfers that bundle and installs it without reopening the project repository.
 
 ```text
 check source
@@ -10,62 +10,62 @@ check source
 → Load → Test → Health
 ```
 
-This is a controlled handoff, not a general promotion or retargeting mechanism.
+Each bundle is bound to the specific destination it was planned for and cannot be retargeted to another environment later.
 
 ## Inspect without retaining a bundle
 
-After an initial deployment, `weaver build . --dry-run` returns a read-only preview of selection, targets, physical actions, destructive consequences and runtime-state changes. It reads existing targets, creates no item and retains no executable bundle.
+After an initial deployment, `weaver build . --dry-run` previews the planned targets, physical actions, deletions and runtime changes without creating items or keeping a bundle on disk.
 
-Use `--bundle-only` instead when you want a frozen deployable artifact. The two modes cannot be combined. Neither is the ordinary missing-Power-BI-target provisioning path; ordinary Build can create selected model/Report targets.
+Use `--bundle-only` when you want to write a deployable bundle to disk. You cannot combine `--dry-run` and `--bundle-only`, and neither mode creates missing Power BI targets (run a normal Build when you need Weaver to create missing semantic models or Reports).
 
 ## Check source before planning
 
-Run Check against the reviewed project revision first. Check parses the Weaver documents locally and catches declaration errors without contacting Fabric.
+Run `weaver check` against the reviewed commit first to catch syntax or declaration errors locally without calling Fabric.
 
-The reviewed source revision is the provenance for the handoff, so record it with the bundle. A bundle contains generated installation inputs, not another copy of the project repository.
+Record the commit or source revision alongside the bundle for traceability — the bundle holds generated installation inputs rather than a copy of your repository.
 
 ## Plan against the intended destination
 
-Bundle-only Build still reads the destination catalogue and physical inventory. Weaver uses the selected workspace, catalogue and item bindings to decide what is new, changed, affected or removable, then freezes:
+`weaver build --bundle-only` reads the destination catalogue and physical inventory to work out what is new, changed, affected or removable, then freezes:
 
 - the selected physical targets;
 - ordered installation sequences and actions;
 - generated payloads;
-- destination-specific state changes; and
+- destination-specific catalogue updates; and
 - integrity hashes for payload-bearing actions.
 
-Planning therefore needs destination access even though it does not install anything. Generate a separate bundle for each destination. If you change a workspace configuration after generation, the targets already recorded in the bundle stay as they are.
+Planning therefore requires read access to the destination even though it makes no changes. Generate a separate bundle for each destination; editing `workspace-config.yml` later does not change the targets already frozen in a bundle.
 
 ## Review and transfer one complete artifact
 
-Review the Build selection and the destination for which it was planned. Then transfer the complete bundle directory, or a supported local bundle archive, through your organisation's artifact controls, keeping its manifest and payload tree together.
+Review the planned selection and target workspace, then move the complete bundle directory (or local bundle archive) through your normal release artifact store, keeping the manifest and payloads together.
 
-Do not edit the manifest or payloads. Install validates the supported representation, structure and payload checksums before executing actions, but the bundle is still a handoff artifact rather than a substitute for source review or artifact-store controls. Exact files, fields and validation rules are in the [Build bundle reference](../../reference/build-bundle-format.md).
+Do not edit the manifest or payloads after planning. `weaver install` checks the bundle format, structure and payload checksums before running any action. See the [Build bundle reference](../../reference/build-bundle-format.md) for the exact files, fields and validation rules.
 
-Credentials are not part of the bundle. The installation process authenticates independently to the workspace in which the frozen targets exist.
+Bundles contain no credentials; the installation step authenticates independently to the target workspace.
 
 ## Install frozen work without replanning
 
-Install loads and validates the local bundle, prepares the target capabilities it needs, then executes the recorded sequences in order. It does not:
+`weaver install` loads and verifies the bundle, opens the connections it needs, and executes the frozen actions in order. It does not:
 
-- reread project source;
+- re-read project source;
 - rediscover dependencies;
 - recalculate Build impact;
-- replace the recorded physical targets with bindings from another configuration; or
-- choose a different catalogue or Fabric Environment for the plan.
+- override the bundle's physical targets from another configuration file; or
+- switch to a different catalogue or Fabric Environment.
 
-The workspace supplies execution context; the bundle supplies the installation targets and work. If the reviewed source, intended bindings or relevant destination state changed, return to bundle planning and produce a new artifact.
+If your source files, bindings or destination state change, generate a new bundle.
 
-A failed installation action stops later sequences. Completed physical changes remain applied, and Weaver reports later planned work as not completed. Installation is not an operation-wide transaction. Inspect the report and destination state before you decide whether to correct the cause and reinstall or generate a new bundle.
+If an action fails during installation, later sequences stop while already-applied changes stay in place. Inspect the report and destination state to decide whether to fix the cause and re-run Install or plan a fresh bundle.
 
 ## Continue the lifecycle at the destination
 
-Installing a bundle changes installed definitions and catalogue state. It does not run the installed data or validation work. You complete the destination lifecycle with:
+Installing a bundle updates definitions and catalogue records without loading data or running validations. Follow it with:
 
 ```text
 Load → Test → Health
 ```
 
-Health and the catalogue show the estate those operations established. Keep their evidence with the bundle identity and reviewed source revision so you can correlate the handoff, installation and runtime results.
+Keep the bundle ID, source commit and Health output together if you need an audit trail linking review, installation and runtime results.
 
-See the [`build`](../../reference/cli/build.md) and [`install`](../../reference/cli/install.md) references for exact command syntax and the [Build behaviour](../../reference/operation-behaviour/build.md) reference for installation barriers. [Sessions and execution contexts](sessions-and-hosts.md) explains unattended policy, credentials and machine-readable results.
+See [`build`](../../reference/cli/build.md) and [`install`](../../reference/cli/install.md) for command syntax, [Build behaviour](../../reference/operation-behaviour/build.md) for installation rules, and [Sessions and execution contexts](sessions-and-hosts.md) for unattended execution and credentials.
