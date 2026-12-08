@@ -21,7 +21,7 @@ It solves two common problems without adding custom history tables or extra colu
 - an [incremental consumer](incremental-loading.md) can read which keys were changed or removed since its bookmark; and
 - readers can inspect how a row changed from load to load.
 
-**Ended rows are transient.** A tracked Table is not permanent archive storage: `weaver load --reload` deletes every row (ended rows included) before loading, and rebuilding the Table drops it and starts empty. Neither asks for extra confirmation about losing ended rows.
+**Ended rows are transient.** A tracked Table is not permanent archive storage: `weaver load --reload` deletes every row (ended rows included) before loading, and rebuilding the Table drops it and starts empty. Neither asks for extra confirmation about losing ended rows. Protecting data from being dropped on a Build requires `Prohibit rebuild: true` — see [Protecting data](../lakehouse/protecting-data.md).
 
 ## Current rows and ended rows
 

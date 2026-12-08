@@ -417,6 +417,8 @@ input {
   background: var(--weaver-code);
   font-size: 0.69rem;
   line-height: 1.68;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -728,6 +730,7 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
   color: inherit;
   font: inherit;
   white-space: pre;
+  overflow-wrap: normal;
 }
 .md-typeset .weaver-terminal pre:focus-visible {
   outline: 2px solid #9dccff;
