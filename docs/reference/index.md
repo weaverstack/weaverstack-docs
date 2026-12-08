@@ -34,7 +34,7 @@ For Lakehouse and Warehouse validations, see [Test](weaver-documents/test.md), [
 | [Configuration files](configuration-files/index.md) | Workspace, workflow and Fabric Environment definitions. |
 | [Operation behaviour](operation-behaviour/index.md) | Selection, state changes, outcomes and failure rules. |
 | [Incremental loading](incremental-loading.md) | The return contract, the consumer bookmark and source change tracking. |
-| [Track changes](track-changes.md) | Keeping replaced and removed rows as ended rows, reading current vs ended rows, and switching tracking on in place. |
+| [Tracking changes](track-changes.md) | Row-signature change detection (`Comparison columns` / `Comparison exclusions`), `Track changes: true` ended rows, and changing settings in place. |
 | [Reading the catalogue](catalogue-tour.md) | The catalogue tables grouped by the question each answers. |
 | [Catalogue schema](catalogue-schema.md) | Public `_` tables, columns, types and keys. |
 | [Build bundle format](build-bundle-format.md) | Manifest, payload and destination-bound installation handoff. |

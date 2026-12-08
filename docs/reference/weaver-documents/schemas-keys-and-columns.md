@@ -61,7 +61,7 @@ A keyed Table compares matched rows using its comparison columns. By default, th
 
 Weaver computes and stores a managed row signature over that set. A matching key with a different signature is an update; changing a column excluded from the comparison set does not make the row an update. Such a row keeps every stored value, including the old value of the excluded column. When a compared column does change, the update writes every non-key column, so an excluded column takes its new value too. The primary key and Weaver-managed columns are not part of the digest.
 
-The signature is local bookkeeping for one physical Table. Lakehouse and Warehouse representations need not contain the same bytes, and applications should not compare, author or populate it.
+The signature is local bookkeeping for one physical Table. Lakehouse and Warehouse representations need not contain the same bytes, and applications should not compare, author or populate it. See [Tracking changes](../track-changes.md) for how change detection, comparison settings and `Track changes: true` work together.
 
 ## Identity is a managed surrogate
 
