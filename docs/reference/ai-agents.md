@@ -37,7 +37,7 @@ Select items with `--item` to keep each run to the part of the project the agent
 
 Use an identity with write access to the development workspace and only the required read access to production sources. Pass the development configuration to workspace operations. The identity's Fabric permissions determine what the agent can change; the configuration chooses its destinations. [Permissions](permissions.md) lists what each command needs.
 
-Review destructive plans before authorising them. `--yes` accepts the confirmation prompts for `wipe`, `unbind`, `mirror` and `workflow`. Build, Load and submitted SQL or Python can also change data, so apply the same permission and review policy to that work. Keep the agent's operations in development.
+Review destructive plans before authorising them. `--yes` accepts the confirmation prompts for `wipe`, `unbind`, `mirror`, `workflow` and `build --rebuild` overriding `Prohibit rebuild`. Build, Load and submitted SQL or Python can also change data, so apply the same permission and review policy to that work. Keep the agent's operations in development.
 
 With a desktop sign-in, the agent uses that sign-in's existing permissions. Use a service principal where appropriate for automation; see [Unattended execution](../estate/automation-and-deployment/index.md).
 

@@ -7,7 +7,7 @@ Deploy Lakehouse and Warehouse definitions, then native semantic models and Repo
 ## Synopsis
 
 ```text
-weaver build [-h] [--item ITEM[=TARGET]] [--data-source EXPRESSION=KIND/NAME] [--bind-data-sources] [--dry-run] [--bundle-only] [--bundle-path PATH] [--concurrency N] [--json] [--non-interactive] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [SOURCE]
+weaver build [-h] [--item ITEM[=TARGET]] [--data-source EXPRESSION=KIND/NAME] [--bind-data-sources] [--dry-run] [--bundle-only] [--bundle-path PATH] [--rebuild NAME] [--no-rebuild NAME] [--no-impact NAME] [--build-selection FILE] [--yes] [--concurrency N] [--json] [--non-interactive] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [SOURCE]
 ```
 
 ## Positional arguments
@@ -37,6 +37,21 @@ weaver build [-h] [--item ITEM[=TARGET]] [--data-source EXPRESSION=KIND/NAME] [-
 
 `--bundle-path PATH`
 : Directory to write a bundle created with --bundle-only.
+
+`--rebuild NAME`
+: Reset its data, so the next load fills it under the new definition. NAME is a regular expression over whole names: the full identity, such as Lakehouse/Sales/Tables/Sales.Order or Warehouse/Reporting/Sales.Order, or a shorter Tables/Schema.Object, Files/Schema.Object or Schema.Object where that names one object. A lib/ helper is named by its path, such as lib/dates.py. Naming a Prohibit rebuild Table or Folder asks first. Repeat to name more.
+
+`--no-rebuild NAME`
+: Keep its data; its new definition still applies (as Prohibit rebuild, for this Build). NAME is written as --rebuild takes it. Repeat to name more.
+
+`--no-impact NAME`
+: Its change goes no further; nothing below it is rebuilt, and its build date stays. NAME is written as --rebuild takes it. Repeat to name more.
+
+`--build-selection FILE`
+: YAML file with rebuild, no_rebuild and no_impact lists of names, meaning what --rebuild, --no-rebuild and --no-impact mean. They combine with the flags and apply in full each time the file is given. Keep no_impact in the file until a Build with it has succeeded.
+
+`--yes`
+: Rebuild the Prohibit rebuild objects --rebuild or a build selection names, without asking.
 
 `--concurrency N`
 : Limit total simultaneous execution for this invocation; retain resource limits.
@@ -75,6 +90,16 @@ Repeat `--item ITEM[=TARGET]` for exact logical bindings, item-type selectors or
 
 Dry run and bundle-only are mutually exclusive. Install runs a retained bundle without reopening source, replanning or retargeting. `--concurrency N` caps total scheduled actions alongside configured resource limits without editing configuration. `--data-source Expression=Warehouse/Name` overrides supported typed shared-expression mappings; `--bind-data-sources` binds existing connections and does not create credentials.
 
+## Controlling rebuilds and impact
+
+By default, Build rebuilds changed objects and every installed descendant in the selected items. For a single Build, you can override that choice with `--rebuild NAME`, `--no-rebuild NAME`, `--no-impact NAME`, or a YAML `--build-selection FILE` containing `rebuild`, `no_rebuild` and `no_impact` lists:
+
+- `--rebuild` resets matched objects even when unchanged or marked `Prohibit rebuild` (prompting unless `--yes` is passed; `--non-interactive` and `--json` require `--yes`).
+- `--no-rebuild` keeps existing data, Delta history and Bookmark while updating procedures, modules, validations and metadata in place, refusing incompatible declared shape or key changes before work starts.
+- `--no-impact` stops a changed or rebuilt object from impacting its readers and preserves its build date (ignored if an ancestor's change reaches it).
+
+In `--bundle-only` mode, the resolved directives are frozen into the bundle. See [Build behaviour](../operation-behaviour/build.md#directives) for the complete decision table and refusal rules.
+
 ## Interaction and outcomes
 
 Interactive source-discovery, metadata, identity and graph errors can offer edit-and-retry within the Session. Configuration and service failures are not retried. JSON and non-interactive runs make one attempt. Installation is not an operation-wide transaction; earlier physical and current-state changes can remain after failure.
@@ -86,6 +111,8 @@ Human output shows selection and action outcomes, warnings and retained bundle o
 ```bash
 weaver build . --item Warehouse/Operations --workspace-config workspace-dev.yml
 weaver build . --item PowerBI/Parcel --dry-run --workspace-config workspace-dev.yml
+weaver build . --item Warehouse/Operations --no-rebuild Parcel.StatusEvent --no-impact Parcel.StatusEvent --workspace-config workspace-dev.yml
+weaver build . --item Warehouse/Operations --build-selection build-selection.yml --dry-run --workspace-config workspace-dev.yml
 weaver build . --item PowerBI/Parcel --concurrency 2 --workspace-config workspace-dev.yml
 weaver build . --item Warehouse/Operations --bundle-only --bundle-path ./dist/parcel-bundle --workspace-config workspace-dev.yml
 ```

@@ -257,10 +257,12 @@ LoadResult(
     bookmark_datetime: datetime | None = None,
     is_static_skip: bool = False,
     is_refusal: bool = False,
+    repaired: str | None = None,
+    repair_error: str | None = None,
 )
 ```
 
-One load primitive's outcome. `bookmark_datetime` is the UTC instant captured before a clean load read its source. `is_static_skip` distinguishes a load-once skip from an empty read.
+One load primitive's outcome. `bookmark_datetime` is the UTC instant captured before a clean load read its source. `is_static_skip` distinguishes a load-once skip from an empty read. `repaired` names any primary-key or clustering reconciliation performed before writing (`"primary key"`, `"clustering"`, or both); `repair_error` records why a clustering repair could not be applied while the load continued. `repaired_clustering()` reports whether clustering changed.
 
 ```python
 from weaver import LoadResult
@@ -270,7 +272,7 @@ row = result.as_row()
 assert LoadResult.from_row(row) == result
 ```
 
-`failure(message, **counts)` constructs a failed result while preserving supplied counts. `rejected(message)` copies a result with `succeeded=False` and the supplied error. `as_row()` serialises the bookmark as ISO text; `from_row(row)` reconstructs the value and treats a zone-less timestamp as UTC.
+`failure(message, **counts)` constructs a failed result while preserving supplied counts; `refusal(message, **counts)` constructs a gate refusal (`is_refusal=True`). `rejected(message)` copies a result with `succeeded=False` and the supplied error. `as_row()` serialises the bookmark as ISO text; `from_row(row)` reconstructs the value and treats a zone-less timestamp as UTC.
 
 ### `LoadMessage`
 

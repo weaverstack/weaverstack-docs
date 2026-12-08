@@ -177,7 +177,7 @@ Build compares your project against the copied catalogue declarations: the edite
 
 Borrowed Warehouse Tables and Views appear as local Views; borrowed Lakehouse Tables and Folders use shortcuts (with local wrapper Views for source Views). Health reads borrowed Load state from the source catalogue and local state from development.
 
-When a protected borrowed Table or Folder (`Prohibit rebuild: true`) changes or is affected, Build preserves its contents via Warehouse CTAS, Delta shallow clone or recursive Folder copy, keeping its bookmark intact. Note that Delta shallow clones still depend on source file retention, Folder copies are not atomic snapshots while the source changes, and `Prohibit rebuild` applies only to Build — not Wipe or re-mirroring (see [Protecting data](../../lakehouse/protecting-data.md)).
+When a kept borrowed Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) changes or is affected, Build preserves its contents by copying from the source — Warehouse CTAS (with its primary key restored by `_.[Reconcile keys]`), full Lakehouse Delta table copy, or recursive Folder copy — keeping its bookmark intact. Lakehouse table copies own their own files with history starting at the copy. Note that Folder copies are not atomic snapshots while the source changes, and `Prohibit rebuild` applies only to Build (unless overridden with `--rebuild`), not Wipe or re-mirroring (see [Protecting data](../../lakehouse/protecting-data.md)).
 
 ## Mirror from another workspace
 

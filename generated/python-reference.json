@@ -176,7 +176,7 @@
     {
       "kind": "function",
       "name": "build",
-      "signature": "(source=None, *, items: str | Sequence[str] | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, data_sources=None, bind_data_sources: bool=False, dry_run: bool=False, bundle_only: bool=False, bundle_path: str | Path | None=None, concurrency: int | None=None, session=None) -> BuildResult"
+      "signature": "(source=None, *, items: str | Sequence[str] | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, data_sources=None, bind_data_sources: bool=False, dry_run: bool=False, bundle_only: bool=False, bundle_path: str | Path | None=None, concurrency: int | None=None, rebuild: str | Sequence[str] | None=None, no_rebuild: str | Sequence[str] | None=None, no_impact: str | Sequence[str] | None=None, build_selection=None, confirm=None, session=None) -> BuildResult"
     },
     {
       "kind": "function",

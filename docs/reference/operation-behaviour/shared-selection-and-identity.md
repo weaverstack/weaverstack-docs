@@ -109,7 +109,7 @@ The catalogue is a separate physical Warehouse binding. It never becomes an impl
 | Operation | Item or target grammar | Omitted selection | Narrower selector |
 | --- | --- | --- | --- |
 | Check | positional project directory | current directory | none |
-| Build | repeatable `--item ITEM[=TARGET]`, item type or `PowerBI[/project]` | every configured target | no object selector |
+| Build | repeatable `--item ITEM[=TARGET]`, item type or `PowerBI[/project]` | every configured target | repeatable `--rebuild`, `--no-rebuild`, `--no-impact`, `--build-selection FILE` |
 | Load | positional `ITEM ...`; repeatable `--item ITEM` is the legacy equivalent | every item installed in the catalogue, in logical identity order | repeatable `--name NAME` |
 | Test | positional `ITEM ...`, `PowerBI[/project]`; legacy `--item` | installed items, or project validations in catalogue-free file mode | repeated regex `--name`, repeated `--file` paths/directories/globs |
 | Health | repeatable `--item ITEM` | the complete installed estate | none |
@@ -134,7 +134,7 @@ The left side of each binding must identify an item in project source. Without `
 
 Naming no item selects every key in the configuration's `targets` mapping. An empty mapping does not mean every project item; Build then requires explicit items with explicit or configured destinations.
 
-Build has no object-name selector. It reads the whole project for validation and dependency resolution, but selected logical items remain its installation boundary. Repeated identical selections deduplicate; conflicting exact bindings for the same item fail. An exact binding overrides an overlapping type/project selector. Two ordinary selected items of the same kind cannot use one physical target.
+Selected logical items remain Build's installation boundary; it reads the whole project for validation and dependency resolution. Within the selected items, repeatable `--rebuild NAME`, `--no-rebuild NAME`, `--no-impact NAME` and `--build-selection FILE` control which matched objects or `lib/` helpers are reset, kept in place or stop downstream impact (see [Build behaviour](build.md#directives)). Repeated identical selections deduplicate; conflicting exact bindings for the same item fail. An exact binding overrides an overlapping type/project selector. Two ordinary selected items of the same kind cannot use one physical target.
 
 Build also accepts exact type selectors `Lakehouse`, `Warehouse`, `SemanticModel`, `Report` and `PowerBI`/`PowerBI/<project>`. Type selectors expand known source/configured items; Power BI groups expand their native model/Report definitions. Unknown/empty groups fail. These are not wildcard or regex item selectors. Source items and Power BI items cannot be built in one mixed call. Build destinations still require explicit/configured bindings for each expanded item.
 
@@ -201,6 +201,6 @@ Selecting a logical item scopes the operation to work in that item. A managed de
 - carry Build impact to a selected descendant; or
 - supply ancestry used by Health.
 
-It does not pull in an unselected item. To operate on both sides of a cross-item relationship, select both items. Unexpanded named Load intentionally omits graph expansion and ordering, while Test dependencies describe inspected data rather than a producer chain.
+It does not pull in an unselected item. To operate on both sides of a cross-item relationship, select both items. Unexpanded named Load runs only the matched objects in dependency order without expanding to unselected ancestors or descendants, while Test dependencies describe inspected data rather than a producer chain.
 
 See [Workspace configuration](../configuration-files/workspace-config.md) for physical binding precedence and the individual [operation behaviour](index.md) pages for state and failure details.

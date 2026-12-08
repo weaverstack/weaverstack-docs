@@ -51,22 +51,23 @@ This fits Weaver-owned objects such as:
 - history built from an upstream that only exposes current state; or
 - data whose reconstruction would hit rate limits or operational caps.
 
-When Build plans a change that would normally recreate a protected object, it marks that object as prohibited and skips dropping or rebuilding it. The existing physical object stays in place, Build continues with the rest of the plan (including installing new objects), and metadata, certification and load code still update as long as the physical object itself does not have to be replaced.
+When Build plans a change that would normally recreate a protected object, it keeps the existing physical object, its rows or files, Delta history and Bookmark in place, updates its procedures, modules, validations, metadata and Registry row, and sets it to load. Its descendants are still impacted unless you pass `--no-impact`.
 
-If your edit requires a different physical table or column layout, Build does not alter the table in place — the old object stays as it is. Check the Build preview and the physical table to see whether your change was applied. See [Build behaviour](../reference/operation-behaviour/build.md) for the planning and installation rules, and [Common metadata](../reference/weaver-documents/common-metadata.md) for the field syntax and default.
+If your edit changes the Table's declared columns, order, types, primary key, `Not null` list, `Identity`, or switches `Track changes` off, Build refuses the change before modifying anything so the existing data is left intact. Switching `Track changes` **on** for a protected Table is applied in place without rewriting rows. For a one-off edit to an unprotected Table or Folder that does not require resetting its data, pass `--no-rebuild NAME` on that Build instead of adding `Prohibit rebuild: true` permanently. See [Build behaviour](../reference/operation-behaviour/build.md) for the complete decision and refusal rules, and [Common metadata](../reference/weaver-documents/common-metadata.md) for the field syntax and default.
 
-## A protected borrowed object can become local without resetting its contents
+## A kept borrowed object can become local without resetting its contents
 
-In a Mirror, when Build materialises a changed or affected protected Table or Folder, it preserves the borrowed data instead of dropping the shortcut and starting empty. Warehouse Tables copy rows with native CTAS after removing the destination wrapper View; Lakehouse Tables use a Delta shallow clone after removing the shortcut; Folders use recursive copy. The bookmark is preserved as well. Unprotected objects in a Mirror are dropped and recreated empty instead.
+In a Mirror, when Build materialises a changed or affected kept Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`), it preserves the borrowed data instead of dropping the shortcut and starting empty. Warehouse Tables copy rows with native CTAS after removing the destination wrapper View and restore the source primary key via `_.[Reconcile keys]`; Lakehouse Delta Tables copy in full (`SHOW CREATE TABLE` + `INSERT INTO ... SELECT *`) after removing the shortcut so the copy owns its own files and works on the SQL analytics endpoint; Folders use recursive copy. The bookmark is preserved as well. Unprotected objects in a Mirror are dropped and recreated empty instead.
 
-Check the Build preview before running, because removing the destination shortcut or view is still a change to the destination item. The source stays untouched, but if the copy or clone fails partway through there is no automatic rollback and the destination can be left incomplete. Note also that a Delta shallow clone still depends on the source's underlying files (so it is not an independent backup), and a Folder copy is not an atomic snapshot if the source is changing at the same time. If you need a clean backup or snapshot, copy or migrate the data separately.
+Check the Build preview before running, because removing the destination shortcut or view is still a change to the destination item. The source stays untouched, but if the copy fails partway through there is no automatic rollback and the destination can be left incomplete. A Lakehouse table copy starts its Delta history at the copy, and a Folder copy is not an atomic snapshot if the source is changing at the same time. If you need a clean backup or snapshot, copy or migrate the data separately.
 
 ## What `Prohibit rebuild` does not cover { #know-what-prohibit-rebuild-does-not-do }
 
-**Warning:** `Prohibit rebuild` only stops Build from dropping and recreating an existing object. Load, reload, Wipe and Mirror do not treat it as a general retention lock.
+**Warning:** `Prohibit rebuild` only stops ordinary Build changes from dropping and recreating an existing object. `--rebuild`, Load, reload, Wipe and Mirror do not treat it as a general retention lock.
 
 Specifically:
 
+- `weaver build --rebuild NAME` resets a protected Table or Folder on purpose (asking for confirmation first, or `--yes` unattended).
 - A normal Load still inserts, updates or deletes rows according to the Table or Folder logic.
 - `weaver load --reload` empties each selected Table and rebuilds it from the initial bookmark.
 - Wipe removes managed contents within the confirmed scope.

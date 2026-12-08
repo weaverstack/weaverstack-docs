@@ -123,7 +123,7 @@ weaver build \
 weaver install ./dist/parcel-bundle
 ```
 
-`weaver install` executes the bundle against its frozen workspace, targets and runtime without reopening project source or replanning. `weaver build --dry-run` previews changes without keeping a bundle on disk and requires existing targets. Build, Load and Test all accept `--concurrency N` as a total cap on top of configured resource limits. See [Shared selection](operation-behaviour/shared-selection-and-identity.md) for item and Power BI selectors.
+`weaver install` executes the bundle against its frozen workspace, targets and runtime without reopening project source or replanning. `weaver build --dry-run` previews changes without keeping a bundle on disk and requires existing targets. Use `--rebuild`, `--no-rebuild`, `--no-impact` or `--build-selection FILE` to control which objects within the selected items are reset, updated in place or stop downstream impact (`--yes` confirms overriding `Prohibit rebuild`). Build, Load and Test all accept `--concurrency N` as a total cap on top of configured resource limits. See [Shared selection](operation-behaviour/shared-selection-and-identity.md) for item and Power BI selectors.
 
 ## Load, test and health selection
 
@@ -252,7 +252,8 @@ The groups always appear in this order:
 | --- | --- |
 | Drop, data lost | Removed or emptied, with its rows or files. A Build that recreates a Table or Folder says so; the next Load refills it. |
 | Drop, definition only | Removed with no data lost: a View, procedure, file, schema or rows in the catalogue, or a Shortcut whose source data is kept. |
-| Prune | Found in a target but declared by nothing in the project, so Build removes it. The detail says what goes with it: its data, only its definition, or only a Shortcut whose source data is kept. |
+| Drop, run state | Recorded run state removed from the catalogue, such as load progress and statuses during Unbind, without dropping physical data. |
+| Prune | Found in a target but declared by nothing in the project, so Build removes it. The detail says what goes with it: its data, a load's sibling rejects or staging, only its definition, or only a Shortcut whose source data is kept. |
 | Create | Added. |
 | Update | A definition replaced or refreshed while its content is kept. Where a semantic model is redeployed, the group says Power BI may clear model data until the next refresh. |
 | Load | Loaded by `weaver load`, with the loads each object waits for. |

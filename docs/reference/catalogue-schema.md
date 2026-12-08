@@ -4,7 +4,7 @@ The Weaver catalogue is a set of Fabric Warehouse tables in the `_` schema. This
 
 Treat these tables as read-only for querying and reporting — do not insert, update, delete, truncate or add your own objects under `_`; Weaver's operations maintain these rows.
 
-The catalogue schema is unversioned (there is no schema-version table). Weaver verifies the tables and columns it needs when opening a catalogue and rejects missing or incompatible tables.
+The catalogue schema is unversioned (there is no schema-version table). Weaver verifies the tables and columns it needs when opening a catalogue and rejects missing or incompatible tables. When a newer Weaver adds or changes columns on the 17 Build-written dictionary, semantic or lineage tables, Build reshapes those tables in place in one transaction while preserving every installation's rows; runtime tables (`_.Registry`, `_.Installation`, `_.Bookmark`, `_.LoadStatus`, `_.TestStatus`, `_.Log`, `_.LoadStatistic`) are never reshaped that way.
 
 ## Reading the tables
 
@@ -32,7 +32,7 @@ Every table also has these required `datetime2(6)` audit columns:
 | --- | --- |
 | Which logical items are installed, and where? | `_.Installation`, including resolved `Workspace name`, `Workspace GUID`, `Target name` and `Target item GUID` |
 | What is certified and what source contributed it? | `_.Registry`; `Object type` includes Semantic model, Report and Source artifact; `Object role` includes Source |
-| What did authored data and validation declare? | Schema/Table/Folder/Column/Key/ForeignKey/Test dictionaries, `_.Dependency` and `_.Shortcut` |
+| What did authored data and validation declare? | Schema/Table/Folder/Column/Key (including `Cluster by`)/ForeignKey/Test dictionaries, `_.Dependency` and `_.Shortcut` |
 | What did model readback record? | `_.SemanticModel`, `_.SemanticModelTable`, `_.SemanticModelColumn`, `_.SemanticModelMeasure`, `_.SemanticModelRelationship` |
 | Which DAX validation definition was installed? | `_.SemanticModelTest`, separate from `_.TestDictionary` and current `_.TestStatus` |
 | What has loaded or passed, and where is progress? | `_.Bookmark`, `_.LoadStatus`, `_.TestStatus` |
@@ -177,8 +177,8 @@ The generated table reference below lists every physical column, including audit
 | `Item name` | `varchar(128)` | required | Logical Weaver item name. |
 | `Schema name` | `varchar(128)` | required | The object's schema. |
 | `Object name` | `varchar(128)` | required | The object's name. |
-| `Key type` | `varchar(128)` | required | Primary key or Unique. |
-| `Column set` | `varchar(1000)` | required | The key's columns, comma-separated in declared order. |
+| `Key type` | `varchar(128)` | required | Primary key, Unique or Cluster by. |
+| `Column set` | `varchar(1000)` | required | The columns, comma-separated in declared order. Empty for a Cluster by row that says the table is not clustered. |
 | `Signature` | `varchar(128)` | required | Content hash of the object's source file, so a change can be detected. |
 | `Row insert datetime` | `datetime2(6)` | required | UTC row audit timestamp |
 | `Row update datetime` | `datetime2(6)` | required | UTC row audit timestamp |
@@ -506,6 +506,7 @@ The generated table reference below lists every physical column, including audit
 | `Is incremental` | `bit` | nullable | Whether load accumulates rows rather than replacing them. |
 | `Is static` | `bit` | nullable | Whether the object is loaded once rather than refreshed. |
 | `Prohibit rebuild` | `bit` | nullable | Whether build may drop and recreate this object. |
+| `Track changes` | `bit` | nullable | True where a load keeps the row it replaces or removes, ended, beside the table's current rows. Null otherwise. |
 | `Delete percentage threshold` | `bigint` | nullable | The largest percentage of the target's rows a load may delete before it refuses. Null where nothing is loaded. |
 | `Update percentage threshold` | `bigint` | nullable | The largest percentage of the target's rows a load may update before it refuses. Null where nothing is loaded. |
 | `Stability row threshold` | `bigint` | nullable | How many rows the target holds before the delete and update thresholds apply. Null where nothing is loaded. |

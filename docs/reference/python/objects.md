@@ -112,7 +112,7 @@ Public methods:
 ```python
 columns() -> tuple[str, ...]
 primary_key_columns() -> tuple[str, ...]
-dataframe(row_audit_columns: bool = False) -> Any
+dataframe(row_audit_columns: bool = False, is_current: bool = False) -> Any
 empty_dataframe(row_audit_columns: bool = False) -> Any
 load(
     fault_tolerant: bool = False,
@@ -121,7 +121,7 @@ load(
 ) -> LoadResult
 ```
 
-`columns()` returns business columns in declaration order. `primary_key_columns()` returns the declared key or `()`. `dataframe()` reads the resolved Delta path and omits Weaver's row signature; setting `row_audit_columns=True` appends the three row-audit columns. `empty_dataframe()` returns the same shape with no rows and requires the physical table to exist.
+`columns()` returns business columns in declaration order. `primary_key_columns()` returns the declared key or `()`. `dataframe()` reads the resolved Delta path and omits Weaver's row signature; setting `row_audit_columns=True` appends the three row-audit columns, and setting `is_current=True` filters a `Track changes: true` Table to its current rows (returning all rows on an untracked Table). `empty_dataframe()` returns the same shape with no rows and requires the physical table to exist.
 
 `load()` requires a catalogue anchor and records the outcome before returning. `reload=True` resets the selected table's bookmark and load state, empties the target, then calls `read()`. `ignore_stability_threshold=True` waives declared delete and update limits for that invocation. Without `fault_tolerant=True` any rejected row refuses the load; with it, the load refuses only when rejects exceed the Table's `Reject percentage threshold`, which nothing waives.
 
@@ -174,7 +174,7 @@ Shortcut(
 
 Frozen declaration value used in an item's authored `shortcuts.py`. Its attributes preserve the four constructor arguments.
 
-An authored `Shortcut` declares what Build should create; it is not a data reader. Calling it raises a Weaver error. Runtime object code reads a deployed shortcut by importing the generated name from the deployed `shortcuts` module and calling that generated value with the owning object.
+An authored `Shortcut` declares what Build should create; it is not a data reader. Calling it raises a Weaver error. Runtime object code reads a deployed shortcut by importing the generated name from the deployed `shortcuts` module and calling that generated value with the owning object. Table shortcut readers also accept `dataframe(is_current=True)` to filter a tracked Table to its current rows.
 
 ```python
 from weaver import Shortcut

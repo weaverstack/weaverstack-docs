@@ -24,7 +24,7 @@ weaver load [-h] [--item ITEM] [--name NAME] [--source SOURCE] [--concurrency N]
 : Legacy spelling for a positional Weaver item.
 
 `--name NAME`
-: Select installed objects whose whole name matches this regular expression: Tables/Schema.Object or Files/Schema.Object in a Lakehouse, Schema.Object in a Warehouse. A bare Schema.Object is accepted where it names one object. Repeat to select more. The selected objects run in dependency order.
+: Select installed objects whose whole name matches this regular expression: the full identity, such as Lakehouse/Sales/Tables/Sales.Order, or a shorter Tables/Schema.Object, Files/Schema.Object or Schema.Object where that names one object. Repeat to select more. The selected objects run in dependency order.
 
 `--source SOURCE`
 : Project folder, or an abfss location inside a Fabric session. Defaults to the current directory or Notebook Resources.

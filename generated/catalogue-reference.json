@@ -649,17 +649,18 @@
         },
         {
           "name": "Key type",
-          "notes": "Primary key or Unique.",
+          "notes": "Primary key, Unique or Cluster by.",
           "required": true,
           "type": "varchar(128)",
           "vocabulary": {
+            "cluster_by": "Cluster by",
             "primary_key": "Primary key",
             "unique": "Unique"
           }
         },
         {
           "name": "Column set",
-          "notes": "The key's columns, comma-separated in declared order.",
+          "notes": "The columns, comma-separated in declared order. Empty for a Cluster by row that says the table is not clustered.",
           "required": true,
           "type": "varchar(1000)",
           "vocabulary": null
@@ -693,7 +694,7 @@
           "vocabulary": null
         }
       ],
-      "description": "Declared primary and alternate keys. They identify rows logically but are not built or enforced.",
+      "description": "Declared primary and alternate keys, and the columns a Table is clustered by. A Warehouse table's primary key is built as a constraint that is not enforced. A load makes the table's key and clustering match its rows before it writes. Alternate keys are not built.",
       "key": [
         "Item type",
         "Item name",
@@ -2430,6 +2431,13 @@
         {
           "name": "Prohibit rebuild",
           "notes": "Whether build may drop and recreate this object.",
+          "required": false,
+          "type": "bit",
+          "vocabulary": null
+        },
+        {
+          "name": "Track changes",
+          "notes": "True where a load keeps the row it replaces or removes, ended, beside the table's current rows. Null otherwise.",
           "required": false,
           "type": "bit",
           "vocabulary": null

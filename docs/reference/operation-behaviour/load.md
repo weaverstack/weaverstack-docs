@@ -10,7 +10,7 @@ Within that item boundary, Load has three selection modes:
 
 - **Item-wide:** with no `--name` or `--stale`, select every installed loadable owned by the items.
 - **Stale:** `--stale` selects loadables whose Load assessment is not Green. It uses the same current-state, age and managed-ancestor rules as Health. `--as-of` is a zoned ISO-8601 cutoff, defaults to 24 hours before the run started and is valid only with `--stale`. An empty stale selection succeeds.
-- **Named:** repeatable `--name` is a case-insensitive whole-name regular expression, not a glob or substring. Every pattern must match; matches are deduplicated. Use `Parcel[.]Events` for a literal dot. Lakehouse names can require `Tables/` or `Files/` to disambiguate. Without expansion only the matches run. They run in dependency order: a match waits for any other match it reads, directly or through objects that do not run, with the endpoint refresh or OneLake publication that read needs. No unmatched load is added.
+- **Named:** repeatable `--name` is a case-insensitive whole-name regular expression, not a glob or substring. Every pattern must match; when nothing matches and more than ten installed objects exist, the error lists the closest names and the total count rather than printing every name. Matches are deduplicated. Use `Parcel[.]Events` for a literal dot. Lakehouse names can require `Tables/` or `Files/` to disambiguate, or full identities such as `Lakehouse/Landing/Tables/Parcel.Events`. Without expansion only the matches run. They run in dependency order: a match waits for any other match it reads, directly or through objects that do not run, with the endpoint refresh or OneLake publication that read needs. No unmatched load is added.
 - **Expanded:** `--ancestors` and/or `--descendants` recursively expand original selected loadables separately within requested installed items. Their union runs in dependency order with required endpoint/publication barriers. Use named selection to choose a narrow seed; newly added descendants do not seed a second ancestor closure. For RawEvents → Events → Daily → Summary with Depot → Daily, both flags from Events select RawEvents/Events/Daily/Summary, not Depot. An omitted prerequisite is not automatically refreshed.
 
 `--name` may be combined with `--stale`; freshness filtering and requested expansion follow the installed selection rules. `--reload` and `--stale` are mutually exclusive. Catalogue-free refresh rejects names, stale, reload and both expansion flags; name explicit models or use PowerBI/project selectors with `--source` for project context.
@@ -82,6 +82,25 @@ Load schedules ready nodes under installed dependency ordering and resource limi
 
 Static means load once for the installed generation. An ordinary run that reaches an already-loaded static object records a static skip and does not call its authored source or advance its bookmark. An established static object is Green regardless of age and is therefore excluded by `--stale`. Reload resets the generation state first, so a selected static Table runs again.
 
+## Track changes
+
+On a keyed Table declared `Track changes: true`, Load keeps rows it replaces or removes as **ended rows** instead of overwriting or deleting them in place:
+
+- **Current rows** carry the live delete datetime sentinel; **ended rows** carry the load's UTC instant in `Row delete datetime` (Warehouse) or `row_delete_datetime` (Lakehouse).
+- Change detection, delete claims, unique-key checks and stability counts run against current rows only.
+- At the load's single instant, a changed key ends its current row and inserts a new current row carrying the original insert datetime; a removed key ends its current row; a returning key inserts a fresh row with the load's instant.
+- The write commits atomically (one Delta `MERGE` on a Lakehouse, one transaction on a Warehouse), so a refused or failed load leaves the Table unchanged and an unchanged load writes nothing. Statistics count keys inserted, updated and removed.
+- Ended rows are transient: `--reload` and rebuilds drop them along with the rest of the Table. Readers see every row unless they filter to current rows (such as `Table.dataframe(is_current=True)` in Python).
+
+## Key and clustering reconciliation
+
+Build creates a Table with its declared primary key and `Cluster by` columns and publishes them to `_.KeyDictionary`. After that, each Load reconciles the physical Table against `_.KeyDictionary` before writing:
+
+- **Warehouse:** every generated load procedure calls `_.[Reconcile keys]` first (reading `_.KeyDictionary` through the item's `_.KeyDictionary` view). If the primary key constraint differs, it is dropped and recreated in one transaction. If `Cluster by` differs, one transaction copies the Table into the new clustering, swaps names, drops the old Table and restores the primary key while keeping all columns, identity values and dependent views. A primary-key repair failure raises error `51040` before the load writes; a clustering repair failure changes nothing and the load continues. A Table with `Has load procedure: false` can be reconciled manually with `exec [_].[Reconcile keys] @object_name = 'Schema.Object'`.
+- **Lakehouse:** `Table` compares `_.KeyDictionary`'s `Cluster by` row with `DESCRIBE DETAIL` and alters and optimises the Table once when they differ (a full `OPTIMIZE` when already clustered). A Lakehouse primary key is not a physical constraint.
+
+An object with no `Primary key` or `Cluster by` row in `_.KeyDictionary` is left unchanged in that respect (removing the `Cluster by` header leaves existing clustering alone; an empty `Cluster by:` removes it). Any repair made or clustering repair error is reported on `LoadResult` (`repaired`, `repair_error`) and in the run report.
+
 ## Rejects and thresholds
 
 A fault is anything that keeps a load from publishing everything it staged: an error, a stability breach, or rejected rows or files. Each Table's and Folder's declared thresholds decide whether that one object publishes. Its [fault tolerance](#fault-tolerance) decides what its failure does to the rest of the run.
@@ -100,7 +119,7 @@ A declared delete/update stability-threshold breach also never modifies the targ
 
 ### Upgrading to 0.12
 
-Weaver 0.12 changes the Warehouse load procedures, so the next Build reinstalls every generated Warehouse load procedure and Weaver's `_.Load` and `_.Test`. No Table is rebuilt for it. A fault-tolerant load that rejects more than 5% of what it staged now refuses instead of publishing the rest; declare a higher `Reject percentage threshold` on any Table or Folder that should keep publishing at that rate. A Warehouse refusal whose message contains `%` is now raised with that message, not as an empty syntax error.
+Weaver 0.12 adds columns to `_.TableDictionary` and `_.FolderDictionary`, adds `Cluster by` to `_.KeyDictionary`, and updates Warehouse load procedures. On the first Build with 0.12, Weaver reshapes existing Build-written dictionary tables in place while keeping every installation's rows, upgrades 0.11 Python document signatures in place, and reinstalls every generated Warehouse load procedure plus `_.Load`, `_.Test`, `_.[Reconcile keys]` and the `_.KeyDictionary` view. No existing Table is rebuilt for the upgrade. Once load procedures redeploy and Fabric Environments are republished, a fault-tolerant load that rejects more than 5% of what it staged refuses instead of publishing the rest; declare a higher `Reject percentage threshold` on any Table or Folder that should keep publishing at that rate. A Warehouse refusal whose message contains `%` is now raised with that message, not as an empty syntax error.
 
 ## Reload
 

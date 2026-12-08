@@ -12,7 +12,10 @@ Dependencies never widen the write scope into items you did not select.
 
 A successful Build records each installed object, its physical kind and its signature in `_.Registry`. A physical Table or View with a matching name is only treated as Weaver-owned if it has matching certification in the catalogue.
 
-Signatures capture the installable definition — your code, queries, relevant metadata, dependencies and generated code — rather than file timestamps or git history. The hash format itself is internal.
+Signatures capture the installable definition — your code, queries, relevant metadata, dependencies and generated code — rather than file timestamps or git history. The hash format itself is internal. Two rules matter when you edit files:
+
+- **Python `lib/` helpers:** a Python document signs only its own file, and each helper signs its own bytes. Editing, adding or removing a `lib/` helper marks every installed object that imports it (directly or through other helpers) as impacted (`helper impacts` in the install selection).
+- **`Cluster by`:** clustering changes no rows or query results, so `Cluster by` is outside signatures. Changing only `Cluster by` writes `_.KeyDictionary` without rebuilding the Table, setting it to load or impacting its readers; the Table's next Load applies the clustering.
 
 Build also checks the physical inventory of each selected target so it catches objects that were dropped or replaced outside Weaver, even when the signature in `_.Registry` still matches.
 
@@ -73,10 +76,31 @@ Once those consumers are rebuilt against the newer producer, another identical B
 
 In a mirrored development workspace, unchanged borrowed objects stay borrowed. When Build selects a borrowed object as changed or impacted, installing it replaces the borrowed view or shortcut with a local object and marks its `_.Mirror` row deleted (keeping the row as history). Unrelated borrowed objects stay borrowed, and items you did not select are untouched.
 
+## Override selection for one Build
+
+When the default rebuild-and-impact rule is either too cautious or too broad for a specific change, pass directives on the command line or in a YAML `--build-selection FILE`:
+
+- **`--rebuild NAME`** resets matched objects even when unchanged or marked `Prohibit rebuild` (prompting before dropping a protected Table or Folder; `--yes` confirms unattended). Its readers are impacted as usual.
+- **`--no-rebuild NAME`** keeps the object's rows or files, Delta history and Bookmark while updating its procedures, modules, validations and metadata in place, and sets it to load. Incompatible declared shape, key or kind changes are refused before work starts.
+- **`--no-impact NAME`** stops a changed or rebuilt object's change from propagating to its readers and preserves its Registry build date. It is ignored if an ancestor's change reaches the object. Keep a `no_impact` flag or selection file in force until a Build with it succeeds.
+
+```yaml title="build-selection.yml"
+no_rebuild:
+  - Parcel.StatusEvent
+no_impact:
+  - Parcel.StatusEvent
+```
+
+```bash
+weaver build --item Warehouse/Operations --build-selection build-selection.yml --dry-run
+```
+
+Names accept full identities (`Lakehouse/Landing/Tables/Parcel.Event`), shorter unambiguous forms (`Tables/Parcel.Event` or `Parcel.Event`), or `lib/` helper paths (`lib/dates.py`).
+
 ## Rebuild starts a new current state
 
-Rebuilding a Table or Folder normally resets its bookmark and current Load state. Protected borrowed Tables and Folders (`Prohibit rebuild: true`) preserve their contents and bookmark when materialised — check the Build preview to confirm which path applies. Rebuilding a Test or Assumption resets its current Test state. Impacted descendants get the same reset when rebuilt.
+Rebuilding a Table or Folder normally resets its bookmark and current Load state. Kept Tables and Folders (`Prohibit rebuild: true` or `--no-rebuild`) preserve their rows or files, Delta history and bookmark — including when materialised from a Mirror — while still becoming Pending so the next Load runs their updated code. Rebuilding a Test or Assumption resets its current Test state. Impacted descendants get the same reset when rebuilt.
 
-Objects Build skips keep their existing state, and operational history in `_.Log` and `_.LoadStatistic` is never cleared by a rebuild. An existing data object marked `Prohibit rebuild: true` is kept in place rather than dropped and recreated (new objects with the flag are still installed on their first Build).
+Objects Build skips keep their existing state, and operational history in `_.Log` and `_.LoadStatistic` is never cleared by a rebuild. Executed Build install summaries also count `pruned` objects alongside selected work so an item that only prunes undeclared objects is not reported as up to date.
 
 See [Build behaviour](../../reference/operation-behaviour/build.md) for exact selection, removal, certification and failure rules, [Dependencies](../connected-items/dependencies.md) for the managed graph, and [Borrowed and local data](../mirror/borrowed-and-local-data.md) for mirrored state.

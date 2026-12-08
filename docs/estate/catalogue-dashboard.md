@@ -144,7 +144,7 @@ The Workspaces and Semantic model pages offer the first three fields. Without a 
 
 The lists in the Filters pane are written when the Dashboard is deployed, so an item or object installed since then is not in them and cannot be selected. A new item shows only while nothing is selected; a new object in a listed item shows while no Object type or Object name is selected. Deploy again to add them to the lists.
 
-One Power BI measure returns a page, and a measure's text is limited to about 2 million characters. A page whose data exceeds that says so, with its size, and asks you to narrow the selection in the Filters pane. [Exported pages](#export-static-pages) carry no such limit.
+One Power BI measure returns a page, and a measure's text is limited to about 2 million characters. Each data section has a hidden size measure that sums row lengths without joining them, so a page whose data exceeds the measure budget reports its size and asks you to narrow the selection in the Filters pane rather than failing in DAX. [Exported pages](#export-static-pages) carry no such limit.
 
 ## Export static pages
 
@@ -156,7 +156,7 @@ weaver catalogue-dashboard export --path dashboard-pages --workspace-config work
 
 The folder receives one file per page, named by the page, and `index.html`, the Workspaces page. A bar of links at the top of each page opens the others. The data is the deployed model's as it is when you export, with no Filters pane selection. Each page is joined outside Power BI, so it is not limited to the 2 million characters one measure returns. `--name` defaults to `catalogue_dashboard:`.
 
-Exporting a Dashboard over two catalogues wrote these pages. The Items, Health, Orchestration and Semantic model pages are each just over the 2 million characters one measure returns, and the Entity dictionary is nearly three times that. Weaver reads a section too long for one DAX value row by row:
+Exporting a Dashboard over two catalogues wrote these pages. The Items, Health, Orchestration and Semantic model pages are each just over the 2 million characters one measure returns, and the Entity dictionary is nearly three times that. When a section exceeds one DAX text value, export reads its deployed TMDL expression row by row without requiring redeployment, and refuses rather than truncates if any part reaches Power BI's 100,000-row query cap:
 
 <!-- cli-capture: {"id": "212-dashboard-export", "title": "Catalogue Dashboard export · eight pages"} -->
 <p class="terminal-intro">The command returned:</p>

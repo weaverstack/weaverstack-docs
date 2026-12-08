@@ -39,6 +39,31 @@
           "required": false
         },
         {
+          "help": "Reset its data, so the next load fills it under the new definition. NAME is a regular expression over whole names: the full identity, such as Lakehouse/Sales/Tables/Sales.Order or Warehouse/Reporting/Sales.Order, or a shorter Tables/Schema.Object, Files/Schema.Object or Schema.Object where that names one object. A lib/ helper is named by its path, such as lib/dates.py. Naming a Prohibit rebuild Table or Folder asks first. Repeat to name more.",
+          "invocation": "--rebuild NAME",
+          "required": false
+        },
+        {
+          "help": "Keep its data; its new definition still applies (as Prohibit rebuild, for this Build). NAME is written as --rebuild takes it. Repeat to name more.",
+          "invocation": "--no-rebuild NAME",
+          "required": false
+        },
+        {
+          "help": "Its change goes no further; nothing below it is rebuilt, and its build date stays. NAME is written as --rebuild takes it. Repeat to name more.",
+          "invocation": "--no-impact NAME",
+          "required": false
+        },
+        {
+          "help": "YAML file with rebuild, no_rebuild and no_impact lists of names, meaning what --rebuild, --no-rebuild and --no-impact mean. They combine with the flags and apply in full each time the file is given. Keep no_impact in the file until a Build with it has succeeded.",
+          "invocation": "--build-selection FILE",
+          "required": false
+        },
+        {
+          "help": "Rebuild the Prohibit rebuild objects --rebuild or a build selection names, without asking.",
+          "invocation": "--yes",
+          "required": false
+        },
+        {
           "help": "Limit total simultaneous execution for this invocation; retain resource limits.",
           "invocation": "--concurrency N",
           "required": false
@@ -81,7 +106,7 @@
           "required": false
         }
       ],
-      "synopsis": "weaver build [-h] [--item ITEM[=TARGET]] [--data-source EXPRESSION=KIND/NAME] [--bind-data-sources] [--dry-run] [--bundle-only] [--bundle-path PATH] [--concurrency N] [--json] [--non-interactive] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [SOURCE]"
+      "synopsis": "weaver build [-h] [--item ITEM[=TARGET]] [--data-source EXPRESSION=KIND/NAME] [--bind-data-sources] [--dry-run] [--bundle-only] [--bundle-path PATH] [--rebuild NAME] [--no-rebuild NAME] [--no-impact NAME] [--build-selection FILE] [--yes] [--concurrency N] [--json] [--non-interactive] [--workspace WORKSPACE] [--workspace-config WORKSPACE_CONFIG] [--environment ENVIRONMENT] [--catalogue CATALOGUE] [SOURCE]"
     },
     {
       "command": "catalogue-dashboard",
@@ -783,7 +808,7 @@
           "required": false
         },
         {
-          "help": "Select installed objects whose whole name matches this regular expression: Tables/Schema.Object or Files/Schema.Object in a Lakehouse, Schema.Object in a Warehouse. A bare Schema.Object is accepted where it names one object. Repeat to select more. The selected objects run in dependency order.",
+          "help": "Select installed objects whose whole name matches this regular expression: the full identity, such as Lakehouse/Sales/Tables/Sales.Order, or a shorter Tables/Schema.Object, Files/Schema.Object or Schema.Object where that names one object. Repeat to select more. The selected objects run in dependency order.",
           "invocation": "--name NAME",
           "required": false
         },
