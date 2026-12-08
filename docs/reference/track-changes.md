@@ -8,7 +8,7 @@ schema_type: TechArticle
 
 # Tracking changes
 
-Every keyed Table in Weaver detects whether a row actually changed before writing it, and can optionally keep the rows a load replaces or removes. [Principles of Data Engineering](https://principlesofdataengineering.org/) covers the theory in [Tracking changes](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/tracking-changes/); this page explains how Weaver applies it in Fabric and the three Table metadata keys that control it:
+Every keyed Table in Weaver detects whether a row actually changed before writing it, and can optionally keep the rows a load replaces or removes. Three Table metadata keys control that behaviour:
 
 - **`Comparison columns`** and **`Comparison exclusions`** control *which columns decide whether a matched row changed*.
 - **`Track changes: true`** controls *whether replaced and removed rows are kept* beside current rows instead of overwritten or deleted in place.
