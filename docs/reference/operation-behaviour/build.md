@@ -36,17 +36,13 @@ When an object's data is kept (`Prohibit rebuild` or `--no-rebuild`) and its doc
 
 `Cluster by` is outside every declaration signature: changing only `Cluster by` writes `_.KeyDictionary` without rebuilding the Table, setting it to load or impacting readers, and the next Load applies the clustering.
 
-Python documents sign only their own file (older 0.11 combined signatures are upgraded in place). Editing, adding, removing or rebuilding a `lib/` helper impacts every installed object that imports it directly or through other helpers, counted under `helper impacts` in the install selection. Naming a helper in `--no-impact` still deploys it without impacting its direct importers.
+Python documents sign only their own file. Editing, adding, removing or rebuilding a `lib/` helper impacts every installed object that imports it directly or through other helpers, counted under `helper impacts` in the install selection. Naming a helper in `--no-impact` still deploys it without impacting its direct importers.
 
 ### `Prohibit rebuild` and mirrored objects
 
 `Prohibit rebuild` keeps an existing Table or Folder's data when it is changed or reached by impact; it still sets the object to load, impacts its readers and updates its build date, and does not prevent first installation, `--rebuild`, deliberate Wipe or `--reload`.
 
-In a mirrored development destination, Build treats each touched object as production does: what production keeps (`Prohibit rebuild` or `--no-rebuild`), Build materialises locally by copying its source data; what production resets, Build creates fresh and empty without copying. Warehouse Tables copy via CTAS (clustered as `_.KeyDictionary` says, then `_.[Reconcile keys]` restores the source primary key); Lakehouse Delta Tables copy in full (`SHOW CREATE TABLE` + `INSERT INTO ... SELECT *`, so the copy owns its own data files and works on the SQL analytics endpoint, with Delta history starting at the copy); Lakehouse Folders copy files recursively. Source data remains unchanged, retained bookmarks stay in place, changed Load definitions become Pending and failed materialisation blocks certification.
-
-### Automatic catalogue upgrade
-
-When a newer Weaver adds or changes columns on the 17 Build-written dictionary, semantic or lineage catalogue tables, Build reshapes those tables in place in one transaction (matching columns by name, swapping the table and restoring the key constraint) while keeping every installation's rows. The reshape waits behind user-table checks so a refused Build changes nothing. Runtime tables (`_.Registry`, `_.Installation`, `_.Bookmark`, `_.LoadStatus`, `_.TestStatus`, `_.Log`, `_.LoadStatistic`) are never reshaped by this step.
+In a mirrored development destination, Build treats each touched object as production does: what production keeps (`Prohibit rebuild` or `--no-rebuild`), Build materialises locally by copying its source data; what production resets, Build creates fresh and empty without copying. Warehouse Tables copy via CTAS (clustered as `_.KeyDictionary` says, then `_.[Reconcile keys]` restores the source primary key); Lakehouse Delta Tables copy in full so the copy owns its own data files with Delta history starting at the copy; Lakehouse Folders copy files recursively. Source data remains unchanged, retained bookmarks stay in place, changed Load definitions become Pending and failed materialisation blocks certification.
 
 ## Power BI deployment modes
 

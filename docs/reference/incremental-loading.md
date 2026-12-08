@@ -123,7 +123,7 @@ Your bookmark says where your consumer stopped. Which incoming data changed afte
 | Source | Managed | Identifying changed data |
 | --- | --- | --- |
 | Weaver Folder | Weaver managed | `files_since()` and `deleted_since()`, compared with your bookmark. |
-| Weaver Table | Weaver managed | The audit datetime Weaver sets on each row, `[Row update datetime]` in a Warehouse and `row_update_datetime` in a Lakehouse, compared with your bookmark. Declare `Track changes: true` on the source Table when an incremental consumer also needs to read keys that were replaced or removed since its bookmark (filtering on `[Row delete datetime]` / `row_delete_datetime`). |
+| Weaver Table | Weaver managed | The audit datetime Weaver sets on each row, `[Row update datetime]` in a Warehouse and `row_update_datetime` in a Lakehouse, compared with your bookmark. Declare `Track changes: true` on the source Table when an incremental consumer also needs to read keys that were replaced or removed since its bookmark; see [Track changes](track-changes.md). |
 | Incoming source | Unmanaged | Depends on the source; polling tables are a common pattern. |
 
 If the data already loads through a Weaver pipeline, Weaver knows exactly what changed in every Folder and Table it manages, so you can load incrementally at every stage of the pipeline, as the worked example below does.

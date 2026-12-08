@@ -81,7 +81,7 @@ Current Load/Test state and operational Log evidence use these catalogue values:
 - `Succeeded` — work completed acceptably;
 - `Failed` — evaluated work produced an unacceptable result;
 - `Error` — work could not be evaluated;
-- `Blocked` — an upstream prerequisite prevented execution. Load no longer records it; Load rows from earlier versions may still hold it; and
+- `Blocked` — an upstream prerequisite prevented Test or Assumption execution; and
 - `Rejected` — Load published its accepted input and kept rejected input within the reject threshold.
 
 A pruned Load node writes no catalogue row, so its current state stays what its last load left. A load refused at a reject or stability threshold is `Failed`.

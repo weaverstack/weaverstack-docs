@@ -72,7 +72,7 @@ History remains after an object is rebuilt.
 | `_.Log` | A history of settled Weaver work, correlated by workflow. | You need to reconstruct a run or investigate a failed or blocked unit of work. |
 | `_.LoadStatistic` | The row counts and timing recorded for each Load. | You need to understand what a Load moved or compare activity across runs. |
 
-`_.LoadStatus` gives the current outcome. `_.LoadStatistic` gives the activity for a particular Load. A load pruned beneath a failure records nothing: its current status stays its last real outcome, with no new Log row or load statistic. `Blocked` rows can still appear in catalogues written by earlier versions of Weaver.
+`_.LoadStatus` gives the current outcome. `_.LoadStatistic` gives the activity for a particular Load. A load pruned beneath a failure records nothing: its current status stays its last real outcome, with no new Log row or load statistic.
 
 ## Mirrored and borrowed state
 

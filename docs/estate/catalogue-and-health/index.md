@@ -192,7 +192,7 @@ select * from [_].[LoadStatus];
 select * from [_].[TestStatus];
 ```
 
-Keep current status separate from history: a load pruned beneath a failure records nothing, so its current status stays its last real outcome, with no new Log row or load statistic. `Blocked` rows can still appear in catalogues written by earlier versions of Weaver. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand.
+Keep current status separate from history: a load pruned beneath a failure records nothing, so its current status stays its last real outcome, with no new Log row or load statistic. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand.
 
 To browse the same state in Power BI, deploy the [Catalogue Dashboard](../catalogue-dashboard.md).
 

@@ -156,7 +156,7 @@ weaver catalogue-dashboard export --path dashboard-pages --workspace-config work
 
 The folder receives one file per page, named by the page, and `index.html`, the Workspaces page. A bar of links at the top of each page opens the others. The data is the deployed model's as it is when you export, with no Filters pane selection. Each page is joined outside Power BI, so it is not limited to the 2 million characters one measure returns. `--name` defaults to `catalogue_dashboard:`.
 
-Exporting a Dashboard over two catalogues wrote these pages. The Items, Health, Orchestration and Semantic model pages are each just over the 2 million characters one measure returns, and the Entity dictionary is nearly three times that. When a section exceeds one DAX text value, export reads its deployed TMDL expression row by row without requiring redeployment, and refuses rather than truncates if any part reaches Power BI's 100,000-row query cap:
+Exporting a Dashboard over two catalogues wrote these pages. The Items, Health, Orchestration and Semantic model pages are each just over the 2 million characters one measure returns, and the Entity dictionary is nearly three times that. When a section exceeds one DAX text value, export reads it row by row without requiring redeployment, and refuses rather than truncates if a part exceeds Power BI's query row limit:
 
 <!-- cli-capture: {"id": "212-dashboard-export", "title": "Catalogue Dashboard export · eight pages"} -->
 <p class="terminal-intro">The command returned:</p>

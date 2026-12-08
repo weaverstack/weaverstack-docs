@@ -84,20 +84,14 @@ Static means load once for the installed generation. An ordinary run that reache
 
 ## Track changes
 
-On a keyed Table declared `Track changes: true`, Load keeps rows it replaces or removes as **ended rows** instead of overwriting or deleting them in place:
-
-- **Current rows** carry the live delete datetime sentinel; **ended rows** carry the load's UTC instant in `Row delete datetime` (Warehouse) or `row_delete_datetime` (Lakehouse).
-- Change detection, delete claims, unique-key checks and stability counts run against current rows only.
-- At the load's single instant, a changed key ends its current row and inserts a new current row carrying the original insert datetime; a removed key ends its current row; a returning key inserts a fresh row with the load's instant.
-- The write commits atomically (one Delta `MERGE` on a Lakehouse, one transaction on a Warehouse), so a refused or failed load leaves the Table unchanged and an unchanged load writes nothing. Statistics count keys inserted, updated and removed.
-- Ended rows are transient: `--reload` and rebuilds drop them along with the rest of the Table. Readers see every row unless they filter to current rows (such as `Table.dataframe(is_current=True)` in Python).
+On a keyed Table declared `Track changes: true`, Load keeps replaced and removed rows as ended rows (setting the delete datetime to the load's UTC instant) beside current rows, committing atomically. Classification runs against current rows only, ended rows are dropped by `--reload` and rebuilds, and unfiltered reads return all rows. See [Track changes](../track-changes.md) for full read, key, clustering and in-place switch-on rules.
 
 ## Key and clustering reconciliation
 
 Build creates a Table with its declared primary key and `Cluster by` columns and publishes them to `_.KeyDictionary`. After that, each Load reconciles the physical Table against `_.KeyDictionary` before writing:
 
-- **Warehouse:** every generated load procedure calls `_.[Reconcile keys]` first (reading `_.KeyDictionary` through the item's `_.KeyDictionary` view). If the primary key constraint differs, it is dropped and recreated in one transaction. If `Cluster by` differs, one transaction copies the Table into the new clustering, swaps names, drops the old Table and restores the primary key while keeping all columns, identity values and dependent views. A primary-key repair failure raises error `51040` before the load writes; a clustering repair failure changes nothing and the load continues. A Table with `Has load procedure: false` can be reconciled manually with `exec [_].[Reconcile keys] @object_name = 'Schema.Object'`.
-- **Lakehouse:** `Table` compares `_.KeyDictionary`'s `Cluster by` row with `DESCRIBE DETAIL` and alters and optimises the Table once when they differ (a full `OPTIMIZE` when already clustered). A Lakehouse primary key is not a physical constraint.
+- **Warehouse:** every generated load procedure calls `_.[Reconcile keys]` first (reading `_.KeyDictionary` through the item's `_.KeyDictionary` view). If the primary key constraint differs, it is recreated in one transaction. If `Cluster by` differs, one transaction recreates the Table with the new clustering while keeping its rows, identity values, dependent views and primary key. A primary-key repair failure fails the load before any rows are written; a clustering repair failure leaves the Table as it was and lets the load continue. A Table with `Has load procedure: false` can be reconciled manually with `exec [_].[Reconcile keys] @object_name = 'Schema.Object'`.
+- **Lakehouse:** before loading, Weaver compares the Table's clustering with `_.KeyDictionary` and alters and optimises the Table once when they differ. A Lakehouse primary key is not a physical constraint.
 
 An object with no `Primary key` or `Cluster by` row in `_.KeyDictionary` is left unchanged in that respect (removing the `Cluster by` header leaves existing clustering alone; an empty `Cluster by:` removes it). Any repair made or clustering repair error is reported on `LoadResult` (`repaired`, `repair_error`) and in the run report.
 
@@ -116,10 +110,6 @@ The reject threshold applies to every load however small; `Stability row thresho
 A declared delete/update stability-threshold breach also never modifies the target. Fault tolerance changes whether that refusal is raised or returned, not whether the change is applied. An incremental merge that would violate an existing unique key is fatal regardless of fault tolerance and does not modify the target.
 
 `--ignore-stability-threshold` / Python `ignore_stability_threshold=True` waives declared delete/update thresholds for this invocation only. Use it only when the large change is intended. It does not waive the reject threshold or null/unique-key checks, and does not change fault tolerance, selection, declarations or bookmarks. Without that override the refusal above applies.
-
-### Upgrading to 0.12
-
-Weaver 0.12 adds columns to `_.TableDictionary` and `_.FolderDictionary`, adds `Cluster by` to `_.KeyDictionary`, and updates Warehouse load procedures. On the first Build with 0.12, Weaver reshapes existing Build-written dictionary tables in place while keeping every installation's rows, upgrades 0.11 Python document signatures in place, and reinstalls every generated Warehouse load procedure plus `_.Load`, `_.Test`, `_.[Reconcile keys]` and the `_.KeyDictionary` view. No existing Table is rebuilt for the upgrade. Once load procedures redeploy and Fabric Environments are republished, a fault-tolerant load that rejects more than 5% of what it staged refuses instead of publishing the rest; declare a higher `Reject percentage threshold` on any Table or Folder that should keep publishing at that rate. A Warehouse refusal whose message contains `%` is now raised with that message, not as an empty syntax error.
 
 ## Reload
 
