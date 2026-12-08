@@ -28,9 +28,13 @@ Each section, and the report as a whole, is classified as **Green**, **Amber** o
 
 **Green** means the assessed subjects have no current finding. Loads have been processed and are fresh, validations have passed since their dependencies last changed, and the installed catalogue is consistent with the evidence Health inspected.
 
-**Amber** means the estate needs work but does not currently record a failure for that subject. Common examples are a Table that has not loaded since Build, a load that completed with rejected rows, data older than the chosen freshness point, or a Test whose inputs changed after it passed.
+**Amber** means the estate needs work but does not currently record a failure for that subject. Common examples are a Table that has not loaded since Build, a load that completed with rejected rows, data older than the chosen freshness point, a Table pruned beneath a failed upstream load (`load_ancestor_unestablished`, naming the failed ancestor), or a Test whose inputs changed after it passed.
 
-**Red** means the current state records a failure or contradiction. A failed, errored or blocked Load or validation is Red. So is Build state that claims an installation which cannot be resolved or, when inventory is enabled, cannot be found in the expected physical form.
+**Red** means the current state records a failure or contradiction. A failed or errored Load, a failed, errored or blocked validation, or Build state that claims an installation which cannot be resolved or (when inventory is enabled) cannot be found in the expected physical form is Red.
+
+## Findings carry the recorded reason
+
+When a Load or validation fails, errors or is pruned beneath an upstream failure, Health surfaces the detail the catalogue already recorded—the error message from `_.Log`, validation rule descriptions and discrepancy counts, and the failed ancestor (`caused_by`)—directly in the report and its JSON output. You do not need to query `_.Log` by hand to see why a finding is Amber or Red. On a Green estate, Health reads no `_.Log` rows.
 
 ## Stale is not failed
 

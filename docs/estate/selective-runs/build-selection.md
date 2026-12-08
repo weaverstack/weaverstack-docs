@@ -78,24 +78,40 @@ In a mirrored development workspace, unchanged borrowed objects stay borrowed. W
 
 ## Override selection for one Build
 
-When the default rebuild-and-impact rule is either too cautious or too broad for a specific change, pass directives on the command line or in a YAML `--build-selection FILE`:
+By default, any definition change rebuilds the object and every installed descendant in the selected items. That is the safest rule, because Weaver never tries to guess whether an edit changed data or only metadata or performance.
 
-- **`--rebuild NAME`** resets matched objects even when unchanged or marked `Prohibit rebuild` (prompting before dropping a protected Table or Folder; `--yes` confirms unattended). Its readers are impacted as usual.
-- **`--no-rebuild NAME`** keeps the object's rows or files, Delta history and Bookmark while updating its procedures, modules, validations and metadata in place, and sets it to load. Incompatible declared shape, key or kind changes are refused before work starts.
-- **`--no-impact NAME`** stops a changed or rebuilt object's change from propagating to its readers and preserves its Registry build date. It is ignored if an ancestor's change reaches the object. Keep a `no_impact` flag or selection file in force until a Build with it succeeds.
+When you know a specific change does not need a full reset—or when you intentionally want to reset a protected Table—three directives answer two separate questions for a single Build:
+
+1. **What happens to the object itself: is its data reset?**
+   - **`--rebuild NAME`** resets matched objects even when unchanged or marked `Prohibit rebuild` (prompting before dropping a protected Table or Folder; pass `--yes` unattended).
+   - **`--no-rebuild NAME`** keeps the object's rows or files, Delta history and Bookmark while updating its procedures, modules, validations, metadata and Registry row in place, and sets it to load. Incompatible declared changes (such as a Table redeclared as a View, a changed primary key, column/type/order mismatch, or switching `Track changes` off) are refused before anything changes.
+2. **Does the object's change go further: are its readers impacted?**
+   - **`--no-impact NAME`** stops a changed or rebuilt object's change from propagating to its readers and preserves its Registry build date. It is ignored if an ancestor's change reaches the object. Keep a `no_impact` flag or file in force until a Build with it succeeds.
+
+Common deployment scenarios:
+
+| Situation | Directives | Result |
+| --- | --- | --- |
+| Edit a description, note or query optimisation that produces the same data | `--no-rebuild X --no-impact X` | Keeps `X`'s data and bookmark, updates its code and metadata in place, sets `X` to load, and leaves readers untouched. |
+| Switch `Track changes: true` on for an existing Table without losing rows | `--no-rebuild X` | Keeps `X`'s rows and bookmark, switches its load code and key dictionary in place; the next Load applies the tracked key and clustering. |
+| Reset a `Prohibit rebuild` Table on purpose | `--rebuild X` | Prompts for confirmation (or pass `--yes`), drops and recreates `X` empty, and rebuilds its readers. |
+| Reformat or comment a shared Python `lib/` helper without triggering downstream rebuilds | `--no-impact lib/dates.py` | Redeploys the helper while leaving its importing Tables and Folders untouched. |
+| Apply a reviewed list of overrides in CI or a release | `--build-selection build-selection.yml` | Combines YAML `rebuild`, `no_rebuild` and `no_impact` lists with CLI flags; frozen into the bundle under `--bundle-only`. |
 
 ```yaml title="build-selection.yml"
 no_rebuild:
-  - Parcel.StatusEvent
+  - Parcel[.]StatusEvent
 no_impact:
-  - Parcel.StatusEvent
+  - Parcel[.]StatusEvent
 ```
 
 ```bash
 weaver build --item Warehouse/Operations --build-selection build-selection.yml --dry-run
 ```
 
-Names accept full identities (`Lakehouse/Landing/Tables/Parcel.Event`), shorter unambiguous forms (`Tables/Parcel.Event` or `Parcel.Event`), or `lib/` helper paths (`lib/dates.py`).
+In a mirrored development workspace, Build follows the same rule as production: objects whose data is kept (`Prohibit rebuild` or `--no-rebuild`) are copied in from the source, while rebuilt objects are created empty without copying.
+
+Patterns are case-insensitive whole-name regular expressions matching full identities (`Lakehouse/Landing/Tables/Parcel.Event`), shorter unambiguous names (`Tables/Parcel.Event` or `Parcel.Event`), or `lib/` helper paths (`lib/dates.py`). See [Build selection file](../../reference/configuration-files/build-selection.md) for the YAML format and validation rules.
 
 ## Rebuild starts a new current state
 

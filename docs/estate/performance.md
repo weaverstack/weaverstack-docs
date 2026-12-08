@@ -34,7 +34,15 @@ Use the breakdown to decide where to look next:
 | Many tiny nodes with little row movement | Repeated session, metadata, storage and scheduling overhead |
 | A node failed or was pruned | Correct that condition before treating its short runtime as evidence |
 
-## 3. Tune the bottleneck { #3-adjust-the-work-not-just-the-lane-count }
+## 3. Shape the table and change volume
+
+Before adding concurrency lanes, reduce how much data each slow node reads and rewrites:
+
+- **Load incrementally where sources grow over time:** use consumer bookmarks and audit timestamps so each run reads only what changed since the last clean load. See [Incremental loading](../reference/incremental-loading.md).
+- **Exclude volatile columns from change detection:** if a source carries an extraction timestamp or batch column that changes on every run even when business values did not, declare `Comparison exclusions` so Weaver skips rewriting unchanged rows and downstream consumers do not reprocess them. See [Tracking changes](../reference/track-changes.md).
+- **Cluster large Tables on filter and join keys:** declare `Cluster by` (up to four columns, including Weaver's audit timestamps) on Lakehouse and Warehouse Tables. Changing only `Cluster by` does not rebuild the Table or impact its readers—the next Load applies or updates the clustering. Tracked Tables (`Track changes: true`) default to clustering on their delete timestamp so current-row queries prune ended rows. See [Table reference](../reference/weaver-documents/table.md).
+
+## 4. Tune the bottleneck { #3-adjust-the-work-not-just-the-lane-count }
 
 Independent nodes can run in parallel, subject to their dependencies and Fabric service limits. Use [Control concurrency](concurrency.md) to adjust either the overall `--concurrency` cap or the per-resource limits for the constrained engine.
 

@@ -10,17 +10,17 @@ Each level serves a different purpose: row audit columns tell you when a stored 
 
 Catalogue timestamps and bookmarks use UTC. Each bookmark belongs to the consuming object rather than the source — if two tables read the same upstream table, each tracks its own progress independently.
 
-## Row audit columns describe current rows
+## Row audit columns describe row lifecycle state
 
-Weaver adds three managed audit timestamps to Tables: when a row was inserted, when it was last updated and its delete-lifecycle value. A live row carries a non-null maximum-date sentinel in the delete field. These columns are outside the business schema you author, and you cannot use them as business columns.
+Weaver adds three managed audit timestamps to Tables: when a row was inserted, when it was last updated and its delete-lifecycle value. A current row carries Weaver's live sentinel (`9999-12-31 23:59:59.999999`) in the delete column. These columns sit outside the business schema you author, and you cannot use them as business columns.
 
-In a Python Table, `dataframe()` returns business columns by default. Pass `row_audit_columns=True` to append the three audit columns:
+In a Python Table, `dataframe()` returns business columns by default. Pass `row_audit_columns=True` to append the three audit columns, and `is_current=True` to filter a tracked Table to its current rows:
 
 ```python
-current = Parcel__CurrentStatus(self).dataframe(row_audit_columns=True)
+current = Parcel__CurrentStatus(self).dataframe(row_audit_columns=True, is_current=True)
 ```
 
-These columns describe the rows currently in the Table — they are not a full version log of past values or physically deleted rows. If you need historical versions of business rows, model a history Table or use Change Data Feed.
+On an untracked Table (the default), replaced rows are overwritten and removed rows are deleted, so the audit columns describe only the rows currently in the Table. Declaring `Track changes: true` on a keyed Table keeps replaced and removed rows alongside current rows as ended rows with their delete timestamp set to the load's instant; ended rows remain transient (dropped on `--reload` or rebuild). See [Tracking changes](../../reference/track-changes.md) for how row-signature change detection and `Track changes: true` work together.
 
 Weaver also maintains a row signature column for keyed comparisons, which `dataframe()` never returns. See [Schemas, keys and managed columns](../../reference/weaver-documents/schemas-keys-and-columns.md) for the details.
 
@@ -74,7 +74,7 @@ Historical rows in `_.Log` and `_.LoadStatistic` stay intact. An unchanged Lakeh
 
 `--reload` resets the bookmark and Load status of each selected Table it reaches, empties the Table and reloads it from scratch. If the reload fails partway through, the previous bookmark and rows are not restored.
 
-When a protected borrowed Table or Folder (`Prohibit rebuild: true`) is materialised in a Mirror, its contents and bookmark are preserved. Note that `Prohibit rebuild` applies to Build only — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
+When a kept borrowed Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) is materialised in a Mirror, its contents and bookmark are preserved. Note that `Prohibit rebuild` applies to Build only (unless overridden with `--rebuild`) — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
 
 ## Mirror starts destination history at the boundary
 

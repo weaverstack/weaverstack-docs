@@ -204,6 +204,7 @@ nav:
           - Overview: reference/configuration-files/index.md
           - Workspace configuration: reference/configuration-files/workspace-config.md
           - Workflow configuration: reference/configuration-files/workflow.md
+          - Build selection file: reference/configuration-files/build-selection.md
           - Fabric Environment definition: reference/configuration-files/fabric-environment.md
       - Operation behaviour:
           - Overview: reference/operation-behaviour/index.md
