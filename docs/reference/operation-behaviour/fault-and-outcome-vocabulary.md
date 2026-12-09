@@ -35,9 +35,9 @@ An execution report is:
 - `succeeded` when no executed branch failed or reported rejects;
 - `succeeded_with_rejects` when all executable branches completed and at least one reported rejects;
 - `partially_succeeded` when at least one branch completed and at least one failed or was pruned; or
-- `failed` when no requested branch completed, or fail-fast stopped the task.
+- `failed` when no requested branch completed.
 
-A dry-run report is `succeeded` when the plan validates and `invalid` otherwise. An empty execution report is `succeeded`; the current empty dry-run report is `invalid`, except the operation's empty stale selection is returned as a successful no-work run before that generic final-status rule.
+A dry-run report is `succeeded` when the plan validates and `invalid` otherwise. An empty report is `succeeded`.
 
 ## Test
 
@@ -81,12 +81,12 @@ Current Load/Test state and operational Log evidence use these catalogue values:
 - `Succeeded` — work completed acceptably;
 - `Failed` — evaluated work produced an unacceptable result;
 - `Error` — work could not be evaluated;
-- `Blocked` — an upstream prerequisite prevented Test or Assumption execution; and
+- `Blocked` — recorded by earlier versions when an upstream failure prevented the work; and
 - `Rejected` — Load published its accepted input and kept rejected input within the reject threshold.
 
 A pruned Load node writes no catalogue row, so its current state stays what its last load left. A load refused at a reject or stability threshold is `Failed`.
 
-Capitalisation above is the stored display value; Python constants and report mappings use lowercase spellings. Catalogue terms are not interchangeable with Load report, Test report, Build action or Health terms. For example, Test report `passed` maps to persisted `Succeeded`, Test report `invalid` maps to persisted `Error` or `Blocked` according to cause, and Load report `succeeded_with_rejects` maps to persisted `Rejected`.
+Capitalisation above is the stored display value; Python constants and report mappings use lowercase spellings. Catalogue terms are not interchangeable with Load report, Test report, Build action or Health terms. For example, Test report `passed` maps to persisted `Succeeded`, Test report `invalid` maps to persisted `Error`, and Load report `succeeded_with_rejects` maps to persisted `Rejected`.
 
 ## Message severity and compatibility
 

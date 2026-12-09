@@ -15,7 +15,7 @@ Health reads:
 - catalogue installations, Registry certification, Table, Folder and Test dictionaries, dependencies, Shortcuts and mirror records;
 - current LoadStatus and TestStatus;
 - only LoadStatistic rows matching the workflow and logical identity in current LoadStatus;
-- only the Log rows behind a current LoadStatus or TestStatus row (same task, workflow, schema and object) whose result is not Succeeded or Skipped, or whose details record `load_ancestor_unestablished`, for [finding detail](#finding-detail); and
+- only the Log rows behind a current LoadStatus or TestStatus row (same task, workflow, schema and object) whose result is not Succeeded, Skipped or Pending, for [finding detail](#finding-detail); and
 - by default, physical inventory for selected targets.
 
 Older Log and LoadStatistic rows remain history but are not the current Health activity window. A partial run may leave current objects correlated with different workflows; blocked work can have current status without a LoadStatistic row.

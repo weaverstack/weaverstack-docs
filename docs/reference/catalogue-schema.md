@@ -582,7 +582,7 @@ A successful operation includes its required catalogue publication. Build certif
 
 ## Standard item surface
 
-For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Bookmark`, `_.LoadStatus`, `_.LoadStatistic`, and `_.TestStatus` as views. For each installed Lakehouse, it exposes the same tables as OneLake shortcuts. The catalogue Warehouse remains the owner; these per-item objects are read-only inspection and runtime access paths rather than writable copies.
+For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Bookmark`, `_.LoadStatus`, `_.LoadStatistic`, `_.TestStatus` and `_.KeyDictionary` as views. For each installed Lakehouse, it exposes the first six as OneLake shortcuts. The catalogue Warehouse remains the owner; these per-item objects are read-only inspection and runtime access paths rather than writable copies.
 
 ## Read and format boundary
 

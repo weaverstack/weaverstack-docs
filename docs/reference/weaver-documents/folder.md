@@ -43,7 +43,7 @@ Returning a raw `Path`, a string, another `StagingFolder` instance or any stagin
 
 `files_to_delete` is a sequence of exact relative file-name strings. Each name must match `File key`; it cannot be absolute, contain `..` or backslashes, name a directory, contain glob characters, enter `_changes/`, or also be staged. A single string is not a sequence for this contract.
 
-A Load resets staging before `read()`. Successful publication removes staging; failure retains it for inspection. Rejected staged files, including staged files that match no `File key` pattern, are kept in the sibling `<Object>_Reject` folder until the next Build. With fault tolerance disabled, any rejection leaves the destination unmodified. With it enabled, accepted files publish and rejected files do not, unless rejected files are more than `Reject percentage threshold` percent of the staged files; then the load refuses and the destination is unchanged. See [rejects and thresholds](../operation-behaviour/load.md#rejects-and-thresholds).
+A Load resets staging before `read()`. Successful publication removes staging; failure retains it for inspection. Rejected staged files, including staged files that match no `File key` pattern, are kept in the sibling `<Object>_Reject` folder until the Folder's next load or the next Build. With fault tolerance disabled, any rejection leaves the destination unmodified. With it enabled, accepted files publish and rejected files do not, unless rejected files are more than `Reject percentage threshold` percent of the staged files; then the load refuses and the destination is unchanged. See [rejects and thresholds](../operation-behaviour/load.md#rejects-and-thresholds).
 
 ## Complete example
 

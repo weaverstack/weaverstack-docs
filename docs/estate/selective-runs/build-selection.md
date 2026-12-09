@@ -115,7 +115,7 @@ Entries are case-insensitive whole-name regular expressions: ordinary names like
 
 ## Rebuild starts a new current state
 
-Rebuilding a Table or Folder normally resets its bookmark and current Load state. Kept Tables and Folders (`Prohibit rebuild: true` or `--no-rebuild`) preserve their rows or files, Delta history and bookmark — including when materialised from a Mirror — while still becoming Pending so the next Load runs their updated code. Rebuilding a Test or Assumption resets its current Test state. Impacted descendants get the same reset when rebuilt.
+Rebuilding a Table or Folder normally resets its bookmark and current Load state. Kept Tables and Folders (`Prohibit rebuild: true` or `--no-rebuild`) preserve their rows or files, Delta history and bookmark while still becoming Pending so the next Load runs their updated code. Rebuilding a Test or Assumption resets its current Test state. Impacted descendants get the same reset when rebuilt.
 
 Objects Build skips keep their existing state, and operational history in `_.Log` and `_.LoadStatistic` is never cleared by a rebuild. Executed Build install summaries also count `pruned` objects alongside selected work so an item that only prunes undeclared objects is not reported as up to date.
 

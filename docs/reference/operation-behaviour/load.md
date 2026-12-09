@@ -99,7 +99,7 @@ An object with no `Primary key` or `Cluster by` row in `_.KeyDictionary` is left
 
 A fault is anything that keeps a load from publishing everything it staged: an error, a stability breach, or rejected rows or files. Each Table's and Folder's declared thresholds decide whether that one object publishes. Its [fault tolerance](#fault-tolerance) decides what its failure does to the rest of the run.
 
-Rows that violate the installed key or null rules, and staged files that violate the Folder's `File key`, are rejects. The load keeps them with their reasons in the sibling `<Object>_Reject`, whatever happens to the load, until the next Build reconciles it away with the load's staging. Then:
+Rows that violate the installed key or null rules, and staged files that violate the Folder's `File key`, are rejects. The load keeps them with their reasons in the sibling `<Object>_Reject`, whatever happens to the load, until the object's next load or the next Build, which reconciles it away with the load's staging. Then:
 
 - without `--fault-tolerant`, any reject refuses the load before it modifies its target, and the node fails, with a message such as `1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified`;
 - with `--fault-tolerant`, the load refuses when rejected ÷ staged × 100 is over the object's `Reject percentage threshold` (default `5`; staged rows for a Table, staged files for a Folder). A refused load writes nothing and the node fails, with a message such as `20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified`;
@@ -130,7 +130,7 @@ Reload itself adds no descendants; an explicit ancestor/descendant expansion can
 
 - **`continue`:** the load's readers run on what it last published. The run report adds a `load_ancestor_unestablished` warning naming each reader that ran on a failed load's last state, directly or through another load that did.
 - **`block`:** everything beneath the failure is pruned, transitively and through endpoint refreshes and OneLake publications. Independent branches run. A pruned node is reported `pruned`, with a `dependency_pruned` warning naming the failed node that caused it, such as `Not run, and nothing recorded: Lakehouse/Landing/Tables/Exercise.Reading failed`.
-- **`stop`:** nothing new starts anywhere. Work already running finishes and settles; work not started is reported `pending`, or `pruned` when it reads the failed load directly.
+- **`stop`:** nothing new starts anywhere. Work already running finishes and settles; work not started is reported `pending`, or `pruned` when it is beneath the failed load.
 
 The run can make a declaration stricter, never looser: without `--fault-tolerant` every failure stops the run, and any reject refuses its load. Undeclared objects take the run's choice, so a project that declares nothing schedules as before.
 

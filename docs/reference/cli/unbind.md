@@ -9,7 +9,7 @@ weaver unbind Report/Parcel_Report_Dev --dry-run --workspace-config workspace-de
 weaver unbind Report/Parcel_Report_Dev --workspace-config workspace-dev.yml
 ```
 
-The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), names each item, as logical → physical when the two names differ, and says whether it is still in Fabric. The item's rows in the catalogue, its load progress and its load and test status are dropped as definition only. The item and its data are kept but no longer declared, and its history is kept too, with the number of Log entries and load statistics `--prune-log` would remove. This plan unbinds a Lakehouse mirrored from another workspace:
+The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), names each item, as logical → physical when the two names differ, and says whether it is still in Fabric. The item's rows in the catalogue are dropped as definition only, and its load progress and load and test status as run state. The item and its data are kept but no longer declared, and its history is kept too, with the number of Log entries and load statistics `--prune-log` would remove. This plan unbinds a Lakehouse mirrored from another workspace:
 
 <!-- cli-capture: {"id": "209-unbind-dry-run", "title": "Unbind dry run · one Lakehouse"} -->
 <p class="terminal-intro">The command returned:</p>

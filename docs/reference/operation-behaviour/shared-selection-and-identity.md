@@ -142,7 +142,7 @@ Build also accepts exact type selectors `Lakehouse`, `Warehouse`, `SemanticModel
 
 Positional and legacy `--item` values combine and deduplicate in requested order. Use exact `Lakehouse/Name`, `Warehouse/Name` or `SemanticModel/Name`; `PowerBI`/`PowerBI/<project>` selects models discovered at `--source` (default current directory/Notebook Resources). Reports cannot Load. `ITEM=TARGET` is refused. Installed runs use recorded targets; catalogue-free refresh uses configuration or model names and requires explicit models/project selectors.
 
-Repeat `--name` for case-insensitive whole-name regular expressions. Patterns match `Schema.Object` in Warehouses, `Tables/Schema.Object` or `Files/Schema.Object` in Lakehouses and installed model refresh names. A bare Lakehouse match is refused if both areas match in one item. The same matching name in several selected items is a set of matches, not automatically an ambiguity. Every pattern must match and invalid regex fails. Regex is neither glob nor substring syntax; use `[.]` for a literal dot.
+Repeat `--name` for case-insensitive whole-name regular expressions. Patterns match `Schema.Object` in Warehouses, `Tables/Schema.Object` or `Files/Schema.Object` in Lakehouses and installed model refresh names. A bare Lakehouse match is refused if both areas match in one item. A short name that several objects answer to is refused; write a pattern over full identities, such as `Warehouse/Operations/Parcel[.]Status`. Every pattern must match and invalid regex fails. Regex is neither glob nor substring syntax; use `[.]` for a literal dot.
 
 ```bash
 weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descendants --dry-run

@@ -35,7 +35,7 @@ Build reconciles these tables for the logical items it installs.
 | `_.TableDictionary` | The installed declarations for Tables and Views, including their descriptive, key and load metadata. | You need to understand what an installed Table or View is meant to represent or how it loads. |
 | `_.FolderDictionary` | The installed declarations for managed Folders and the file scope each declaration owns. | You need to understand a Folder's purpose or managed file boundary. |
 | `_.ColumnDictionary` | Authored column descriptions and Weaver-managed surrogate columns. It is not a physical column inventory. | You need installed column documentation or need to identify a managed identity column. |
-| `_.KeyDictionary` | Declared primary and unique keys as logical metadata. | You need to understand how rows are identified; the rows do not imply physical indexes or constraints. |
+| `_.KeyDictionary` | Declared primary and unique keys, and each Table's `Cluster by` columns. | You need to understand how rows are identified and how a Table is clustered. |
 | `_.ForeignKeyDictionary` | Declared relationships between column sets, including cross-item relationships. | You need to trace relationship metadata; the rows do not imply database constraints. |
 | `_.TestDictionary` | Which Tests and Assumptions Build installed and the descriptive metadata for each. | You need to inventory validations or distinguish their kinds. |
 | `_.Dependency` | Authored dependency references and the logical objects to which Weaver resolved them. | You need to explain Build impact or Load and Test ordering. |
