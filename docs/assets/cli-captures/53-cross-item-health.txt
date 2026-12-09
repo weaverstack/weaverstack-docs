@@ -1,9 +1,9 @@
 Health
 
-  Read catalogue                                                                                           2.8s
-  Check installed items                                                                                    0.2s
-  Read installed objects                                                                                   3.2s
-✓ Health                                                                                                   6.1s
+  Read catalogue                                                                                           3.6s
+  Check installed items                                                                                    0.1s
+  Read installed objects                                                                                   1.5s
+✓ Health                                                                                                   5.1s
 
 Weaver Health  Amber
 
@@ -23,14 +23,14 @@ Tests   Amber
           Warehouse/Operations/Parcel.StatusEvent has been loaded since this validation passed
 
 Build   Green
-  Installed estate consistent (29 objects)
+  Installed estate consistent (30 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.8s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.6s
-  Warehouse/Operations/Parcel.StatusEvent        5.0s
-  Warehouse/Operations/Parcel.LiveStatus         5.0s
-  Lakehouse/Landing/Files/Parcel.StatusFiles     2.9s
+  Lakehouse/Landing/Tables/Parcel.Event          11.9s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.2s
+  Warehouse/Operations/Parcel.StatusEvent        5.2s
+  Warehouse/Operations/Parcel.LiveStatus         3.2s
+  Lakehouse/Landing/Files/Parcel.StatusFiles     3.0s
 
 Largest changes
   Warehouse/Operations/Parcel.LakehouseCurrentStatus  read 2  +2 ~0 -0 !0

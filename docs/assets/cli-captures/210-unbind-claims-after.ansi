@@ -1,14 +1,15 @@
+
 Execute
 
-✓ Execute                                                                  2.3s
+[2m⋯[0m Execute                                                                                              [2m    0.0s[0m                                                                                                               [2m⋯[0m Execute                                                                                              [2m    1.0s[0m                                                                                                               [2m⋯[0m Execute                                                                                              [2m    2.0s[0m                                                                                                               [32m✓[0m Execute                                                                                              [2m    2.4s[0m
 
 Table         Rows
 ------------  ----
-Installation  2
+Installation  3
 Mirror        0
-LoadStatus    573
-TestStatus    404
-Bookmark      178
-Log           1489
-(6 rows)
-tsql on Catalogue in 2.3s
+LoadStatus    6
+TestStatus    2
+Bookmark      6
+Log           3
+[2m(6 rows)[0m
+[2mtsql on CatalogueDev in 2.4s[0m

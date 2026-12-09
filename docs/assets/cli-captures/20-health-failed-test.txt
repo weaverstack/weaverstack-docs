@@ -1,26 +1,27 @@
 Health
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           6.6s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.7s
-✓ Health                                                                                                   3.4s
+  Read installed objects                                                                                   0.3s
+✓ Health                                                                                                   7.0s
 
 Weaver Health  Red
 
 Load    Green
-  Last load activity   0h 1m ago
+  Last load activity   0h 2m ago
   1 succeeded
 
 Tests   Red
   1 failed · 1 succeeded
   Red    Warehouse/Operations/Parcel.CurrentStatusMatches
           the last run failed
+          1 missing, 1 unexpected
 
 Build   Green
-  Installed estate consistent (10 objects)
+  Installed estate consistent (11 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.StatusEvent     4.9s
+  Warehouse/Operations/Parcel.StatusEvent     5.4s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0

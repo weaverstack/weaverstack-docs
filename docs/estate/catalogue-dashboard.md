@@ -35,8 +35,9 @@ weaver catalogue-dashboard --name "Catalogue Dashboard" --workspace-config works
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Catalogue Dashboard
 
-  Check the source catalogue                                                                               1.8s
-  Resolve the Dashboard&#x27;s items                                                                           21.3s
+  Check the catalogues                                                                                     2.6s
+  Resolve the Dashboard&#x27;s items                                                                            0.2s
+
 Workspace  Parcel Development
 Catalogue  none
 Targets
@@ -46,12 +47,16 @@ Targets
 
 Build
 
-    Resolve semantic data sources                                                                          0.3s
+      Create SemanticModel/Catalogue Dashboard                                                            20.4s
+      Create Report/Catalogue Dashboard                                                                   20.4s
+    Create Power BI items                                                                                 40.8s
+    Resolve semantic data sources                                                                          0.0s
       Resolve SemanticModel/Catalogue Dashboard                                                            0.0s
       Resolve Report/Catalogue Dashboard                                                                   0.0s
-    Read target inventories                                                                                0.2s
-    Read semantic sources                                                                                  5.1s
-    Prepare bundle                                                                                         0.4s
+    Read target inventories                                                                                0.1s
+    Read semantic sources                                                                                  0.0s
+    Prepare bundle                                                                                         0.1s
+
 Install selection
   SemanticModel/Catalogue Dashboard
     changed                 1
@@ -61,23 +66,24 @@ Install selection
     selected for build      1
 
 →     SemanticModel/Catalogue Dashboard · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard · Deploy semantic definitions · 1 action                          22.6s</span>
+<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard · Deploy semantic definitions · 1 action                          22.0s</span>
 →     SemanticModel/Catalogue Dashboard, Report/Catalogue Dashboard · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard, Report/Catalogue Dashboard · Verify deployed semantic definitions · 1 action   20.6s</span>
+<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard, Report/Catalogue Dashboard · Verify deployed semantic definitions · 1 action   20.5s</span>
 →     Report/Catalogue Dashboard · Deploy Report definitions · 1 action
-<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Deploy Report definitions · 1 action                                   20.4s</span>
+<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Deploy Report definitions · 1 action                                   20.3s</span>
 →     Report/Catalogue Dashboard · Verify deployed Report definitions · 1 action
-<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Verify deployed Report definitions · 1 action                          20.9s</span>
-    Install                                                                                               1m24s
-<span class="terminal-status-green">✓ Build                                                                                                   1m30s</span>
+<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Verify deployed Report definitions · 1 action                          20.8s</span>
+    Install                                                                                               1m23s
+<span class="terminal-status-green">✓ Build                                                                                                   2m04s</span>
 
-  Refresh the Dashboard model                                                                             13.6s
-<span class="terminal-status-green">✓ Catalogue Dashboard                                                                                     2m08s</span>
+  Refresh the Dashboard model                                                                              9.2s
+<span class="terminal-status-green">✓ Catalogue Dashboard                                                                                     2m17s</span>
 
 Catalogue Dashboard  Catalogue Dashboard  in Parcel Development
-  Reads  Parcel Development/Warehouse/Catalogue  (21 tables)
-  SemanticModel Catalogue Dashboard  updated
-  Report        Catalogue Dashboard  updated
+  Reads  22 tables of each catalogue over Direct Lake
+    Parcel Development/Warehouse/Catalogue
+  SemanticModel Catalogue Dashboard  created
+  Report        Catalogue Dashboard  created
 </code></pre>
 </figure>
 <!-- /cli-capture -->

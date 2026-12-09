@@ -1,9 +1,9 @@
 Health
 
-  Read catalogue                                                                                           3.7s
+  Read catalogue                                                                                           4.7s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.6s
-✓ Health                                                                                                   4.5s
+  Read installed objects                                                                                   0.4s
+✓ Health                                                                                                   5.2s
 
 Weaver Health  Green
 
@@ -15,10 +15,10 @@ Tests   Green
   2 succeeded
 
 Build   Green
-  Installed estate consistent (10 objects)
+  Installed estate consistent (11 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.StatusEvent     4.9s
+  Warehouse/Operations/Parcel.StatusEvent     5.4s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0

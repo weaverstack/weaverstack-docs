@@ -9,7 +9,7 @@ weaver unbind Report/Parcel_Report_Dev --dry-run --workspace-config workspace-de
 weaver unbind Report/Parcel_Report_Dev --workspace-config workspace-dev.yml
 ```
 
-The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), names each item, as logical → physical when the two names differ, and says whether it is still in Fabric. The item's rows in the catalogue are dropped as definition only, and its load progress and load and test status as run state. The item and its data are kept but no longer declared, and its history is kept too, with the number of Log entries and load statistics `--prune-log` would remove. This plan unbinds a Lakehouse mirrored from another workspace:
+The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), names each item, as logical → physical when the two names differ, and says whether it is still in Fabric. The item's rows in the catalogue are dropped as definition only, and its load progress and load and test status as run state. The item and its data are kept but no longer declared, and its history is kept too, with the number of Log entries and load statistics `--prune-log` would remove. This plan unbinds `OperationsDev`, the Warehouse of a [mirror](../../estate/mirror/index.md), after one of its Tables was built, loaded and tested there:
 
 <!-- cli-capture: {"id": "209-unbind-dry-run", "title": "Unbind dry run · one Lakehouse"} -->
 <p class="terminal-intro">The command returned:</p>
@@ -17,22 +17,23 @@ The settled plan, in the [shared dry-run frame](../cli.md#dry-runs), names each 
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Read the installed estate
 
-<span class="terminal-status-green">✓ Read the installed estate                                                3.6s</span>
+<span class="terminal-status-green">✓ Read the installed estate                                                                                3.6s</span>
 
 Unbind plan (dry run) — Workspace Parcel Development
 
-Lakehouse/Landing (still in Fabric)
+Warehouse/Operations → OperationsDev (still in Fabric)
   Drop, definition only
-    its rows in Warehouse/Catalogue
-    311 load progress records, the next load starts from scratch
-    311 load statuses
-    6 test statuses
+    its rows in Warehouse/CatalogueDev
+  Drop, run state
+    9 load progress records, the next load starts from scratch
+    10 load statuses
+    2 test statuses
   Keep
-    the Lakehouse and all its data; it is no longer declared
-    281 log entries, --prune-log removes them
-    261 load statistics, --prune-log removes them
+    the Warehouse and all its data; it is no longer declared
+    3 log entries, --prune-log removes them
+    1 load statistic, --prune-log removes them
 
-Only rows in Warehouse/Catalogue change; the items themselves are not touched.
+Only rows in Warehouse/CatalogueDev change; the items themselves are not touched.
 
 Run weaver unbind without --dry-run to unbind these items; --yes skips the confirmation for an item still in Fabric.
 Nothing was changed.
@@ -62,23 +63,23 @@ Before the unbind:
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Execute
 
-<span class="terminal-status-green">✓ Execute                                                                  1.9s</span>
+<span class="terminal-status-green">✓ Execute                                                                                                  2.6s</span>
 
 Table         Rows
 ------------  ----
-Installation  3
-Mirror        316
-LoadStatus    884
-TestStatus    410
-Bookmark      489
-Log           1489
+Installation  4
+Mirror        10
+LoadStatus    16
+TestStatus    4
+Bookmark      15
+Log           3
 (6 rows)
-tsql on Catalogue in 1.9s
+tsql on CatalogueDev in 2.6s
 </code></pre>
 </figure>
 <!-- /cli-capture -->
 
-After `weaver unbind Lakehouse/Landing --yes`:
+After `weaver unbind Warehouse/OperationsDev --yes`:
 
 <!-- cli-capture: {"id": "210-unbind-claims-after", "title": "Execute · catalogue rows after the unbind"} -->
 <p class="terminal-intro">The command returned:</p>
@@ -86,23 +87,23 @@ After `weaver unbind Lakehouse/Landing --yes`:
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Execute
 
-<span class="terminal-status-green">✓ Execute                                                                  2.3s</span>
+<span class="terminal-status-green">✓ Execute                                                                                                  2.4s</span>
 
 Table         Rows
 ------------  ----
-Installation  2
+Installation  3
 Mirror        0
-LoadStatus    573
-TestStatus    404
-Bookmark      178
-Log           1489
+LoadStatus    6
+TestStatus    2
+Bookmark      6
+Log           3
 (6 rows)
-tsql on Catalogue in 2.3s
+tsql on CatalogueDev in 2.4s
 </code></pre>
 </figure>
 <!-- /cli-capture -->
 
-The Lakehouse's installation is gone, and so are the Mirror rows that recorded what it borrowed. LoadStatus and Bookmark each lost the 311 rows the plan counted, and TestStatus the 6. The Log keeps all 1,489 rows, because `--prune-log` was not given.
+The Warehouse's installation is gone, and so are the Mirror rows that recorded what it borrowed. LoadStatus lost the 10 rows the plan counted, Bookmark the 9 and TestStatus the 2. The Log keeps its 3 rows, because `--prune-log` was not given.
 
 The catalogue itself cannot be unbound. An unclaimed target is an error. Claim removal does not make a later Build adopt the retained physical definition or data.
 

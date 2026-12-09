@@ -40,43 +40,57 @@ weaver mirror --workspace-config workspace-mirror.yml
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Mirror · fork the catalogue into development">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Mirror
+<pre tabindex="0" aria-label="Terminal output"><code>Mirror plan — Workspace Parcel Development
 
-Workspace              Parcel Development
-Source catalogue       Warehouse/Catalogue
-Destination catalogue  Warehouse/CatalogueDev
-Targets
-  Warehouse/Operations → Warehouse/OperationsDev
+Warehouse/CatalogueDev (catalogue)
+  Drop, data lost
+    everything in it, emptied first, with its load and test history
+  Create
+    every item&#x27;s rows, copied from Warehouse/Catalogue, with their load progress, load and test status
+  Keep
+    Warehouse/Catalogue, only read; its load and test history is not copied
+
+Warehouse/Operations → OperationsDev
+  Drop, data lost
+    everything in OperationsDev, emptied first
+  Create
+    its procedures and functions, copied from Operations
+  Borrow from the source
+    1 view, as views over Operations
+    9 tables, as views over Operations
+    9 shortcuts, to other items, recreated
+  Keep
+    Warehouse/Operations, which is only read
 
 Empty these targets? This cannot be undone. [y/N] y
 
 Mirror
 
-  Planning the mirror                                                                                      1.8s
+  Planning the mirror                                                                                      5.0s
 →   Wipe Warehouse/CatalogueDev · 1 action
 →   Wipe Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 0.7s</span>
-→   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                0.7s</span>
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action                                        0.0s</span>
-→   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions
+<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                0.4s</span>
 →   Reconstruct Warehouse/OperationsDev · 2 actions
 →   Recreate views over other items in Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.2s</span>
-<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.4s</span>
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      6.9s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 0.7s</span>
+→   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action
+<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.3s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action                                        0.0s</span>
+→   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions
+<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.5s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      4.2s</span>
 →   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          4.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          4.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.7s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.6s</span>
 →   Recreate catalogue views in Warehouse/OperationsDev · 1 action
 <span class="terminal-status-green">✓   Recreate catalogue views in Warehouse/OperationsDev · 1 action                                         0.1s</span>
 →   Copy procedures and functions into Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.3s</span>
+<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.4s</span>
 →   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                            7.8s</span>
-  Mirroring                                                                                               20.9s
-<span class="terminal-status-green">✓ Mirror                                                                                                  24.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                           10.3s</span>
+  Mirroring                                                                                               20.3s
+<span class="terminal-status-green">✓ Mirror                                                                                                  26.6s</span>
 
 Mirror complete
   Catalogue  Warehouse/Catalogue → Warehouse/CatalogueDev
@@ -100,16 +114,16 @@ weaver health --workspace-config workspace-mirror.yml
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           3.4s
-  Read the mirrored catalogue                                                                              1.9s
-  Check installed items                                                                                    0.2s
-  Read installed objects                                                                                  17.1s
-<span class="terminal-status-green">✓ Health                                                                                                  22.6s</span>
+  Read catalogue                                                                                           5.6s
+  Read the mirrored catalogue                                                                              2.8s
+  Check installed items                                                                                    0.1s
+  Read installed objects                                                                                   2.1s
+<span class="terminal-status-green">✓ Health                                                                                                  10.6s</span>
 
 <span class="terminal-status-amber">Weaver Health  Amber</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 1m ago
+  Last load activity   0h 0m ago
 <span class="terminal-status-green">  15 succeeded</span>
 
 <span class="terminal-status-amber">Tests   Amber</span>
@@ -120,14 +134,14 @@ weaver health --workspace-config workspace-mirror.yml
 <span class="terminal-status-green">          Warehouse/Operations/Parcel.StatusEvent has been loaded since this validation passed</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (67 objects)
+  Installed estate consistent (69 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.LakehouseCurrentStatus  6.6s
-  Warehouse/Operations/Parcel.Daily                   4.9s
-  Warehouse/Operations/Parcel.LiveStatus              2.5s
-  Warehouse/Operations/Parcel.StatusEvent             2.5s
-  Warehouse/Operations/Reference.Depot                2.2s
+  Warehouse/Operations/Parcel.RawEvents               3.6s
+  Warehouse/Operations/Parcel.LiveStatus              3.6s
+  Warehouse/Operations/Reference.Depot                3.6s
+  Warehouse/Operations/Parcel.LakehouseCurrentStatus  3.1s
+  Warehouse/Operations/Parcel.StatusEvent             2.1s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0

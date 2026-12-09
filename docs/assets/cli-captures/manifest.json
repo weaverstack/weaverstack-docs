@@ -82,13 +82,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/first-project",
-      "elapsed_seconds": 0.273,
-      "started_at": "2026-10-16T14:07:09.557422+00:00",
+      "elapsed_seconds": 0.404,
+      "started_at": "2026-12-09T02:25:34.545344+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "11-warehouse-check.ansi",
       "text": "11-warehouse-check.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "110-add-models",
@@ -250,13 +252,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/first-project",
-      "elapsed_seconds": 29.873,
-      "started_at": "2026-10-16T14:07:09.859231+00:00",
+      "elapsed_seconds": 22.667,
+      "started_at": "2026-12-09T02:25:34.986880+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "12-warehouse-build.ansi",
       "text": "12-warehouse-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "120-native-source-build",
@@ -306,13 +310,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/first-project",
-      "elapsed_seconds": 9.759,
-      "started_at": "2026-10-16T14:08:22.815605+00:00",
+      "elapsed_seconds": 12.442,
+      "started_at": "2026-12-09T02:25:57.700851+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "13-warehouse-load.ansi",
       "text": "13-warehouse-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "130-reload-preview",
@@ -320,13 +326,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/recovery",
-      "elapsed_seconds": 3.262,
-      "started_at": "2026-10-16T16:45:59.263037+00:00",
+      "elapsed_seconds": 4.991,
+      "started_at": "2026-12-09T02:56:09.598877+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "130-reload-preview.ansi",
       "text": "130-reload-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "131-reload",
@@ -334,13 +342,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/recovery",
-      "elapsed_seconds": 6.936,
-      "started_at": "2026-10-16T16:46:02.557374+00:00",
+      "elapsed_seconds": 7.081,
+      "started_at": "2026-12-09T02:56:14.618666+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "131-reload.ansi",
       "text": "131-reload.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "14-warehouse-test",
@@ -348,13 +358,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/first-project",
-      "elapsed_seconds": 12.338,
-      "started_at": "2026-10-16T14:08:32.605048+00:00",
+      "elapsed_seconds": 13.015,
+      "started_at": "2026-12-09T02:26:45.192400+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "14-warehouse-test.ansi",
       "text": "14-warehouse-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "140-mirror",
@@ -362,13 +374,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/mirror",
-      "elapsed_seconds": 31.942,
-      "started_at": "2026-10-16T16:47:16.220495+00:00",
+      "elapsed_seconds": 31.683,
+      "started_at": "2026-12-09T02:56:40.638366+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "140-mirror.ansi",
       "text": "140-mirror.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "141-mirror-health",
@@ -376,13 +390,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "estate/mirror",
-      "elapsed_seconds": 23.26,
-      "started_at": "2026-10-16T16:47:53.845405+00:00",
+      "elapsed_seconds": 11.209,
+      "started_at": "2026-12-09T02:57:12.365267+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "141-mirror-health.ansi",
       "text": "141-mirror-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "142-remirror",
@@ -390,13 +406,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/recovery",
-      "elapsed_seconds": 28.408,
-      "started_at": "2026-10-16T16:49:27.360864+00:00",
+      "elapsed_seconds": 29.096,
+      "started_at": "2026-12-09T02:58:37.211325+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "142-remirror.ansi",
       "text": "142-remirror.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "143-remirror-health",
@@ -404,13 +422,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "estate/recovery",
-      "elapsed_seconds": 7.967,
-      "started_at": "2026-10-16T16:49:55.826672+00:00",
+      "elapsed_seconds": 8.505,
+      "started_at": "2026-12-09T02:59:06.340726+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "143-remirror-health.ansi",
       "text": "143-remirror-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "15-warehouse-health",
@@ -418,13 +438,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/first-project",
-      "elapsed_seconds": 5.016,
-      "started_at": "2026-10-16T14:08:44.975398+00:00",
+      "elapsed_seconds": 5.862,
+      "started_at": "2026-12-09T02:26:58.275239+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "15-warehouse-health.ansi",
       "text": "15-warehouse-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "150-wipe-preview",
@@ -432,13 +454,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/recovery",
-      "elapsed_seconds": 0.353,
-      "started_at": "2026-10-16T16:50:22.479053+00:00",
+      "elapsed_seconds": 0.343,
+      "started_at": "2026-12-09T03:01:47.885103+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "150-wipe-preview.ansi",
       "text": "150-wipe-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "151-wipe",
@@ -446,13 +470,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/recovery",
-      "elapsed_seconds": 10.724,
-      "started_at": "2026-10-16T16:50:30.704066+00:00",
+      "elapsed_seconds": 10.959,
+      "started_at": "2026-12-09T03:01:48.256070+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "151-wipe.ansi",
       "text": "151-wipe.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "19-failed-warehouse-test",
@@ -460,13 +486,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "warehouse/tests",
-      "elapsed_seconds": 9.995,
-      "started_at": "2026-10-16T14:09:30.297274+00:00",
+      "elapsed_seconds": 13.14,
+      "started_at": "2026-12-09T02:28:00.920368+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "19-failed-warehouse-test.ansi",
       "text": "19-failed-warehouse-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "20-health-failed-test",
@@ -474,13 +502,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "warehouse/tests",
-      "elapsed_seconds": 3.899,
-      "started_at": "2026-10-16T14:09:40.322387+00:00",
+      "elapsed_seconds": 7.722,
+      "started_at": "2026-12-09T02:28:14.127507+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "20-health-failed-test.ansi",
       "text": "20-health-failed-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "22-restored-test",
@@ -488,13 +518,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/tests",
-      "elapsed_seconds": 7.716,
-      "started_at": "2026-10-16T14:09:53.559182+00:00",
+      "elapsed_seconds": 8.73,
+      "started_at": "2026-12-09T02:28:47.194870+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "22-restored-test.ansi",
       "text": "22-restored-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "23-health-restored",
@@ -502,13 +534,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/tests",
-      "elapsed_seconds": 3.846,
-      "started_at": "2026-10-16T14:10:01.306092+00:00",
+      "elapsed_seconds": 4.736,
+      "started_at": "2026-12-09T02:28:55.992966+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "23-health-restored.ansi",
       "text": "23-health-restored.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "24-source-file-test",
@@ -516,13 +550,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/tests",
-      "elapsed_seconds": 6.35,
-      "started_at": "2026-10-16T14:10:05.183721+00:00",
+      "elapsed_seconds": 8.048,
+      "started_at": "2026-12-09T02:29:04.675940+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "24-source-file-test.ansi",
       "text": "24-source-file-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "30-incremental-check",
@@ -530,13 +566,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 0.244,
-      "started_at": "2026-10-16T14:11:25.230498+00:00",
+      "elapsed_seconds": 0.86,
+      "started_at": "2026-12-09T02:29:46.154709+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "30-incremental-check.ansi",
       "text": "30-incremental-check.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "31-incremental-build",
@@ -544,13 +582,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 20.389,
-      "started_at": "2026-10-16T14:11:25.502233+00:00",
+      "elapsed_seconds": 20.236,
+      "started_at": "2026-12-09T02:29:47.091779+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "31-incremental-build.ansi",
       "text": "31-incremental-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "32-incremental-preview",
@@ -558,13 +598,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 3.428,
-      "started_at": "2026-10-16T14:11:48.586126+00:00",
+      "elapsed_seconds": 4.052,
+      "started_at": "2026-12-09T02:30:10.068115+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "32-incremental-preview.ansi",
       "text": "32-incremental-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "33-incremental-first-load",
@@ -572,13 +614,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 8.739,
-      "started_at": "2026-10-16T14:11:52.049914+00:00",
+      "elapsed_seconds": 9.041,
+      "started_at": "2026-12-09T02:30:14.156686+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "33-incremental-first-load.ansi",
       "text": "33-incremental-first-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "34-incremental-changed-preview",
@@ -586,13 +630,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 3.063,
-      "started_at": "2026-10-16T14:12:13.360735+00:00",
+      "elapsed_seconds": 3.689,
+      "started_at": "2026-12-09T02:30:36.844536+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "34-incremental-changed-preview.ansi",
       "text": "34-incremental-changed-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "35-incremental-changed-load",
@@ -600,13 +646,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 9.483,
-      "started_at": "2026-10-16T14:12:16.453589+00:00",
+      "elapsed_seconds": 9.807,
+      "started_at": "2026-12-09T02:30:40.572955+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "35-incremental-changed-load.ansi",
       "text": "35-incremental-changed-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "36-incremental-noop-load",
@@ -614,13 +662,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "warehouse/incremental",
-      "elapsed_seconds": 7.874,
-      "started_at": "2026-10-16T14:12:34.104888+00:00",
+      "elapsed_seconds": 8.666,
+      "started_at": "2026-12-09T02:30:50.417704+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "36-incremental-noop-load.ansi",
       "text": "36-incremental-noop-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "42-add-lakehouse",
@@ -642,13 +692,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/python",
-      "elapsed_seconds": 0.302,
-      "started_at": "2026-10-16T14:29:40.797961+00:00",
+      "elapsed_seconds": 0.418,
+      "started_at": "2026-12-09T02:31:15.914247+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "43-lakehouse-check.ansi",
       "text": "43-lakehouse-check.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "44-publish-runtime",
@@ -670,13 +722,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/python",
-      "elapsed_seconds": 102.101,
-      "started_at": "2026-10-16T14:36:42.284496+00:00",
+      "elapsed_seconds": 89.414,
+      "started_at": "2026-12-09T02:32:25.935071+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "45-lakehouse-build.ansi",
       "text": "45-lakehouse-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "46-lakehouse-load",
@@ -684,13 +738,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/python",
-      "elapsed_seconds": 83.064,
-      "started_at": "2026-10-16T14:38:31.686238+00:00",
+      "elapsed_seconds": 77.858,
+      "started_at": "2026-12-09T02:33:55.394064+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "46-lakehouse-load.ansi",
       "text": "46-lakehouse-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "47-lakehouse-test",
@@ -698,13 +754,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/tests",
-      "elapsed_seconds": 59.092,
-      "started_at": "2026-10-16T14:39:54.781213+00:00",
+      "elapsed_seconds": 73.653,
+      "started_at": "2026-12-09T02:35:17.721718+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "47-lakehouse-test.ansi",
       "text": "47-lakehouse-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "48-lakehouse-health",
@@ -712,13 +770,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/tests",
-      "elapsed_seconds": 18.032,
-      "started_at": "2026-10-16T14:40:53.903867+00:00",
+      "elapsed_seconds": 7.098,
+      "started_at": "2026-12-09T02:36:31.422927+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "48-lakehouse-health.ansi",
       "text": "48-lakehouse-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "50-cross-item-check",
@@ -726,13 +786,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/connected-items",
-      "elapsed_seconds": 0.415,
-      "started_at": "2026-10-16T14:58:27.550892+00:00",
+      "elapsed_seconds": 0.421,
+      "started_at": "2026-12-09T02:44:25.486931+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "50-cross-item-check.ansi",
       "text": "50-cross-item-check.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "51-cross-item-build",
@@ -740,13 +802,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/connected-items",
-      "elapsed_seconds": 67.791,
-      "started_at": "2026-10-16T14:58:27.993669+00:00",
+      "elapsed_seconds": 57.516,
+      "started_at": "2026-12-09T02:44:25.935841+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "51-cross-item-build.ansi",
       "text": "51-cross-item-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "52-cross-item-load",
@@ -754,13 +818,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/connected-items",
-      "elapsed_seconds": 84.87,
-      "started_at": "2026-10-16T14:59:35.814734+00:00",
+      "elapsed_seconds": 67.274,
+      "started_at": "2026-12-09T02:45:23.485743+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "52-cross-item-load.ansi",
       "text": "52-cross-item-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "53-cross-item-health",
@@ -768,13 +834,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "estate/connected-items",
-      "elapsed_seconds": 6.737,
-      "started_at": "2026-10-16T15:01:00.716204+00:00",
+      "elapsed_seconds": 5.565,
+      "started_at": "2026-12-09T02:46:30.797644+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "53-cross-item-health.ansi",
       "text": "53-cross-item-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "54-estate-test",
@@ -782,13 +850,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/operate",
-      "elapsed_seconds": 71.363,
-      "started_at": "2026-10-16T15:02:29.613743+00:00",
+      "elapsed_seconds": 68.086,
+      "started_at": "2026-12-09T02:46:38.778470+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "54-estate-test.ansi",
       "text": "54-estate-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "55-estate-health",
@@ -796,13 +866,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/operate",
-      "elapsed_seconds": 6.852,
-      "started_at": "2026-10-16T15:03:41.007969+00:00",
+      "elapsed_seconds": 5.148,
+      "started_at": "2026-12-09T02:47:46.901949+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "55-estate-health.ansi",
       "text": "55-estate-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "56-scoped-estate-health",
@@ -810,13 +882,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/catalogue-and-health",
-      "elapsed_seconds": 6.397,
-      "started_at": "2026-10-16T15:03:47.891243+00:00",
+      "elapsed_seconds": 5.692,
+      "started_at": "2026-12-09T02:47:52.085399+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "56-scoped-estate-health.ansi",
       "text": "56-scoped-estate-health.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "60-named-load-preview",
@@ -824,13 +898,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.276,
-      "started_at": "2026-10-16T15:04:22.855389+00:00",
+      "elapsed_seconds": 3.632,
+      "started_at": "2026-12-09T02:47:57.809996+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "60-named-load-preview.ansi",
       "text": "60-named-load-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "61-ancestor-load-preview",
@@ -838,13 +914,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.193,
-      "started_at": "2026-10-16T15:04:26.161414+00:00",
+      "elapsed_seconds": 3.826,
+      "started_at": "2026-12-09T02:48:01.470913+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "61-ancestor-load-preview.ansi",
       "text": "61-ancestor-load-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "62-descendant-load-preview",
@@ -852,13 +930,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.199,
-      "started_at": "2026-10-16T15:04:29.384651+00:00",
+      "elapsed_seconds": 3.705,
+      "started_at": "2026-12-09T02:48:05.325467+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "62-descendant-load-preview.ansi",
       "text": "62-descendant-load-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "63-descendant-load",
@@ -866,13 +946,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 77.222,
-      "started_at": "2026-10-16T15:04:32.614214+00:00",
+      "elapsed_seconds": 83.657,
+      "started_at": "2026-12-09T02:48:09.059138+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "63-descendant-load.ansi",
       "text": "63-descendant-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "64-concurrency-two-load",
@@ -880,13 +962,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/concurrency",
-      "elapsed_seconds": 81.075,
-      "started_at": "2026-10-16T15:08:37.393304+00:00",
+      "elapsed_seconds": 79.108,
+      "started_at": "2026-12-09T02:51:10.314041+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "64-concurrency-two-load.ansi",
       "text": "64-concurrency-two-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "64b-branch-build",
@@ -894,13 +978,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 18.424,
-      "started_at": "2026-10-16T15:06:49.762189+00:00",
+      "elapsed_seconds": 17.28,
+      "started_at": "2026-12-09T02:50:00.155838+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "64b-branch-build.ansi",
       "text": "64b-branch-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "64c-branch-load",
@@ -908,27 +994,31 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 13.702,
-      "started_at": "2026-10-16T15:07:08.247907+00:00",
+      "elapsed_seconds": 14.359,
+      "started_at": "2026-12-09T02:50:17.470881+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "64c-branch-load.ansi",
       "text": "64c-branch-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65-concurrency-two-build",
-      "command": "weaver build . --item Lakehouse/Landing --concurrency 2 --workspace-config workspace-development.yml",
+      "command": "weaver build --item Lakehouse/Landing --concurrency 2 --workspace-config workspace-development.yml",
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/concurrency",
-      "elapsed_seconds": 61.77,
-      "started_at": "2026-10-16T15:09:58.498604+00:00",
+      "elapsed_seconds": 57.32,
+      "started_at": "2026-12-09T02:52:29.458139+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65-concurrency-two-build.ansi",
       "text": "65-concurrency-two-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65a-branch-seed",
@@ -936,13 +1026,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.368,
-      "started_at": "2026-10-16T15:07:30.964957+00:00",
+      "elapsed_seconds": 4.103,
+      "started_at": "2026-12-09T02:50:31.863729+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65a-branch-seed.ansi",
       "text": "65a-branch-seed.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65b-branch-ancestors",
@@ -950,13 +1042,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.359,
-      "started_at": "2026-10-16T15:07:34.390599+00:00",
+      "elapsed_seconds": 4.182,
+      "started_at": "2026-12-09T02:50:35.995909+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65b-branch-ancestors.ansi",
       "text": "65b-branch-ancestors.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65c-branch-descendants",
@@ -964,13 +1058,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.181,
-      "started_at": "2026-10-16T15:07:37.804256+00:00",
+      "elapsed_seconds": 5.392,
+      "started_at": "2026-12-09T02:50:40.206751+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65c-branch-descendants.ansi",
       "text": "65c-branch-descendants.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65d-branch-both",
@@ -978,13 +1074,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.206,
-      "started_at": "2026-10-16T15:07:41.042164+00:00",
+      "elapsed_seconds": 4.082,
+      "started_at": "2026-12-09T02:50:45.627389+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65d-branch-both.ansi",
       "text": "65d-branch-both.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65e-branch-run-ancestors",
@@ -992,13 +1090,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 7.535,
-      "started_at": "2026-10-16T15:07:44.304648+00:00",
+      "elapsed_seconds": 8.612,
+      "started_at": "2026-12-09T02:50:49.739024+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65e-branch-run-ancestors.ansi",
       "text": "65e-branch-run-ancestors.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65f-branch-cross-item",
@@ -1006,13 +1106,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.222,
-      "started_at": "2026-10-16T15:07:51.895143+00:00",
+      "elapsed_seconds": 4.358,
+      "started_at": "2026-12-09T02:50:58.386091+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65f-branch-cross-item.ansi",
       "text": "65f-branch-cross-item.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65g-branch-two-names",
@@ -1020,13 +1122,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.287,
-      "started_at": "2026-10-16T15:07:55.171974+00:00",
+      "elapsed_seconds": 3.704,
+      "started_at": "2026-12-09T02:51:02.772718+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65g-branch-two-names.ansi",
       "text": "65g-branch-two-names.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "65h-branch-no-match",
@@ -1034,13 +1138,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 3.296,
-      "started_at": "2026-10-16T15:07:58.513775+00:00",
+      "elapsed_seconds": 3.778,
+      "started_at": "2026-12-09T02:51:06.505469+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "65h-branch-no-match.ansi",
       "text": "65h-branch-no-match.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "66-concurrency-two-test",
@@ -1048,13 +1154,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/concurrency",
-      "elapsed_seconds": 74.292,
-      "started_at": "2026-10-16T15:11:00.298643+00:00",
+      "elapsed_seconds": 70.931,
+      "started_at": "2026-12-09T02:53:26.833953+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "66-concurrency-two-test.ansi",
       "text": "66-concurrency-two-test.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "68-no-match-unattended-preview",
@@ -1062,13 +1170,15 @@
       "exit_code": 1,
       "timed_out": false,
       "page": "estate/selective-runs",
-      "elapsed_seconds": 7.977,
-      "started_at": "2026-10-16T15:05:49.866830+00:00",
+      "elapsed_seconds": 4.856,
+      "started_at": "2026-12-09T02:49:32.762889+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "68-no-match-unattended-preview.ansi",
       "text": "68-no-match-unattended-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "70-lakehouse-incremental-check",
@@ -1076,13 +1186,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 0.462,
-      "started_at": "2026-10-16T14:46:09.751647+00:00",
+      "elapsed_seconds": 0.424,
+      "started_at": "2026-12-09T02:36:38.636995+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "70-lakehouse-incremental-check.ansi",
       "text": "70-lakehouse-incremental-check.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "71-lakehouse-incremental-build",
@@ -1090,13 +1202,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 70.009,
-      "started_at": "2026-10-16T14:46:10.241254+00:00",
+      "elapsed_seconds": 72.297,
+      "started_at": "2026-12-09T02:36:39.095928+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "71-lakehouse-incremental-build.ansi",
       "text": "71-lakehouse-incremental-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "72-lakehouse-incremental-preview",
@@ -1104,13 +1218,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 3.828,
-      "started_at": "2026-10-16T14:50:30.260804+00:00",
+      "elapsed_seconds": 4.218,
+      "started_at": "2026-12-09T02:39:51.744954+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "72-lakehouse-incremental-preview.ansi",
       "text": "72-lakehouse-incremental-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "73-lakehouse-incremental-first-load",
@@ -1118,13 +1234,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 80.79,
-      "started_at": "2026-10-16T14:50:34.119806+00:00",
+      "elapsed_seconds": 82.859,
+      "started_at": "2026-12-09T02:39:55.993341+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "73-lakehouse-incremental-first-load.ansi",
       "text": "73-lakehouse-incremental-first-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "74-lakehouse-changed-preview",
@@ -1132,13 +1250,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 3.652,
-      "started_at": "2026-10-16T14:55:12.522467+00:00",
+      "elapsed_seconds": 3.958,
+      "started_at": "2026-12-09T02:41:27.922929+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "74-lakehouse-changed-preview.ansi",
       "text": "74-lakehouse-changed-preview.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "75-lakehouse-changed-load",
@@ -1146,13 +1266,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 93.591,
-      "started_at": "2026-10-16T14:55:16.205834+00:00",
+      "elapsed_seconds": 87.305,
+      "started_at": "2026-12-09T02:41:31.910228+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "75-lakehouse-changed-load.ansi",
       "text": "75-lakehouse-changed-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "76-lakehouse-noop-load",
@@ -1160,13 +1282,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "lakehouse/incremental",
-      "elapsed_seconds": 77.349,
-      "started_at": "2026-10-16T14:56:49.829310+00:00",
+      "elapsed_seconds": 77.578,
+      "started_at": "2026-12-09T02:42:59.251019+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "76-lakehouse-noop-load.ansi",
       "text": "76-lakehouse-noop-load.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "80-native-initialise",
@@ -1188,13 +1312,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "semantic-models/native-tmdl",
-      "elapsed_seconds": 0.395,
-      "started_at": "2026-10-16T15:13:38.288004+00:00",
+      "elapsed_seconds": 0.4,
+      "started_at": "2026-12-09T03:31:58.869163+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "81-native-check.ansi",
       "text": "81-native-check.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "82-native-catalogue-free-build",
@@ -1202,13 +1328,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "semantic-models/native-tmdl",
-      "elapsed_seconds": 63.816,
-      "started_at": "2026-10-16T15:13:38.711411+00:00",
+      "elapsed_seconds": 63.179,
+      "started_at": "2026-12-09T03:31:59.303874+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "82-native-catalogue-free-build.ansi",
       "text": "82-native-catalogue-free-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "83-native-catalogue-free-refresh",
@@ -1216,13 +1344,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "semantic-models/native-tmdl",
-      "elapsed_seconds": 5.956,
-      "started_at": "2026-10-16T15:14:42.557747+00:00",
+      "elapsed_seconds": 6.206,
+      "started_at": "2026-12-09T03:33:02.542280+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "83-native-catalogue-free-refresh.ansi",
       "text": "83-native-catalogue-free-refresh.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "84-native-source-dax-validation",
@@ -1244,13 +1374,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "semantic-models/native-tmdl",
-      "elapsed_seconds": 104.749,
-      "started_at": "2026-10-16T15:15:08.502850+00:00",
+      "elapsed_seconds": 103.878,
+      "started_at": "2026-12-09T03:33:17.671944+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "85-native-annotation-and-report-build.ansi",
       "text": "85-native-annotation-and-report-build.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "86-native-annotation-refresh",
@@ -1258,13 +1390,15 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "semantic-models/native-tmdl",
-      "elapsed_seconds": 8.272,
-      "started_at": "2026-10-16T15:16:53.289915+00:00",
+      "elapsed_seconds": 6.122,
+      "started_at": "2026-12-09T03:35:01.605185+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "86-native-annotation-refresh.ansi",
       "text": "86-native-annotation-refresh.txt",
-      "evidence": "live CLI; workspaces Weaver Example / Weaver Example Production shown as Parcel Development / Parcel Production; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "87a-policy-check",
@@ -1492,17 +1626,19 @@
     },
     {
       "label": "152-catalogue-dashboard",
-      "command": "weaver catalogue-dashboard --name \"Catalogue Dashboard\" --workspace-config workspace-development.yml",
+      "command": "weaver catalogue-dashboard --name 'Catalogue Dashboard' --workspace-config workspace-development.yml",
       "exit_code": 0,
       "timed_out": false,
       "page": "estate/catalogue-dashboard",
-      "elapsed_seconds": 128.586,
-      "started_at": "2026-10-17T12:58:22.998173+00:00",
+      "elapsed_seconds": 137.927,
+      "started_at": "2026-12-09T03:33:49.878910+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "152-catalogue-dashboard.ansi",
       "text": "152-catalogue-dashboard.txt",
-      "evidence": "live CLI at weaverstack dbd5eddb after a Warehouse/Operations Build into the Parcel catalogue; workspace Weaver Example shown as Parcel Development; PTY width 112"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "201-build-prune-dry-run",
@@ -1510,31 +1646,31 @@
       "exit_code": 0,
       "timed_out": false,
       "page": "reference/cli",
-      "elapsed_seconds": 107.0,
-      "started_at": "2026-12-03T14:08:58+00:00",
+      "elapsed_seconds": 62.607,
+      "started_at": "2026-12-09T03:30:03.585775+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "201-build-prune-dry-run.ansi",
       "text": "201-build-prune-dry-run.txt",
-      "evidence": "live CLI, 3 December 2026 capture pass, Weaver d2d34013, evidence step 71; workspaces shown as Parcel Development / Parcel Production, the Lakehouse and Warehouse as Landing / Operations; workflow IDs and local paths redacted; not a PTY, so no colour or redraws",
-      "runtime_revision": "d2d340130876b2cd4b8787c7de921a9700955d18",
-      "captured_on": "2026-12-03"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "202-load-named-dry-run",
-      "command": "weaver load Warehouse/Operations --name Exercise.DuplicateKey --name 'Exercise\\.WithinGroup.*' --concurrency 1 --dry-run --workspace-config workspace-development.yml --non-interactive",
+      "command": "weaver load Warehouse/Operations --name Reference.Depot --name 'Parcel\\..*Events' --dry-run --workspace-config workspace-development.yml --non-interactive",
       "exit_code": 0,
       "timed_out": false,
       "page": "reference/operation-behaviour/load",
-      "elapsed_seconds": 3.0,
-      "started_at": "2026-12-03T14:19:42+00:00",
+      "elapsed_seconds": 5.37,
+      "started_at": "2026-12-09T03:26:37.659697+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "202-load-named-dry-run.ansi",
       "text": "202-load-named-dry-run.txt",
-      "evidence": "live CLI, 3 December 2026 capture pass, Weaver d2d34013, evidence step 76; workspaces shown as Parcel Development / Parcel Production, the Lakehouse and Warehouse as Landing / Operations; workflow IDs and local paths redacted; not a PTY, so no colour or redraws",
-      "runtime_revision": "d2d340130876b2cd4b8787c7de921a9700955d18",
-      "captured_on": "2026-12-03"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "203-fault-tolerant-load",
@@ -1618,51 +1754,51 @@
     },
     {
       "label": "208-unbind-claims-before",
-      "command": "weaver execute tsql Warehouse/Catalogue --file claim_counts.sql --workspace-config workspace-development.yml --non-interactive",
+      "command": "weaver execute tsql Warehouse/CatalogueDev --file claim_counts.sql --workspace-config workspace-mirror.yml --non-interactive",
       "exit_code": 0,
       "timed_out": false,
       "page": "reference/cli/unbind",
-      "elapsed_seconds": 2.0,
-      "started_at": "2026-12-03T14:32:17+00:00",
+      "elapsed_seconds": 2.928,
+      "started_at": "2026-12-09T03:01:16.825203+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "208-unbind-claims-before.ansi",
       "text": "208-unbind-claims-before.txt",
-      "evidence": "live CLI, 3 December 2026 capture pass, Weaver d2d34013, evidence step 90; workspaces shown as Parcel Development / Parcel Production, the Lakehouse and Warehouse as Landing / Operations; workflow IDs and local paths redacted; not a PTY, so no colour or redraws",
-      "runtime_revision": "d2d340130876b2cd4b8787c7de921a9700955d18",
-      "captured_on": "2026-12-03"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "209-unbind-dry-run",
-      "command": "weaver unbind Lakehouse/Landing --dry-run --workspace-config workspace-development.yml --non-interactive",
+      "command": "weaver unbind Warehouse/OperationsDev --dry-run --workspace-config workspace-mirror.yml --non-interactive",
       "exit_code": 0,
       "timed_out": false,
       "page": "reference/cli/unbind",
-      "elapsed_seconds": 4.0,
-      "started_at": "2026-12-03T14:32:19+00:00",
+      "elapsed_seconds": 4.041,
+      "started_at": "2026-12-09T03:01:19.789705+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "209-unbind-dry-run.ansi",
       "text": "209-unbind-dry-run.txt",
-      "evidence": "live CLI, 3 December 2026 capture pass, Weaver d2d34013, evidence step 91; workspaces shown as Parcel Development / Parcel Production, the Lakehouse and Warehouse as Landing / Operations; workflow IDs and local paths redacted; not a PTY, so no colour or redraws",
-      "runtime_revision": "d2d340130876b2cd4b8787c7de921a9700955d18",
-      "captured_on": "2026-12-03"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "210-unbind-claims-after",
-      "command": "weaver execute tsql Warehouse/Catalogue --file claim_counts.sql --workspace-config workspace-development.yml --non-interactive",
+      "command": "weaver execute tsql Warehouse/CatalogueDev --file claim_counts.sql --workspace-config workspace-mirror.yml --non-interactive",
       "exit_code": 0,
       "timed_out": false,
       "page": "reference/cli/unbind",
-      "elapsed_seconds": 2.0,
-      "started_at": "2026-12-03T14:32:35+00:00",
+      "elapsed_seconds": 2.721,
+      "started_at": "2026-12-09T03:01:36.359461+00:00",
       "cwd": "[project-root]",
       "workspace": "Parcel Development",
       "raw_ansi": "210-unbind-claims-after.ansi",
       "text": "210-unbind-claims-after.txt",
-      "evidence": "live CLI, 3 December 2026 capture pass, Weaver d2d34013, evidence step 93; workspaces shown as Parcel Development / Parcel Production, the Lakehouse and Warehouse as Landing / Operations; workflow IDs and local paths redacted; not a PTY, so no colour or redraws",
-      "runtime_revision": "d2d340130876b2cd4b8787c7de921a9700955d18",
-      "captured_on": "2026-12-03"
+      "evidence": "live CLI, 9 December 2026 capture pass, Weaver 0.12.0 release branch bce271d8, editable checkout with the Environment published from it with --dev; a disposable trial workspace shown as Parcel Development and its catalogue Warehouse as Catalogue; local paths redacted; PTY width 112",
+      "runtime_revision": "bce271d8ff05b0d4761b6a7320a900643bade209",
+      "captured_on": "2026-12-09"
     },
     {
       "label": "211-dashboard-dry-run",

@@ -16,22 +16,32 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --dry-run --workspa
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.7s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.3s</span>
 
-<span class="terminal-status-green">plan succeeded: Lakehouse/Landing</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Lakehouse/Landing/Tables/Parcel.Event
+Lakehouse/Landing → Landing
+  Load
+    1 table
+      Parcel.Event
 
-Plan
-    1 selected
+Totals
+  Load      1
+
+4 objects left out (not selected).
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -50,24 +60,34 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --ancestors --dry-r
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.6s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.5s</span>
 
-<span class="terminal-status-green">plan succeeded: Lakehouse/Landing</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Lakehouse/Landing/Files/Parcel.Events
-    validated                load:Lakehouse/Landing/Tables/Parcel.Event
-                             after load:Lakehouse/Landing/Files/Parcel.Events
+Lakehouse/Landing → Landing
+  Load
+    1 folder
+      Parcel.Events
+    1 table
+      Parcel.Event (after Parcel.Events)
 
-Plan
-    2 selected
+Totals
+  Load      2
+
+3 objects left out (not selected).
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -82,24 +102,33 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --dry
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.6s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.3s</span>
 
-<span class="terminal-status-green">plan succeeded: Lakehouse/Landing</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Lakehouse/Landing/Tables/Parcel.Event
-    validated                load:Lakehouse/Landing/Tables/Parcel.CurrentStatus
-                             after load:Lakehouse/Landing/Tables/Parcel.Event
+Lakehouse/Landing → Landing
+  Load
+    2 tables
+      Parcel.Event
+      Parcel.CurrentStatus (after Parcel.Event)
 
-Plan
-    2 selected
+Totals
+  Load      2
+
+3 objects left out (not selected).
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -126,28 +155,28 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --wor
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  35.8s
+  Wait for Spark session                                                                                  38.6s
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     14.0s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     16.5s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.1s</span>
-  Execute                                                                                                 19.1s
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.7s</span>
+  Execute                                                                                                 23.7s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Load                                                                                                    1m06s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    1m12s</span>
 
 <span class="terminal-status-green">load succeeded: Lakehouse/Landing</span>
 
 Load summary
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   5
     inserted               0
@@ -155,7 +184,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 22718af73f53453f9d758af309a2809c
+  Workflow: 655950caf75540c08fcabbb42bd0195a
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -176,15 +205,16 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]DoesNotExist' --dry-run --
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           7.4s
+  Read catalogue                                                                                           4.4s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-<span class="terminal-status-red">✗ Execute                                                                                                  0.0s</span>
-<span class="terminal-status-red">✗ Load (dry run)                                                                                           7.4s</span>
+<span class="terminal-status-red">✗ Plan the run                                                                                             0.0s</span>
+<span class="terminal-status-red">✗ Load (dry run)                                                                                           4.4s</span>
 
 <span class="terminal-status-red">error: no installed loadable object in the requested items matches &#x27;Tables/Parcel[.]DoesNotExist&#x27;. Installed: Files/Parcel.Events, Files/Parcel.StatusFiles, Tables/Parcel.CurrentStatus, Tables/Parcel.Event, Tables/Parcel.LiveStatus</span>
 </code></pre>
@@ -292,7 +322,8 @@ weaver load Warehouse/Operations Warehouse/Reporting --workspace-config workspac
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           3.0s
+  Read catalogue                                                                                           4.6s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -304,32 +335,31 @@ Targets
 →   Load Warehouse/Operations/Reference.Depot
 →   Load Warehouse/Operations/Parcel.LakehouseCurrentStatus
 →   Load Warehouse/Operations/Parcel.LiveStatus
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.RawEvents  (read 1, +1 ~0 -0 !0)                                      2.2s</span>
-→   Load Warehouse/Operations/Parcel.Events
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Reference.Depot  (read 1, +1 ~0 -0 !0)                                       2.2s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Reference.Depot  (read 1, +1 ~0 -0 !0)                                       1.8s</span>
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                     2.5s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.RawEvents  (read 1, +1 ~0 -0 !0)                                      2.1s</span>
+→   Load Warehouse/Operations/Parcel.Events
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                     2.1s</span>
 →   Load Warehouse/Operations/Reference.Service
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Events  (read 1, +1 ~0 -0 !0)                                         1.3s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Reference.Service  (read 1, +1 ~0 -0 !0)                                     1.3s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Events  (read 1, +1 ~0 -0 !0)                                         1.5s</span>
 →   Load Warehouse/Operations/Parcel.Daily
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Reference.Service  (read 1, +1 ~0 -0 !0)                                     1.5s</span>
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LakehouseCurrentStatus  (read 2, +0 ~0 -0 !0)                         4.7s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LakehouseCurrentStatus  (read 2, +0 ~0 -0 !0)                         4.1s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    3.5s</span>
 <span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Daily  (read 1, +1 ~0 -0 !0)                                          1.8s</span>
 →   Load Warehouse/Operations/Parcel.Summary
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    3.5s</span>
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Summary  (read 1, +1 ~0 -0 !0)                                        1.5s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Summary  (read 1, +1 ~0 -0 !0)                                        1.4s</span>
 →   Load Warehouse/Reporting/Parcel.DashboardInput
-<span class="terminal-status-green">✓   Load Warehouse/Reporting/Parcel.DashboardInput  (read 1, +1 ~0 -0 !0)                                  2.5s</span>
-  Execute                                                                                                  9.4s
-  Record what the run did                                                                                  0.5s
-<span class="terminal-status-green">✓ Load                                                                                                    12.9s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Reporting/Parcel.DashboardInput  (read 1, +1 ~0 -0 !0)                                  1.9s</span>
+  Execute                                                                                                  8.7s
+  Record what the run did                                                                                  0.4s
+<span class="terminal-status-green">✓ Load                                                                                                    13.8s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations, Warehouse/Reporting</span>
 
 Load summary
 <span class="terminal-status-green">   10 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                  12
     inserted               7
@@ -337,7 +367,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 8b0ae5d889cd48d3a3fd852e4f0667f4
+  Workflow: 896c982bd15f47588af48d3edcd14e4b
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -391,28 +421,35 @@ weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descenda
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.7s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.7s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.7s</span>
 
-<span class="terminal-status-green">plan succeeded: Warehouse/Operations</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Warehouse/Operations/Parcel.RawEvents
-    validated                load:Warehouse/Operations/Parcel.Events
-                             after load:Warehouse/Operations/Parcel.RawEvents
-    validated                load:Warehouse/Operations/Parcel.Daily
-                             after load:Warehouse/Operations/Parcel.Events
-    validated                load:Warehouse/Operations/Parcel.Summary
-                             after load:Warehouse/Operations/Parcel.Daily
+Warehouse/Operations → Operations
+  Load
+    4 tables
+      Parcel.RawEvents
+      Parcel.Events (after Parcel.RawEvents)
+      Parcel.Daily (after Parcel.Events)
+      Parcel.Summary (after Parcel.Daily)
 
-Plan
-    4 selected
+Totals
+  Load      4
+
+5 objects left out (not selected).
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -433,7 +470,8 @@ weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --workspac
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -441,19 +479,18 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.RawEvents
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.RawEvents  (read 1, +1 ~0 -1 !0)                                      2.1s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.RawEvents  (read 1, +1 ~0 -1 !0)                                      2.0s</span>
 →   Load Warehouse/Operations/Parcel.Events
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Events  (read 1, +1 ~0 -1 !0)                                         1.5s</span>
-  Execute                                                                                                  3.8s
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Events  (read 1, +1 ~0 -1 !0)                                         1.7s</span>
+  Execute                                                                                                  3.9s
   Record what the run did                                                                                  0.5s
-<span class="terminal-status-green">✓ Load                                                                                                     6.9s</span>
+<span class="terminal-status-green">✓ Load                                                                                                     8.2s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   2
     inserted               2
@@ -461,7 +498,7 @@ Load summary
     deleted                2
     rejected               0
 
-  Workflow: 539f2beac4974f1eacbb765b5a97985a
+  Workflow: 894c814041d04e2d994da8e21b62231c
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -499,7 +536,8 @@ weaver load Warehouse/Operations Warehouse/Reporting --name 'Parcel[.]Events' --
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           4.0s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -507,21 +545,31 @@ Targets
   Warehouse/Reporting
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.6s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           4.0s</span>
 
-<span class="terminal-status-green">plan succeeded: Warehouse/Operations, Warehouse/Reporting</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Warehouse/Operations/Parcel.Events
-    validated                load:Warehouse/Operations/Parcel.Daily
-                             after load:Warehouse/Operations/Parcel.Events
-    validated                load:Warehouse/Operations/Parcel.Summary
-                             after load:Warehouse/Operations/Parcel.Daily
-    validated                load:Warehouse/Reporting/Parcel.DashboardInput
-                             after load:Warehouse/Operations/Parcel.Summary
+Warehouse/Operations → Operations
+  Load
+    3 tables
+      Parcel.Events
+      Parcel.Daily (after Parcel.Events)
+      Parcel.Summary (after Parcel.Daily)
 
-Plan
-    4 selected
+Warehouse/Reporting → Reporting
+  Load
+    1 table
+      Parcel.DashboardInput (after Warehouse/Operations)
+
+Totals
+  Load      4
+
+6 objects left out (not selected).
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -543,15 +591,16 @@ weaver load Warehouse/Operations --name 'Parcel[.]DoesNotExist' --dry-run --work
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.4s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-<span class="terminal-status-red">✗ Execute                                                                                                  0.0s</span>
-<span class="terminal-status-red">✗ Load (dry run)                                                                                           2.7s</span>
+<span class="terminal-status-red">✗ Plan the run                                                                                             0.0s</span>
+<span class="terminal-status-red">✗ Load (dry run)                                                                                           3.4s</span>
 
 <span class="terminal-status-red">error: no installed loadable object in the requested items matches &#x27;Parcel[.]DoesNotExist&#x27;. Installed: Parcel.Daily, Parcel.Events, Parcel.LakehouseCurrentStatus, Parcel.LiveStatus, Parcel.RawEvents, Parcel.StatusEvent, Parcel.Summary, Reference.Depot, Reference.Service</span>
 </code></pre>

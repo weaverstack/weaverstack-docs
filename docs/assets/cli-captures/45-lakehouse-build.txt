@@ -8,42 +8,43 @@ Build
 
   Check target occupancy                                                                                   0.0s
   Resolve semantic data sources                                                                            0.0s
-  Read catalogue                                                                                           6.3s
-    Read Warehouse/Catalogue inventory                                                                     0.4s
-    Read Lakehouse/Landing inventory                                                                       2.6s
-  Read target inventories                                                                                  3.3s
+  Read catalogue                                                                                           2.5s
+    Read Warehouse/Catalogue inventory                                                                     0.1s
+    Read Lakehouse/Landing inventory                                                                       1.0s
+  Read target inventories                                                                                  1.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.1s
+
 Install selection
   Lakehouse/Landing
     new                     15
     selected for build      15
 
-    Wait for Spark session                                                                                36.0s
+    Wait for Spark session                                                                                43.0s
 →   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action
-✓   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action                          2.5s
+✓   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action                          3.4s
 →   Lakehouse/Landing · Creating schemas · 1 action
 →   Lakehouse/Landing · Building objects · 2 actions
 →   Lakehouse/Landing · Creating shortcuts · 2 actions
-✓   Lakehouse/Landing · Building objects · 2 actions                                                       0.1s
+✓   Lakehouse/Landing · Building objects · 2 actions                                                       0.4s
 →   Lakehouse/Landing · Installing load and test artefacts · 5 actions
 ✓   Lakehouse/Landing · Installing load and test artefacts · 5 actions                                     0.2s
-✓   Lakehouse/Landing · Creating schemas · 1 action                                                        3.9s
+✓   Lakehouse/Landing · Creating schemas · 1 action                                                        2.7s
 →   Lakehouse/Landing · Building objects · 1 action
-✓   Lakehouse/Landing · Building objects · 1 action                                                        1.1s
+✓   Lakehouse/Landing · Building objects · 1 action                                                        1.2s
 →   Lakehouse/Landing · Building objects · 1 action
-✓   Lakehouse/Landing · Building objects · 1 action                                                        2.7s
-✓   Lakehouse/Landing · Creating shortcuts · 2 actions                                                    17.2s
+✓   Lakehouse/Landing · Building objects · 1 action                                                        3.2s
+✓   Lakehouse/Landing · Creating shortcuts · 2 actions                                                    16.6s
 →   Warehouse/Catalogue · Updating catalogue definitions · 1 action
-✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        5.6s
+✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        5.9s
 →   Warehouse/Catalogue · Finalising catalogue · 1 action
 ✓   Warehouse/Catalogue · Finalising catalogue · 1 action                                                  0.4s
-  Install                                                                                                 1m09s
-✓ Build                                                                                                   1m33s
+  Install                                                                                                 1m16s
+✓ Build                                                                                                   1m23s
 
 Installation
    15 succeeded
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  f804b536a13adf807f9923fa4b99f4b1ef4c64a9c2ac499787ac0f2c83d76685
+  Bundle  db54a1f10312bad60880e0d16da542f57ae2cb48793db62725d59c30fcc0a18c

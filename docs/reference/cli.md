@@ -181,7 +181,7 @@ Each command's reference page notes whether it supports `--json` (or always outp
 
 ## Dry runs
 
-`--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind`, `mirror` and `catalogue-dashboard` reads what the command needs, settles its plan and changes nothing. Every one prints its plan in the same frame. In this Build dry run, nothing in the project declares the reject and staging tables an earlier load left in each item, so Build would prune them:
+`--dry-run` on `initialise`, `build`, `load`, `test`, `wipe`, `unbind`, `mirror` and `catalogue-dashboard` reads what the command needs, settles its plan and changes nothing. Every one prints its plan in the same frame. In this Build dry run, nothing in the project declares the reject and staging tables an earlier load left in each item, nor the delete-key table it left in the Warehouse, so Build would prune them:
 
 <!-- cli-capture: {"id": "201-build-prune-dry-run", "title": "Build dry run · prune what the project does not declare"} -->
 <p class="terminal-intro">The command returned:</p>
@@ -192,45 +192,46 @@ Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
   Warehouse/Operations
+  Warehouse/Reporting
 
 
 Build
 
-  Check target occupancy                                                   0.0s
-  Resolve semantic data sources                                            0.0s
-  Read catalogue                                                           2.8s
-    Read Warehouse/Operations inventory                                    0.9s
-    Read Warehouse/Catalogue inventory                                     0.1s
-    Read Lakehouse/Landing inventory  (39.2s waiting for Spark)           1m07s
-  Read target inventories                                                 1m08s
-  Read semantic sources                                                    0.0s
-  Prepare bundle                                                           1.4s
-<span class="terminal-status-green">✓ Build                                                                   1m14s</span>
+  Check target occupancy                                                                                   0.0s
+  Resolve semantic data sources                                                                            0.0s
+  Read catalogue                                                                                           2.2s
+    Read Warehouse/Operations inventory                                                                    0.3s
+    Read Warehouse/Reporting inventory                                                                     0.3s
+    Read Warehouse/Catalogue inventory                                                                     0.0s
+    Read Lakehouse/Landing inventory  (39.2s waiting for Spark)                                           48.5s
+  Read target inventories                                                                                 49.2s
+  Resolve physical shortcut targets                                                                        0.1s
+  Read semantic sources                                                                                    0.0s
+  Prepare bundle                                                                                           0.0s
+<span class="terminal-status-green">✓ Build                                                                                                   54.0s</span>
 
 Build plan (dry run) — Workspace Parcel Development
 
 Lakehouse/Landing → Landing
   Prune
-    1 folder, data lost
-      Exercise.LandingCsv_Reject
-    4 tables, data lost
-      Exercise.Reading_Reject
-      Exercise.Reading_Staging
-      Exercise.ReadingSmall_Reject
-      Exercise.ReadingSmall_Staging
+    1 table, the last load&#x27;s rejects
+      Parcel.LiveStatus_Reject
+    1 table, the last load&#x27;s staging
+      Parcel.LiveStatus_Staging
 
 Warehouse/Operations → Operations
   Prune
-    4 tables, data lost
-      Exercise.DuplicateKey_Reject
-      Exercise.DuplicateKey_Staging
-      Exercise.SmallReject_Reject
-      Exercise.SmallReject_Staging
+    1 table, data lost
+      Parcel.LiveStatus_Delete
+    1 table, the last load&#x27;s rejects
+      Parcel.LiveStatus_Reject
+    1 table, the last load&#x27;s staging
+      Parcel.LiveStatus_Staging
 
 Totals
-  Prune      9
+  Prune      5
 
-1497 objects left out (unchanged or not selected).
+24 objects left out (unchanged or not selected).
 
 Run weaver build without --dry-run to apply this plan.
 Nothing was changed.

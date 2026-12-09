@@ -1,29 +1,29 @@
 
 Health
 
-[2m⋯[0m Health                                                                                               [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    1.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    2.0s[0m                                                                                                                [0m Read catalogue                                                                                       [2m    2.6s[0m
-[2m⋯[0m Health                                                                                               [2m    2.6s[0m                                                                                                               [2m⋯[0m Check installed items                                                                                [2m    0.0s[0m                                                                                                                [0m Check installed items                                                                                [2m    0.1s[0m
-[2m⋯[0m Health                                                                                               [2m    2.8s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    0.0s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    0.3s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    1.3s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    2.3s[0m                                                                                                                [0m Read installed objects                                                                               [2m    3.0s[0m
-[2m⋯[0m Health                                                                                               [2m    5.8s[0m                                                                                                               [32m✓[0m Health                                                                                               [2m    5.8s[0m
+[2m⋯[0m Health                                                                                               [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    1.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    2.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    3.0s[0m                                                                                                                [0m Read catalogue                                                                                       [2m    3.8s[0m
+[2m⋯[0m Health                                                                                               [2m    3.8s[0m                                                                                                               [2m⋯[0m Check installed items                                                                                [2m    0.0s[0m                                                                                                                [0m Check installed items                                                                                [2m    0.1s[0m
+[2m⋯[0m Health                                                                                               [2m    3.9s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    0.0s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    0.1s[0m                                                                                                               [2m⋯[0m Read installed objects                                                                               [2m    1.1s[0m                                                                                                                [0m Read installed objects                                                                               [2m    1.3s[0m
+[2m⋯[0m Health                                                                                               [2m    5.2s[0m                                                                                                               [32m✓[0m Health                                                                                               [2m    5.2s[0m
 
 Weaver Health  [32mGreen[0m
 
 Load    [32mGreen[0m
-  Last load activity   0h 3m ago
+  Last load activity   0h 1m ago
   [32m8 succeeded[0m
 
 Tests   [32mGreen[0m
   [32m4 succeeded[0m
 
 Build   [32mGreen[0m
-  Installed estate consistent (29 objects)
+  Installed estate consistent (30 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.8s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.6s
-  Warehouse/Operations/Parcel.StatusEvent        5.0s
-  Warehouse/Operations/Parcel.LiveStatus         5.0s
-  Lakehouse/Landing/Files/Parcel.StatusFiles     2.9s
+  Lakehouse/Landing/Tables/Parcel.Event          11.9s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.2s
+  Warehouse/Operations/Parcel.StatusEvent        5.2s
+  Warehouse/Operations/Parcel.LiveStatus         3.2s
+  Lakehouse/Landing/Files/Parcel.StatusFiles     3.0s
 
 Largest changes
   Warehouse/Operations/Parcel.LakehouseCurrentStatus  read 2  +2 ~0 -0 !0

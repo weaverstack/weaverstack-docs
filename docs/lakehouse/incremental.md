@@ -209,29 +209,35 @@ weaver load Lakehouse/Landing --dry-run
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           3.2s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.2s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.8s</span>
 
-<span class="terminal-status-green">plan succeeded: Lakehouse/Landing</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Lakehouse/Landing/Files/Parcel.Events
-    validated                load:Lakehouse/Landing/Files/Parcel.StatusFiles
-    validated                load:Lakehouse/Landing/Tables/Parcel.Event
-                             after load:Lakehouse/Landing/Files/Parcel.Events
-    validated                load:Lakehouse/Landing/Tables/Parcel.CurrentStatus
-                             after load:Lakehouse/Landing/Tables/Parcel.Event
-    validated                load:Lakehouse/Landing/Tables/Parcel.LiveStatus
-                             after load:Lakehouse/Landing/Files/Parcel.StatusFiles
+Lakehouse/Landing → Landing
+  Load
+    2 folders
+      Parcel.Events
+      Parcel.StatusFiles
+    3 tables
+      Parcel.Event (after Parcel.Events)
+      Parcel.CurrentStatus (after Parcel.Event)
+      Parcel.LiveStatus (after Parcel.StatusFiles)
 
-Plan
-    5 selected
+Totals
+  Load      5
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -248,42 +254,48 @@ weaver load Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.7s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  38.8s
+  Wait for Spark session                                                                                  39.7s
 →   Load Lakehouse/Landing/Files/Parcel.Events
 →   Load Lakehouse/Landing/Files/Parcel.StatusFiles
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      1.9s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.5s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 2, +2 ~0 -0 !0)                                 3.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 2, +2 ~0 -0 !0)                                 3.2s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.LiveStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 2, +2 ~0 -0 !0)                                11.0s</span>
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     13.4s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 2, +2 ~0 -0 !0)                                11.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     13.6s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.4s</span>
-  Execute                                                                                                 21.9s
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.3s</span>
+  Execute                                                                                                 22.4s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Load                                                                                                    1m12s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    1m14s</span>
 
 <span class="terminal-status-green">load succeeded: Lakehouse/Landing</span>
 
 Load summary
 <span class="terminal-status-green">    5 succeeded</span>
     0 failed
-    0 blocked
   Rows
-    read                  10
-    inserted               4
+    read                   7
+    inserted               2
+    updated                0
+    deleted                0
+    rejected               0
+  Files
+    read                   3
+    inserted               2
     updated                0
     deleted                0
     rejected               0
 
-  Workflow: 83232592471644c3bb4f4e00e2f4b9da
+  Workflow: 460d9ada595c4d0382da8b62beeeacc6
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -341,42 +353,48 @@ weaver load Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.1s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  39.0s
+  Wait for Spark session                                                                                  32.3s
 →   Load Lakehouse/Landing/Files/Parcel.Events
 →   Load Lakehouse/Landing/Files/Parcel.StatusFiles
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.2s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.4s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.Event
 <span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~1 -1 !0)                                 3.0s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.LiveStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     14.7s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     15.9s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                             12.0s</span>
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 1, +0 ~1 -1 !0)                                31.3s</span>
-  Execute                                                                                                 33.3s
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                             12.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 1, +0 ~1 -1 !0)                                34.1s</span>
+  Execute                                                                                                 36.5s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Load                                                                                                    1m22s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    1m19s</span>
 
 <span class="terminal-status-green">load succeeded: Lakehouse/Landing</span>
 
 Load summary
 <span class="terminal-status-green">    5 succeeded</span>
     0 failed
-    0 blocked
   Rows
-    read                   8
+    read                   6
     inserted               0
-    updated                2
-    deleted                2
+    updated                1
+    deleted                1
+    rejected               0
+  Files
+    read                   2
+    inserted               0
+    updated                1
+    deleted                1
     rejected               0
 
-  Workflow: 757806a05e6140dcbe7d29be4b21301b
+  Workflow: 54e9bcb508ec4e75902d5eed5827f3f5
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -403,25 +421,26 @@ weaver load Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  32.4s
+  Wait for Spark session                                                                                  35.4s
 →   Load Lakehouse/Landing/Files/Parcel.Events
 →   Load Lakehouse/Landing/Files/Parcel.StatusFiles
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      3.2s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.0s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~0 -0 !0)                                 3.4s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~0 -0 !0)                                 2.1s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.LiveStatus
 <span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                 0.1s</span>
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     13.6s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     12.4s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.1s</span>
-  Execute                                                                                                 23.2s
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.2s</span>
+  Execute                                                                                                 20.4s
   Record what the run did                                                                                  0.0s
 <span class="terminal-status-green">✓ Load                                                                                                    1m06s</span>
 
@@ -430,15 +449,20 @@ Targets
 Load summary
 <span class="terminal-status-green">    5 succeeded</span>
     0 failed
-    0 blocked
   Rows
-    read                   7
+    read                   5
+    inserted               0
+    updated                0
+    deleted                0
+    rejected               0
+  Files
+    read                   2
     inserted               0
     updated                0
     deleted                0
     rejected               0
 
-  Workflow: d8ee98a1b01b4495b58f8996fd51bc7c
+  Workflow: bf0d0a7688164f8eac9514f53189a63f
 </code></pre>
 </figure>
 <!-- /cli-capture -->

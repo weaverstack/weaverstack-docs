@@ -1,14 +1,14 @@
 Execute
 
-✓ Execute                                                                  2.3s
+✓ Execute                                                                                                  2.4s
 
 Table         Rows
 ------------  ----
-Installation  2
+Installation  3
 Mirror        0
-LoadStatus    573
-TestStatus    404
-Bookmark      178
-Log           1489
+LoadStatus    6
+TestStatus    2
+Bookmark      6
+Log           3
 (6 rows)
-tsql on Catalogue in 2.3s
+tsql on CatalogueDev in 2.4s

@@ -1,25 +1,31 @@
 Load (dry run)
 
-  Read catalogue                                                                                           3.0s
+  Read catalogue                                                                                           3.6s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-✓ Load (dry run)                                                                                           3.0s
+  Plan the run                                                                                             0.0s
+✓ Load (dry run)                                                                                           3.6s
 
-plan succeeded: Lakehouse/Landing
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Lakehouse/Landing/Files/Parcel.Events
-    validated                load:Lakehouse/Landing/Files/Parcel.StatusFiles
-    validated                load:Lakehouse/Landing/Tables/Parcel.Event
-                             after load:Lakehouse/Landing/Files/Parcel.Events
-    validated                load:Lakehouse/Landing/Tables/Parcel.CurrentStatus
-                             after load:Lakehouse/Landing/Tables/Parcel.Event
-    validated                load:Lakehouse/Landing/Tables/Parcel.LiveStatus
-                             after load:Lakehouse/Landing/Files/Parcel.StatusFiles
+Lakehouse/Landing → Landing
+  Load
+    2 folders
+      Parcel.Events
+      Parcel.StatusFiles
+    3 tables
+      Parcel.Event (after Parcel.Events)
+      Parcel.CurrentStatus (after Parcel.Event)
+      Parcel.LiveStatus (after Parcel.StatusFiles)
 
-Plan
-    5 selected
+Totals
+  Load      5
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.

@@ -1,28 +1,30 @@
+
 Load (dry run)
 
-  Read catalogue                                                           3.1s
+[2m⋯[0m Load (dry run)                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    1.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    2.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    3.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    4.0s[0m                                                                                                                [0m Read catalogue                                                                                       [2m    4.9s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    4.9s[0m                                                                                                               
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
-  Build run graph                                                          0.0s
-  Execute                                                                  0.1s
-✓ Load (dry run)                                                           3.1s
+[2m⋯[0m Load (dry run)                                                                                       [2m    4.9s[0m                                                                                                               [2m⋯[0m Build run graph                                                                                      [2m    0.0s[0m                                                                                                                [0m Build run graph                                                                                      [2m    0.0s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    4.9s[0m                                                                                                               [2m⋯[0m Plan the run                                                                                         [2m    0.0s[0m                                                                                                                [0m Plan the run                                                                                         [2m    0.0s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    4.9s[0m                                                                                                               [32m✓[0m Load (dry run)                                                                                       [2m    4.9s[0m
 
 Load plan (dry run) — Workspace Parcel Development
 
 Warehouse/Operations → Operations
   Load
     3 tables
-      Exercise.DuplicateKey
-      Exercise.WithinGroup
-      Exercise.WithinGroupReader (after Exercise.WithinGroup)
+      Parcel.RawEvents
+      Parcel.Events (after Parcel.RawEvents)
+      Reference.Depot
 
 Totals
   Load      3
 
-175 objects left out (not selected).
+6 objects left out (not selected).
 
 Run weaver load without --dry-run to apply this plan.
 Nothing was changed.

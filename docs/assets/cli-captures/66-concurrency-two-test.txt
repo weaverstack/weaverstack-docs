@@ -1,24 +1,25 @@
 Test
 
-  Read catalogue                                                                                           2.9s
+  Read catalogue                                                                                           4.0s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  38.9s
+  Wait for Spark session                                                                                  35.0s
 →   Test Lakehouse/Landing/Parcel.CurrentStatusMatches
 →   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
-✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      11.2s
-✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    13.8s
+✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      12.3s
+✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    15.1s
   Execute                                                                                                 12.7s
   Record what the run did                                                                                  0.0s
-✓ Test                                                                                                    1m02s
+✓ Test                                                                                                    1m03s
 
 test passed
 
 Test summary
     2 passed
     0 failed
-  Workflow: cee836b15e044193b9d0f2ed606bb84b
+  Workflow: ffa7f5db72bf4332a1e603376a505c95

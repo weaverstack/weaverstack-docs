@@ -1,6 +1,7 @@
 Test
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -9,15 +10,15 @@ Targets
   Build run graph                                                                                          0.0s
 →   Test Warehouse/Operations/Parcel.CurrentStatusMatches
 →   Test Warehouse/Operations/Parcel.StatusIsKnown
-✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.2s
-✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  3.9s
-  Execute                                                                                                  4.0s
+✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         0.9s
+✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  3.6s
+  Execute                                                                                                  3.7s
   Record what the run did                                                                                  0.4s
-✓ Test                                                                                                     7.1s
+✓ Test                                                                                                     8.0s
 
 test passed
 
 Test summary
     2 passed
     0 failed
-  Workflow: 029aaa36e3d14f3dbf6a77fc824f14db
+  Workflow: 2c3ef93c6e9f49448c710f9ec582d28a

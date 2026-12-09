@@ -8,37 +8,38 @@ Build
 
   Check target occupancy                                                                                   0.0s
   Resolve semantic data sources                                                                            0.0s
-  Read catalogue                                                                                           3.5s
-    Read Warehouse/Operations inventory                                                                    1.0s
-    Read Warehouse/Catalogue inventory                                                                     0.1s
-  Read target inventories                                                                                  1.1s
+  Read catalogue                                                                                           2.4s
+    Read Warehouse/Operations inventory                                                                    0.4s
+    Read Warehouse/Catalogue inventory                                                                     0.0s
+  Read target inventories                                                                                  0.4s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.1s
+
 Install selection
   Warehouse/Operations
     new                     3
     selected for build      3
 
 →   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action
-✓   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action                          1.9s
+✓   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action                          1.7s
 →   Warehouse/Operations · Creating schemas · 1 action
 →   Warehouse/Operations · Building objects · 1 action
 ✓   Warehouse/Operations · Creating schemas · 1 action                                                     0.0s
 →   Warehouse/Operations · Creating shortcuts · 1 action
 ✓   Warehouse/Operations · Creating shortcuts · 1 action                                                   0.0s
-✓   Warehouse/Operations · Building objects · 1 action                                                     1.7s
+✓   Warehouse/Operations · Building objects · 1 action                                                     1.3s
 →   Warehouse/Operations · Installing load and test artefacts · 1 action
 ✓   Warehouse/Operations · Installing load and test artefacts · 1 action                                   0.2s
 →   Warehouse/Catalogue · Updating catalogue definitions · 1 action
-✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        8.4s
+✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        9.4s
 →   Warehouse/Catalogue · Finalising catalogue · 1 action
-✓   Warehouse/Catalogue · Finalising catalogue · 1 action                                                  0.6s
-  Install                                                                                                 12.8s
-✓ Build                                                                                                   19.5s
+✓   Warehouse/Catalogue · Finalising catalogue · 1 action                                                  0.5s
+  Install                                                                                                 13.0s
+✓ Build                                                                                                   18.6s
 
 Installation
     7 succeeded
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  c6fecae8082fb0e9345ccdcfb8b8d1669bcab58b991528be8dad7d999f245c62
+  Bundle  b8880239738afb7e07373158d384614c8d3857a2b0fcc77bf43a2e6bcabb14b1

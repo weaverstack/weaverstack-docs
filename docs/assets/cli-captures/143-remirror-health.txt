@@ -1,15 +1,15 @@
 Health
 
-  Read catalogue                                                                                           3.7s
-  Read the mirrored catalogue                                                                              2.7s
+  Read catalogue                                                                                           5.3s
+  Read the mirrored catalogue                                                                              2.2s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.8s
-✓ Health                                                                                                   7.3s
+  Read installed objects                                                                                   0.4s
+✓ Health                                                                                                   8.1s
 
 Weaver Health  Amber
 
 Load    Green
-  Last load activity   0h 3m ago
+  Last load activity   0h 2m ago
   9 succeeded
 
 Tests   Amber
@@ -20,14 +20,14 @@ Tests   Amber
           Warehouse/Operations/Parcel.StatusEvent has been loaded since this validation passed
 
 Build   Green
-  Installed estate consistent (20 objects)
+  Installed estate consistent (21 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.LakehouseCurrentStatus  6.6s
-  Warehouse/Operations/Parcel.Daily                   4.9s
-  Warehouse/Operations/Parcel.LiveStatus              2.5s
-  Warehouse/Operations/Parcel.StatusEvent             2.5s
-  Warehouse/Operations/Reference.Depot                2.2s
+  Warehouse/Operations/Parcel.RawEvents               3.6s
+  Warehouse/Operations/Parcel.LiveStatus              3.6s
+  Warehouse/Operations/Reference.Depot                3.6s
+  Warehouse/Operations/Parcel.LakehouseCurrentStatus  3.1s
+  Warehouse/Operations/Parcel.StatusEvent             2.1s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0

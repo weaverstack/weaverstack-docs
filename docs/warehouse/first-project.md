@@ -216,45 +216,46 @@ Build
   Check target occupancy                                                                                   0.0s
   Resolve semantic data sources                                                                            0.0s
   Read catalogue                                                                                           0.0s
-    Read Warehouse/Operations inventory                                                                    0.8s
-    Read Warehouse/Catalogue inventory                                                                     0.2s
-  Read target inventories                                                                                  1.1s
+    Read Warehouse/Operations inventory                                                                    0.4s
+    Read Warehouse/Catalogue inventory                                                                     0.1s
+  Read target inventories                                                                                  0.6s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.5s
+
 Install selection
   Warehouse/Operations
-    new                     13
-    selected for build      13
+    new                     15
+    selected for build      15
 
 →   Warehouse/Catalogue · Creating schemas · 1 action
 →   Warehouse/Operations · Creating schemas · 2 actions
-→   Warehouse/Operations · Building objects · 1 action
 <span class="terminal-status-green">✓   Warehouse/Catalogue · Creating schemas · 1 action                                                      0.0s</span>
 →   Warehouse/Catalogue · Building objects · 24 actions
-<span class="terminal-status-green">✓   Warehouse/Operations · Creating schemas · 2 actions                                                    0.7s</span>
-<span class="terminal-status-green">✓   Warehouse/Operations · Building objects · 1 action                                                     4.9s</span>
+→   Warehouse/Operations · Building objects · 1 action
+<span class="terminal-status-green">✓   Warehouse/Operations · Creating schemas · 2 actions                                                    0.4s</span>
+<span class="terminal-status-green">✓   Warehouse/Operations · Building objects · 1 action                                                     4.4s</span>
 →   Warehouse/Operations · Building objects · 1 action
 <span class="terminal-status-green">✓   Warehouse/Operations · Building objects · 1 action                                                     0.0s</span>
-<span class="terminal-status-green">✓   Warehouse/Catalogue · Building objects · 24 actions                                                   10.9s</span>
+<span class="terminal-status-green">✓   Warehouse/Catalogue · Building objects · 24 actions                                                    7.4s</span>
 →   Warehouse/Operations · Creating shortcuts · 1 action
-<span class="terminal-status-green">✓   Warehouse/Operations · Creating shortcuts · 1 action                                                   0.2s</span>
-→   Warehouse/Operations · Installing load and test artefacts · 5 actions
-<span class="terminal-status-green">✓   Warehouse/Operations · Installing load and test artefacts · 5 actions                                  0.3s</span>
+<span class="terminal-status-green">✓   Warehouse/Operations · Creating shortcuts · 1 action                                                   0.3s</span>
+→   Warehouse/Operations · Installing load and test artefacts · 6 actions
+<span class="terminal-status-green">✓   Warehouse/Operations · Installing load and test artefacts · 6 actions                                  0.4s</span>
 →   Warehouse/Catalogue · Recording created Views · 1 action
-<span class="terminal-status-green">✓   Warehouse/Catalogue · Recording created Views · 1 action                                               3.5s</span>
+<span class="terminal-status-green">✓   Warehouse/Catalogue · Recording created Views · 1 action                                               0.9s</span>
 →   Warehouse/Catalogue · Updating catalogue definitions · 1 action
-<span class="terminal-status-green">✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        8.3s</span>
+<span class="terminal-status-green">✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        7.2s</span>
 →   Warehouse/Catalogue · Finalising catalogue · 1 action
-<span class="terminal-status-green">✓   Warehouse/Catalogue · Finalising catalogue · 1 action                                                  0.7s</span>
-  Install                                                                                                 24.1s
-<span class="terminal-status-green">✓ Build                                                                                                   28.9s</span>
+<span class="terminal-status-green">✓   Warehouse/Catalogue · Finalising catalogue · 1 action                                                  0.6s</span>
+  Install                                                                                                 16.9s
+<span class="terminal-status-green">✓ Build                                                                                                   21.5s</span>
 
 Installation
-<span class="terminal-status-green">   38 succeeded</span>
+<span class="terminal-status-green">   39 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  6be8993fb78d73585788794aaf4c7638d5811b025da54dbc0df9df3117975d19
+  Bundle  0e090dcbd4d153e4809147e2ee4d2899075754c37e78bf4e13530678c6c840f1
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -271,7 +272,8 @@ weaver load Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           3.5s
+  Read catalogue                                                                                           5.7s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -279,17 +281,16 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    4.9s</span>
-  Execute                                                                                                  5.0s
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    5.4s</span>
+  Execute                                                                                                  5.5s
   Record what the run did                                                                                  0.7s
-<span class="terminal-status-green">✓ Load                                                                                                     9.2s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    12.0s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    1 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   3
     inserted               3
@@ -297,7 +298,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 117a9e4b54d34e759857595f1a0ac3a8
+  Workflow: a7447f99bf3142d299c28be1d5012345
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -314,7 +315,8 @@ weaver test Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           3.0s
+  Read catalogue                                                                                           4.1s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -323,18 +325,18 @@ Targets
   Build run graph                                                                                          0.0s
 →   Test Warehouse/Operations/Parcel.CurrentStatusMatches
 →   Test Warehouse/Operations/Parcel.StatusIsKnown
-<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.7s</span>
-<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  7.7s</span>
-  Execute                                                                                                  7.9s
-  Record what the run did                                                                                  0.9s
-<span class="terminal-status-green">✓ Test                                                                                                    11.8s</span>
+<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.5s</span>
+<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  7.6s</span>
+  Execute                                                                                                  7.7s
+  Record what the run did                                                                                  0.5s
+<span class="terminal-status-green">✓ Test                                                                                                    12.3s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    2 passed</span>
     0 failed
-  Workflow: 487b69ed9b984916b74bdc7e3243fcd7
+  Workflow: a2d51bd5b6ad45368d184d48a668cc5a
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -349,10 +351,10 @@ weaver health --item Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           3.7s
+  Read catalogue                                                                                           4.7s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.6s
-<span class="terminal-status-green">✓ Health                                                                                                   4.5s</span>
+  Read installed objects                                                                                   0.4s
+<span class="terminal-status-green">✓ Health                                                                                                   5.2s</span>
 
 <span class="terminal-status-green">Weaver Health  Green</span>
 
@@ -364,10 +366,10 @@ weaver health --item Warehouse/Operations
 <span class="terminal-status-green">  2 succeeded</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (10 objects)
+  Installed estate consistent (11 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.StatusEvent     4.9s
+  Warehouse/Operations/Parcel.StatusEvent     5.4s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0

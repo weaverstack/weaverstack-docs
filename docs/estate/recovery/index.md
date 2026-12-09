@@ -74,22 +74,34 @@ weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --dry-ru
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           4.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.7s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           4.6s</span>
 
-<span class="terminal-status-green">plan (reload) succeeded: Warehouse/Operations</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Warehouse/Operations/Parcel.StatusEvent
+Warehouse/Operations → Operations
+  Drop, data lost
+    1 table, emptied and reloaded from the start
+      Parcel.StatusEvent
 
-Plan
-    1 selected
+--reload empties every selected table and resets its load progress, so each loads again from the start of its source. The rows there now are lost.
+
+Totals
+  Drop, data lost      1
+
+8 objects left out (not selected).
+
+Run weaver load --reload without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -106,7 +118,8 @@ weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --worksp
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.1s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -114,17 +127,16 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    2.5s</span>
-  Execute                                                                                                  3.2s
-  Record what the run did                                                                                  0.4s
-<span class="terminal-status-green">✓ Load                                                                                                     6.3s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    2.1s</span>
+  Execute                                                                                                  2.9s
+  Record what the run did                                                                                  0.6s
+<span class="terminal-status-green">✓ Load                                                                                                     6.6s</span>
 
 <span class="terminal-status-green">load (reload) succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    1 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   3
     inserted               3
@@ -132,7 +144,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: e0d44df3ceb54cb48ac6f0446ab371f7
+  Workflow: aa2faac617f2453f9a19b3dbf9c11744
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -198,43 +210,57 @@ weaver mirror --workspace-config workspace-mirror.yml
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Mirror · replace the development baseline">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Mirror
+<pre tabindex="0" aria-label="Terminal output"><code>Mirror plan — Workspace Parcel Development
 
-Workspace              Parcel Development
-Source catalogue       Warehouse/Catalogue
-Destination catalogue  Warehouse/CatalogueDev
-Targets
-  Warehouse/Operations → Warehouse/OperationsDev
+Warehouse/CatalogueDev (catalogue)
+  Drop, data lost
+    everything in it, emptied first, with its load and test history
+  Create
+    every item&#x27;s rows, copied from Warehouse/Catalogue, with their load progress, load and test status
+  Keep
+    Warehouse/Catalogue, only read; its load and test history is not copied
+
+Warehouse/Operations → OperationsDev
+  Drop, data lost
+    everything in OperationsDev, emptied first
+  Create
+    its procedures and functions, copied from Operations
+  Borrow from the source
+    1 view, as views over Operations
+    9 tables, as views over Operations
+    9 shortcuts, to other items, recreated
+  Keep
+    Warehouse/Operations, which is only read
 
 Empty these targets? This cannot be undone. [y/N] y
 
 Mirror
 
-  Planning the mirror                                                                                      1.5s
+  Planning the mirror                                                                                      2.7s
 →   Wipe Warehouse/CatalogueDev · 1 action
 →   Wipe Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 1.2s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 1.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action
 <span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action                                        0.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions
-<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                1.3s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                1.1s</span>
 →   Reconstruct Warehouse/OperationsDev · 2 actions
 →   Recreate views over other items in Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.2s</span>
-<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.5s</span>
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      5.8s</span>
+<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.3s</span>
+<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.3s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      3.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          4.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          3.9s</span>
 →   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.7s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.6s</span>
 →   Recreate catalogue views in Warehouse/OperationsDev · 1 action
 <span class="terminal-status-green">✓   Recreate catalogue views in Warehouse/OperationsDev · 1 action                                         0.1s</span>
 →   Copy procedures and functions into Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.3s</span>
+<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.4s</span>
 →   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                            7.9s</span>
-  Mirroring                                                                                               20.5s
-<span class="terminal-status-green">✓ Mirror                                                                                                  23.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                            9.7s</span>
+  Mirroring                                                                                               18.8s
+<span class="terminal-status-green">✓ Mirror                                                                                                  22.8s</span>
 
 Mirror complete
   Catalogue  Warehouse/Catalogue → Warehouse/CatalogueDev
@@ -266,15 +292,25 @@ weaver wipe Warehouse/Operations --unbind --dry-run --workspace-config workspace
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Wipe preview · one Warehouse, catalogue kept">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Wipe on Parcel Development
+<pre tabindex="0" aria-label="Terminal output"><code>Wipe (dry run)
 
-Empty
-  Warehouse/Operations
+<span class="terminal-status-green">✓ Wipe (dry run)                                                                                           0.0s</span>
 
-Catalogue
-  Warehouse/Catalogue   preserved; claims for Warehouse/Operations unbound
+Wipe plan (dry run) — Workspace Parcel Development
 
+Warehouse/Operations
+  Drop, data lost
+    every table, view, procedure and function, with their data
+
+Warehouse/Catalogue (catalogue, kept)
+  Drop, definition only
+    Warehouse/Operations&#x27;s rows in Warehouse/Catalogue, with its load progress (the next load starts from scratch), load and test status
+  Keep
+    Warehouse/Operations&#x27;s log entries and load statistics
+
+Run weaver wipe without --dry-run to empty these items; --yes skips the confirmation.
 Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -289,24 +325,32 @@ weaver wipe Warehouse/Operations --unbind --workspace-config workspace-developme
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Wipe · empty Operations and remove its claims">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Wipe on Parcel Development
+<pre tabindex="0" aria-label="Terminal output"><code>Wipe (dry run)
 
-Empty
-  Warehouse/Operations
+<span class="terminal-status-green">✓ Wipe (dry run)                                                                                           0.0s</span>
 
-Catalogue
-  Warehouse/Catalogue   preserved; claims for Warehouse/Operations unbound
+Wipe plan — Workspace Parcel Development
+
+Warehouse/Operations
+  Drop, data lost
+    every table, view, procedure and function, with their data
+
+Warehouse/Catalogue (catalogue, kept)
+  Drop, definition only
+    Warehouse/Operations&#x27;s rows in Warehouse/Catalogue, with its load progress (the next load starts from scratch), load and test status
+  Keep
+    Warehouse/Operations&#x27;s log entries and load statistics
 
 Empty 1 item(s)? This cannot be undone. [y/N] y
 
 Wipe
 
 →   Wipe Warehouse/Operations · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/Operations · 1 action                                                                   1.6s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/Operations · 1 action                                                                   2.3s</span>
 →   Unbind catalogue claims in Warehouse/Catalogue · 1 action
-<span class="terminal-status-green">✓   Unbind catalogue claims in Warehouse/Catalogue · 1 action                                              6.1s</span>
-  Emptying Warehouse/Operations                                                                            7.8s
-<span class="terminal-status-green">✓ Wipe                                                                                                     9.9s</span>
+<span class="terminal-status-green">✓   Unbind catalogue claims in Warehouse/Catalogue · 1 action                                              5.6s</span>
+  Emptying Warehouse/Operations                                                                            7.9s
+<span class="terminal-status-green">✓ Wipe                                                                                                    10.6s</span>
 
 Wipe complete
 

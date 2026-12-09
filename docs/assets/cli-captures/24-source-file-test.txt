@@ -1,8 +1,8 @@
 Test
 
-  Read validations                                                                                         0.1s
-  Execute                                                                                                  6.0s
-✓ Test                                                                                                     6.1s
+  Read validations                                                                                         0.2s
+  Execute                                                                                                  7.1s
+✓ Test                                                                                                     7.4s
 
 test passed
 

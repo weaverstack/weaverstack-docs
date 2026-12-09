@@ -1,21 +1,29 @@
-Wipe on Parcel Development
+Wipe (dry run)
 
-Empty
-  Warehouse/Operations
+✓ Wipe (dry run)                                                                                           0.0s
 
-Catalogue
-  Warehouse/Catalogue   preserved; claims for Warehouse/Operations unbound
+Wipe plan — Workspace Parcel Development
+
+Warehouse/Operations
+  Drop, data lost
+    every table, view, procedure and function, with their data
+
+Warehouse/Catalogue (catalogue, kept)
+  Drop, definition only
+    Warehouse/Operations's rows in Warehouse/Catalogue, with its load progress (the next load starts from scratch), load and test status
+  Keep
+    Warehouse/Operations's log entries and load statistics
 
 Empty 1 item(s)? This cannot be undone. [y/N] y
 
 Wipe
 
 →   Wipe Warehouse/Operations · 1 action
-✓   Wipe Warehouse/Operations · 1 action                                                                   1.6s
+✓   Wipe Warehouse/Operations · 1 action                                                                   2.3s
 →   Unbind catalogue claims in Warehouse/Catalogue · 1 action
-✓   Unbind catalogue claims in Warehouse/Catalogue · 1 action                                              6.1s
-  Emptying Warehouse/Operations                                                                            7.8s
-✓ Wipe                                                                                                     9.9s
+✓   Unbind catalogue claims in Warehouse/Catalogue · 1 action                                              5.6s
+  Emptying Warehouse/Operations                                                                            7.9s
+✓ Wipe                                                                                                    10.6s
 
 Wipe complete
 

@@ -1,28 +1,28 @@
 Health
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.3s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   3.3s
-✓ Health                                                                                                   6.2s
+  Read installed objects                                                                                   1.4s
+✓ Health                                                                                                   4.7s
 
 Weaver Health  Green
 
 Load    Green
-  Last load activity   0h 2m ago
+  Last load activity   0h 1m ago
   8 succeeded
 
 Tests   Green
   4 succeeded
 
 Build   Green
-  Installed estate consistent (53 objects)
+  Installed estate consistent (54 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.8s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.6s
-  Warehouse/Operations/Parcel.StatusEvent        5.0s
-  Warehouse/Operations/Parcel.LiveStatus         5.0s
-  Lakehouse/Landing/Files/Parcel.StatusFiles     2.9s
+  Lakehouse/Landing/Tables/Parcel.Event          11.9s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.2s
+  Warehouse/Operations/Parcel.StatusEvent        5.2s
+  Warehouse/Operations/Parcel.LiveStatus         3.2s
+  Lakehouse/Landing/Files/Parcel.StatusFiles     3.0s
 
 Largest changes
   Warehouse/Operations/Parcel.LakehouseCurrentStatus  read 2  +2 ~0 -0 !0

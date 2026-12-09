@@ -226,45 +226,46 @@ Build
 
   Check target occupancy                                                                                   0.0s
   Resolve semantic data sources                                                                            0.0s
-  Read catalogue                                                                                           6.3s
-    Read Warehouse/Catalogue inventory                                                                     0.4s
-    Read Lakehouse/Landing inventory                                                                       2.6s
-  Read target inventories                                                                                  3.3s
+  Read catalogue                                                                                           2.5s
+    Read Warehouse/Catalogue inventory                                                                     0.1s
+    Read Lakehouse/Landing inventory                                                                       1.0s
+  Read target inventories                                                                                  1.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.1s
+
 Install selection
   Lakehouse/Landing
     new                     15
     selected for build      15
 
-    Wait for Spark session                                                                                36.0s
+    Wait for Spark session                                                                                43.0s
 →   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action
-<span class="terminal-status-green">✓   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action                          2.5s</span>
+<span class="terminal-status-green">✓   Warehouse/Catalogue · Reconcile runtime state before physical work · 1 action                          3.4s</span>
 →   Lakehouse/Landing · Creating schemas · 1 action
 →   Lakehouse/Landing · Building objects · 2 actions
 →   Lakehouse/Landing · Creating shortcuts · 2 actions
-<span class="terminal-status-green">✓   Lakehouse/Landing · Building objects · 2 actions                                                       0.1s</span>
+<span class="terminal-status-green">✓   Lakehouse/Landing · Building objects · 2 actions                                                       0.4s</span>
 →   Lakehouse/Landing · Installing load and test artefacts · 5 actions
 <span class="terminal-status-green">✓   Lakehouse/Landing · Installing load and test artefacts · 5 actions                                     0.2s</span>
-<span class="terminal-status-green">✓   Lakehouse/Landing · Creating schemas · 1 action                                                        3.9s</span>
+<span class="terminal-status-green">✓   Lakehouse/Landing · Creating schemas · 1 action                                                        2.7s</span>
 →   Lakehouse/Landing · Building objects · 1 action
-<span class="terminal-status-green">✓   Lakehouse/Landing · Building objects · 1 action                                                        1.1s</span>
+<span class="terminal-status-green">✓   Lakehouse/Landing · Building objects · 1 action                                                        1.2s</span>
 →   Lakehouse/Landing · Building objects · 1 action
-<span class="terminal-status-green">✓   Lakehouse/Landing · Building objects · 1 action                                                        2.7s</span>
-<span class="terminal-status-green">✓   Lakehouse/Landing · Creating shortcuts · 2 actions                                                    17.2s</span>
+<span class="terminal-status-green">✓   Lakehouse/Landing · Building objects · 1 action                                                        3.2s</span>
+<span class="terminal-status-green">✓   Lakehouse/Landing · Creating shortcuts · 2 actions                                                    16.6s</span>
 →   Warehouse/Catalogue · Updating catalogue definitions · 1 action
-<span class="terminal-status-green">✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        5.6s</span>
+<span class="terminal-status-green">✓   Warehouse/Catalogue · Updating catalogue definitions · 1 action                                        5.9s</span>
 →   Warehouse/Catalogue · Finalising catalogue · 1 action
 <span class="terminal-status-green">✓   Warehouse/Catalogue · Finalising catalogue · 1 action                                                  0.4s</span>
-  Install                                                                                                 1m09s
-<span class="terminal-status-green">✓ Build                                                                                                   1m33s</span>
+  Install                                                                                                 1m16s
+<span class="terminal-status-green">✓ Build                                                                                                   1m23s</span>
 
 Installation
 <span class="terminal-status-green">   15 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  f804b536a13adf807f9923fa4b99f4b1ef4c64a9c2ac499787ac0f2c83d76685
+  Bundle  db54a1f10312bad60880e0d16da542f57ae2cb48793db62725d59c30fcc0a18c
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -281,38 +282,44 @@ weaver load Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           3.2s
+  Read catalogue                                                                                           4.2s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  35.9s
+  Wait for Spark session                                                                                  31.7s
 →   Load Lakehouse/Landing/Files/Parcel.Events
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +1 ~0 -0 !0)                                      3.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +1 ~0 -0 !0)                                      3.4s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +3 ~0 -0 !0)                                     12.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +3 ~0 -0 !0)                                     12.4s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +2 ~0 -0 !0)                             11.4s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +2 ~0 -0 !0)                             11.6s</span>
   Execute                                                                                                 25.6s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Load                                                                                                    1m14s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    1m09s</span>
 
 <span class="terminal-status-green">load succeeded: Lakehouse/Landing</span>
 
 Load summary
 <span class="terminal-status-green">    3 succeeded</span>
     0 failed
-    0 blocked
   Rows
-    read                   6
-    inserted               6
+    read                   5
+    inserted               5
+    updated                0
+    deleted                0
+    rejected               0
+  Files
+    read                   1
+    inserted               1
     updated                0
     deleted                0
     rejected               0
 
-  Workflow: d3e86d559e894acf8286840edd8a0bbc
+  Workflow: 9cadced3a0f145ada07e16a70de4742f
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -331,28 +338,29 @@ weaver test Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           2.9s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  33.3s
+  Wait for Spark session                                                                                  38.5s
 →   Test Lakehouse/Landing/Parcel.CurrentStatusMatches
 →   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                       9.4s</span>
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    11.1s</span>
-  Execute                                                                                                 10.7s
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      11.7s</span>
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    14.4s</span>
+  Execute                                                                                                 12.6s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Test                                                                                                    54.2s</span>
+<span class="terminal-status-green">✓ Test                                                                                                    1m05s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    2 passed</span>
     0 failed
-  Workflow: 4294ea0d4ddb47b89c1a03bf2606bc64
+  Workflow: aad398f828a7466fa86ed6f57fb89d1e
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -367,10 +375,10 @@ weaver health --item Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           3.5s
-  Check installed items                                                                                    0.2s
-  Read installed objects                                                                                  13.8s
-<span class="terminal-status-green">✓ Health                                                                                                  17.5s</span>
+  Read catalogue                                                                                           4.8s
+  Check installed items                                                                                    0.1s
+  Read installed objects                                                                                   1.7s
+<span class="terminal-status-green">✓ Health                                                                                                   6.6s</span>
 
 <span class="terminal-status-green">Weaver Health  Green</span>
 
@@ -385,9 +393,9 @@ weaver health --item Lakehouse/Landing
   Installed estate consistent (12 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.1s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  11.4s
-  Lakehouse/Landing/Files/Parcel.Events          3.1s
+  Lakehouse/Landing/Tables/Parcel.Event          12.4s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  11.6s
+  Lakehouse/Landing/Files/Parcel.Events          3.4s
 
 Largest changes
   Lakehouse/Landing/Tables/Parcel.Event          read 3  +3 ~0 -0 !0

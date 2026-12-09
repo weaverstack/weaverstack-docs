@@ -85,6 +85,8 @@ The runs were not in a PTY, so there were no colour controls or redraws: each `.
 | `211-dashboard-dry-run` | `reference/cli/catalogue-dashboard.md` | 82, Catalogue Dashboard dry run over two catalogues |
 | `212-dashboard-export` | `estate/catalogue-dashboard.md` | 84, Catalogue Dashboard export |
 
+`201`, `202` and `208`–`210` were recorded again on 9 December on the Parcel estate; that pass is described below, and it supersedes their rows here.
+
 Step 02 ran on the same stack before the final runtime publish; the mirror plan and dry-run frame source are unchanged from `1a136bae` to `d2d34013`, so its wording is the release's. Every other step ran on `d2d34013`.
 
 Two `json` blocks on `reference/operation-behaviour/health.md` are findings copied from the same pass's `weaver health --json` (step 81), with the same substitutions. Inline quotations follow the same rule: the refusal and pruning messages on the Load reference come from steps 74 and 75, and the endpoint-wait note from step 73, the whole-project load dry run, whose object lists name the trial project's objects and so are not shown. The `Exercise.DuplicateKey` declaration on the fault-tolerance page is the project's own source file.
@@ -93,4 +95,32 @@ Two `json` blocks on `reference/operation-behaviour/health.md` are findings copi
 
 No 0.12 run captured `initialise --dry-run`, `wipe --dry-run` or `load --reload --dry-run`. Their constructed examples were removed; the pages describe the frame in prose, checked against the source at `d2d34013`.
 
-The October panels `130-reload-preview`, `140-mirror`, `142-remirror`, `150-wipe-preview` and `151-wipe` show those commands' output before 0.12's dry-run frame. They remain real transcripts of the earlier version and need a Parcel recapture on 0.12.
+`load --reload --dry-run`, the Mirror and Wipe confirmations and the Wipe dry run are now shown by the 9 December panels below.
+
+## 0.12.0 Parcel recapture, 9 December 2026
+
+The Parcel walkthrough was followed again in reader order on Weaver 0.12.0, the `release/0.12.0` branch at `bce271d8ff05b0d4761b6a7320a900643bade209` (`bce271d8`), from an editable checkout with the Environment published from the same checkout with `--dev`. It ran from a desktop in a PTY 112 columns wide against a disposable trial workspace that also held another estate, so the Parcel catalogue Warehouse had its own name there.
+
+Each panel's text is the run's terminal output, unchanged except for these substitutions:
+
+- the trial workspace is shown as `Parcel Development`, and the catalogue Warehouse as `Catalogue`;
+- where a substitution changes a line's length before a right-aligned time or a second column, the padding before it absorbs the difference, so the column stays where it was;
+- local paths are shown as `[local-path]`.
+
+Workflow IDs and bundle identities are shown as printed. The manifest's `command` is the command as run, with the same substitutions.
+
+The pass replaced 73 manifest entries: every panel of the Warehouse, Lakehouse, connected-items, operate, selective-runs, concurrency, recovery and Mirror pages except the two interactive Initialise panels, the native model's Build and refresh panels, the Catalogue Dashboard deployment, and the reference panels `201-build-prune-dry-run`, `202-load-named-dry-run` and `208`–`210`. Entries not replaced keep the provenance recorded for them above.
+
+What the steps between panels were:
+
+- The portal steps were made through the Fabric and OneLake APIs: creating `ParcelSource`, `ParcelSourceArchive`, `Reporting`, `CatalogueDev` and `OperationsDev`, uploading the two CSV files, and replacing one and deleting the other before the changed Load.
+- The SQL the pages run in a query editor was run with `weaver execute tsql`.
+- The notebook cells that read `/lakehouse/default` were not run: a Livy session has no such mount. The Shortcut's files were listed through OneLake instead.
+- `201-build-prune-dry-run` follows a fault-tolerant Load refused in both items by a duplicate key added to each source (two `P-1003` rows in `ParcelSource`, and a `P-1003.csv` holding two rows in `ParcelSourceArchive`). The duplicates were removed afterwards, and the next Build pruned the tables.
+- `202-load-named-dry-run` names `Reference.Depot` and `Parcel\..*Events` in the Reporting branch's graph.
+- `208`–`210` ran on the mirror: after the re-mirror, `Parcel.StatusEvent` was built, loaded and tested in `OperationsDev` as on the Mirror page, the claims were counted, `weaver unbind Warehouse/OperationsDev --yes` ran, and they were counted again.
+- The first Build into the wiped `Operations` failed creating `Parcel.LiveStatus` with `Invalid object name '_.Bookmark'`; the rerun the Recovery page gives succeeded.
+
+### Not recaptured
+
+Three panels still on a page show a Load summary with the `0 blocked` line that 0.12 prints only when something is blocked: `103-report-production-refresh` needs a second workspace, and `114-managed-source-and-model-load` and `121-native-source-load` need a shareable cloud connection to the Warehouse's SQL endpoint. Neither was available to this pass. The same line is in the entries no page shows: `87c`, `88c`, `90c`, `95b`, `102`, `112b`, `116` and `121-workflow-verify`.

@@ -31,7 +31,7 @@ A dependency cycle is not rejected. Load places the members of each cycle in a f
 
 Dry-run nodes are `validated`, `invalid` or `blocked`. The report is `succeeded` only when the plan validates; an empty stale plan also succeeds. Otherwise it is `invalid`. A reload dry run validates the Table-only restriction without resetting or emptying anything.
 
-The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Load** and semantic models under **Refresh**, where Power BI reloads the model's data. Each object names the loads it waits for. Here two `--name` patterns select three Tables in one Warehouse, and `Exercise.WithinGroupReader` waits for `Exercise.WithinGroup`:
+The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item is listed as `Logical → physical`, with its Tables and Folders under **Load** and semantic models under **Refresh**, where Power BI reloads the model's data. Each object names the loads it waits for. Here two `--name` patterns select three Tables in one Warehouse, and `Parcel.Events` waits for `Parcel.RawEvents`:
 
 <!-- cli-capture: {"id": "202-load-named-dry-run", "title": "Load dry run · two names, in dependency order"} -->
 <p class="terminal-intro">The command returned:</p>
@@ -39,29 +39,30 @@ The text output uses the [shared dry-run frame](../cli.md#dry-runs). Each item i
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                           3.1s
+  Read catalogue                                                                                           4.9s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
-  Build run graph                                                          0.0s
-  Execute                                                                  0.1s
-<span class="terminal-status-green">✓ Load (dry run)                                                           3.1s</span>
+  Build run graph                                                                                          0.0s
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           4.9s</span>
 
 Load plan (dry run) — Workspace Parcel Development
 
 Warehouse/Operations → Operations
   Load
     3 tables
-      Exercise.DuplicateKey
-      Exercise.WithinGroup
-      Exercise.WithinGroupReader (after Exercise.WithinGroup)
+      Parcel.RawEvents
+      Parcel.Events (after Parcel.RawEvents)
+      Reference.Depot
 
 Totals
   Load      3
 
-175 objects left out (not selected).
+6 objects left out (not selected).
 
 Run weaver load without --dry-run to apply this plan.
 Nothing was changed.
