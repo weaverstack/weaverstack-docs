@@ -41,6 +41,10 @@ PAGE_CONTEXT = {
         "workspace": "Parcel Development",
         "catalogue": "Warehouse/Catalogue",
     },
+    # workspace-mirror.yml names the workspace; the mirror's plan does not print it.
+    "estate/mirror/index.md": {
+        "workspace": "Parcel Development",
+    },
     "warehouse/first-project.md": {
         "workspace": "Parcel Development",
         "catalogue": "Warehouse/Catalogue",
@@ -198,10 +202,16 @@ def _call_code(operation, parameters, *, variable=None):
             'project = Path("builtin") / "project"',
         ]
     lines.append(f"{variable} = weaver.{operation}(")
-    lines.extend(
-        f"    {key}={'project' if key in {'source', 'project_folder'} and value == NOTEBOOK_PROJECT else repr(value)},"
-        for key, value in parameters.items()
-    )
+    for key, value in parameters.items():
+        if key in {"source", "project_folder"} and value == NOTEBOOK_PROJECT:
+            rendered = "project"
+        elif key == "files" and uses_project:
+            # Weaver reads a file path from the working directory, which in a
+            # Notebook is not the project folder.
+            rendered = "[" + ", ".join(f"project / {each!r}" for each in value) + "]"
+        else:
+            rendered = repr(value)
+        lines.append(f"    {key}={rendered},")
     lines.extend([")", f"{variable}.report()"])
     return "\n".join(lines) + "\n"
 

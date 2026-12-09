@@ -98,6 +98,8 @@ def test_build_and_file_mode_test_name_the_resources_project_explicitly():
     for cell in (build, tested):
         assert 'project = Path("builtin") / "project"' in cell["code"]
         assert "source=project" in cell["code"]
+    # A Notebook's working directory is not the project folder.
+    assert "files=[project / 'Warehouse/Operations/tests']" in tested["code"]
 
 
 def test_terminal_shaped_commands_are_not_manufactured_into_notebook_cells():

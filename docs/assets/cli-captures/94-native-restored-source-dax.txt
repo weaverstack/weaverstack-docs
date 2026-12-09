@@ -1,7 +1,7 @@
 Test
 
   Read validations                                                                                         0.1s
-  Execute                                                                                                  1.0s
+  Execute                                                                                                  0.9s
 ✓ Test                                                                                                     1.1s
 
 test passed

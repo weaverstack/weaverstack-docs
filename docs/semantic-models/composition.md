@@ -117,19 +117,20 @@ Targets
 
 Build
 
-    Create SemanticModel/ParcelExecutive                                                                  20.7s
-    Create SemanticModel/ParcelOperations                                                                 20.6s
-    Create Report/ParcelExecutive                                                                         20.6s
-    Create Report/ParcelOperations                                                                        20.6s
-  Create Power BI items                                                                                   1m22s
+    Create SemanticModel/ParcelExecutive                                                                  20.4s
+    Create SemanticModel/ParcelOperations                                                                 20.4s
+    Create Report/ParcelExecutive                                                                         20.5s
+    Create Report/ParcelOperations                                                                        20.3s
+  Create Power BI items                                                                                   1m21s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/ParcelOperations                                                                 0.0s
     Resolve Report/ParcelOperations                                                                        0.0s
     Resolve SemanticModel/ParcelExecutive                                                                  0.0s
     Resolve Report/ParcelExecutive                                                                         0.0s
-  Read target inventories                                                                                  0.3s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/ParcelOperations
     changed                 1
@@ -146,29 +147,29 @@ Install selection
 
 →   SemanticModel/ParcelExecutive · Deploy semantic definitions · 1 action
 →   SemanticModel/ParcelOperations · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/ParcelOperations · Deploy semantic definitions · 1 action                               21.0s</span>
+<span class="terminal-status-green">✓   SemanticModel/ParcelOperations · Deploy semantic definitions · 1 action                               21.1s</span>
 →   SemanticModel/ParcelOperations, Report/ParcelExecutive · Verify deployed semantic definitions · 1 action
 <span class="terminal-status-green">✓   SemanticModel/ParcelExecutive · Deploy semantic definitions · 1 action                                21.1s</span>
 →   SemanticModel/ParcelExecutive · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/ParcelOperations, Report/ParcelExecutive · Verify deployed semantic definitions · 1 action   20.5s</span>
+<span class="terminal-status-green">✓   SemanticModel/ParcelOperations, Report/ParcelExecutive · Verify deployed semantic definitions · 1 action   20.4s</span>
 →   Report/ParcelOperations · Deploy Report definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/ParcelExecutive · Verify deployed semantic definitions · 1 action                       20.4s</span>
+<span class="terminal-status-green">✓   SemanticModel/ParcelExecutive · Verify deployed semantic definitions · 1 action                       20.3s</span>
 →   Report/ParcelExecutive · Deploy Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/ParcelOperations · Deploy Report definitions · 1 action                                        20.3s</span>
+<span class="terminal-status-green">✓   Report/ParcelOperations · Deploy Report definitions · 1 action                                        20.2s</span>
 →   Report/ParcelOperations · Verify deployed Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/ParcelExecutive · Deploy Report definitions · 1 action                                         20.3s</span>
+<span class="terminal-status-green">✓   Report/ParcelExecutive · Deploy Report definitions · 1 action                                         20.4s</span>
 →   Report/ParcelExecutive · Verify deployed Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/ParcelExecutive · Verify deployed Report definitions · 1 action                                20.8s</span>
 <span class="terminal-status-green">✓   Report/ParcelOperations · Verify deployed Report definitions · 1 action                               20.8s</span>
+<span class="terminal-status-green">✓   Report/ParcelExecutive · Verify deployed Report definitions · 1 action                                20.6s</span>
   Install                                                                                                 1m22s
-<span class="terminal-status-green">✓ Build                                                                                                   2m45s</span>
+<span class="terminal-status-green">✓ Build                                                                                                   2m44s</span>
 
 Installation
 <span class="terminal-status-green">    8 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  b0841a33f1dc2109ba3070f63cbb77ad57afc5341b2a86fc50cfa98f3ab31ad9
+  Bundle  e412c9305def4b1a4af8f708812ab7bc8001c6a735f6849ef4c2bcd689dbbc88
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -185,8 +186,8 @@ weaver test SemanticModel/ParcelOperations SemanticModel/ParcelExecutive --sourc
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
   Read validations                                                                                         0.1s
-  Execute                                                                                                  1.8s
-<span class="terminal-status-green">✓ Test                                                                                                     1.9s</span>
+  Execute                                                                                                  1.6s
+<span class="terminal-status-green">✓ Test                                                                                                     1.7s</span>
 
 <span class="terminal-status-green">test passed</span>
 

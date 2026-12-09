@@ -157,7 +157,7 @@ One Power BI measure returns a page, and a measure's text is limited to about 2 
 `weaver catalogue-dashboard export` writes the deployed Dashboard's pages as static HTML snapshots of the model's data at export. Downloaded local files open in a browser without a running Fabric capacity or the HTML Content visual:
 
 ```bash
-weaver catalogue-dashboard export --path dashboard-pages --workspace-config workspace-development.yml
+weaver catalogue-dashboard export --name "Catalogue Dashboard" --path dashboard-pages --workspace-config workspace-development.yml
 ```
 
 The folder receives one file per page, named by the page, and `index.html`, the Workspaces page. A bar of links at the top of each page opens the others. The data is the deployed model's as it is when you export, with no Filters pane selection. Each page is joined outside Power BI, so it is not limited to the 2 million characters one measure returns. `--name` defaults to `catalogue_dashboard:`.
@@ -170,35 +170,34 @@ Exporting a Dashboard over two catalogues wrote these pages. The Items, Health, 
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Export the Catalogue Dashboard
 
-  Find the Dashboard model                                                 1.8s
-  Read the page data                                                       0.5s
-  Read the page data                                                       3.4s
-  Read the page data                                                       0.9s
-  Read the page data                                                       1.8s
-  Read the page data                                                       0.6s
-  Read the page data                                                       5.8s
-  Read the page data                                                       0.5s
-  Read the page data                                                       0.5s
-  Read the page data                                                       5.1s
-  Read the page data                                                       0.6s
-  Read the page data                                                       0.5s
-    Read the data row by row                                               7.1s
-  Read the page data                                                      28.4s
-  Read the page data                                                       0.3s
-  Write the pages                                                          0.1s
-<span class="terminal-status-green">✓ Export the Catalogue Dashboard                                          50.8s</span>
+  Find the Dashboard model                                                                                 2.5s
+  Read the page data                                                                                       0.6s
+  Read the page data                                                                                       1.4s
+  Read the page data                                                                                       0.5s
+  Read the page data                                                                                       0.7s
+  Read the page data                                                                                       0.3s
+  Read the page data                                                                                       2.0s
+  Read the page data                                                                                       0.6s
+  Read the page data                                                                                       0.3s
+  Read the page data                                                                                       2.6s
+  Read the page data                                                                                       0.4s
+  Read the page data                                                                                       0.4s
+  Read the page data                                                                                       1.0s
+  Read the page data                                                                                       0.4s
+  Write the pages                                                                                          0.0s
+<span class="terminal-status-green">✓ Export the Catalogue Dashboard                                                                          13.7s</span>
 
 Catalogue Dashboard  Catalogue Dashboard  in Parcel Development
-  Exported to [local-path]
-    workspaces.html     Workspaces  298,127 characters
-    overview.html       Items  2,209,291 characters
-    health.html         Health  2,209,290 characters
-    orchestration.html  Orchestration  2,209,273 characters
-    performance.html    Performance  1,494,995 characters
-    gantt.html          Gantt  1,052,146 characters
-    entities.html       Entity dictionary  6,049,951 characters
-    semantic.html       Semantic model  2,206,747 characters
-  Open [local-path]/index.html
+  Exported to dashboard-pages
+    workspaces.html     Workspaces  298,160 characters
+    overview.html       Items  307,648 characters
+    health.html         Health  307,647 characters
+    orchestration.html  Orchestration  307,630 characters
+    performance.html    Performance  329,994 characters
+    gantt.html          Gantt  313,129 characters
+    entities.html       Entity dictionary  338,391 characters
+    semantic.html       Semantic model  305,625 characters
+  Open dashboard-pages/index.html
 </code></pre>
 </figure>
 <!-- /cli-capture -->

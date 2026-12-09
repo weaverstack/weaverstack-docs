@@ -109,7 +109,11 @@ Each panel's text is the run's terminal output, unchanged except for these subst
 
 Workflow IDs and bundle identities are shown as printed. The manifest's `command` is the command as run, with the same substitutions.
 
-The pass replaced 73 manifest entries: every panel of the Warehouse, Lakehouse, connected-items, operate, selective-runs, concurrency, recovery and Mirror pages except the two interactive Initialise panels, the native model's Build and refresh panels, the Catalogue Dashboard deployment, and the reference panels `201-build-prune-dry-run`, `202-load-named-dry-run` and `208`–`210`. Entries not replaced keep the provenance recorded for them above.
+The pass replaced 93 manifest entries in two parts. The first replaced 73 on `bce271d8`: every panel of the Warehouse, Lakehouse, connected-items, operate, selective-runs, concurrency, recovery, Mirror and native-model pages, the Catalogue Dashboard deployment, and the reference panels `201-build-prune-dry-run`, `202-load-named-dry-run` and `208`–`210`. It left the two interactive Initialise panels (`10`, `42`), whose 0.12 output differs only by the trial workspace's names, and the 3 December recovery panels `203`–`205`.
+
+While the pass ran, `release/0.12.0` was rebased onto `main` to take weaverstack PR #336, which orders a SQL document after the shortcuts and `_` views its query names. The branch then stood at `3baefdae`, whose `src` differs from `bce271d8` only by that fix. The second part ran on it and replaced 20 more: the Catalogue Dashboard export and every panel of the validation, shared-policy, custom-annotation, composition, from-TMDL and Report-environment pages that needs no shareable connection (`84`–`95b`, `100`–`103` and `117`). `117` ran from the Power BI project with the Parcel catalogue added to its configuration for that one Build and Test; the model was unbound from the catalogue afterwards. `101` and `103` ran in the same trial workspace with the production configuration's item names, `Parcel_Production` and `Parcel_Report_Production`, and show that workspace as `Parcel Production`. Both models then returned `Delivery Count` 2.
+
+Entries not replaced keep the provenance recorded for them above.
 
 What the steps between panels were:
 
@@ -117,12 +121,19 @@ What the steps between panels were:
 - The SQL the pages run in a query editor was run with `weaver execute tsql`.
 - The notebook cells that read `/lakehouse/default` were not run: a Livy session has no such mount. The Shortcut's files were listed through OneLake instead.
 - `201-build-prune-dry-run` follows a fault-tolerant Load refused in both items by a duplicate key added to each source (two `P-1003` rows in `ParcelSource`, and a `P-1003.csv` holding two rows in `ParcelSourceArchive`). The duplicates were removed afterwards, and the next Build pruned the tables.
+- `212-dashboard-export` exports the Dashboard just deployed, from the Parcel catalogue alone; the December panel it replaces was the two-catalogue estate's.
 - `202-load-named-dry-run` names `Reference.Depot` and `Parcel\..*Events` in the Reporting branch's graph.
 - `208`–`210` ran on the mirror: after the re-mirror, `Parcel.StatusEvent` was built, loaded and tested in `OperationsDev` as on the Mirror page, the claims were counted, `weaver unbind Warehouse/OperationsDev --yes` ran, and they were counted again.
-- The first Build into the wiped `Operations` failed creating `Parcel.LiveStatus` with `Invalid object name '_.Bookmark'`; the rerun the Recovery page gives succeeded.
+- On `bce271d8` the first Build into the wiped `Operations` failed creating `Parcel.LiveStatus` with `Invalid object name '_.Bookmark'`, and the rerun the Recovery page gives succeeded. That was the ordering race PR #336 fixes. On `3baefdae` the replay below built the wiped `Operations` at the first attempt.
 
 The guides write a `--name` value as the object's plain name, such as `Parcel.Events`. The panels that run one were recorded with that spelling, the same day and on the same estate. `118-reconcile-test` and `119-reconcile-discrepancy`, which this pass could not reach, were run in October as `--name 'Parcel[.]CurrentStatusReconciles'`; both spellings select the same Test, and the manifest keeps the command as run.
 
+### Notebook outputs
+
+The Notebook cells were regenerated from the pages against `3baefdae`; a file-mode Test cell now joins its `files` to the project folder, since a Notebook's working directory is not the project. The walkthrough was then followed again in reader order on the same estate, running each step's Notebook cells as Python on the desktop, with the trial workspace's names in place of the page's, and the CLI for the steps no cell covers. 63 cell outputs are 0.12 observations, normalised as the panels are, with private identifiers shown as `[item-id]`, `[bundle-id]` and `[run-id]`: 59 from that replay and the second part's Power BI runs, and four on cells whose example shares a panel with another, which take that cell's output.
+
+Four outputs are older observations kept because 0.12 returns the same shape: the first Lakehouse Build (`45`), which the replay could not repeat once the estate had moved on, and the managed-source and reconciliation cells `113`, `120` and `119`. The managed-source Load cells (`114`, `121`) have no output: their October observations recorded a refresh failure the panels do not show.
+
 ### Not recaptured
 
-Three panels still on a page show a Load summary with the `0 blocked` line that 0.12 prints only when something is blocked: `103-report-production-refresh` needs a second workspace, and `114-managed-source-and-model-load` and `121-native-source-load` need a shareable cloud connection to the Warehouse's SQL endpoint. Neither was available to this pass. The same line is in the entries no page shows: `87c`, `88c`, `90c`, `95b`, `102`, `112b`, `116` and `121-workflow-verify`.
+The managed-source panels (`113`, `114`, `120`, `121`) and the Tests that reconcile a model with its Warehouse source (`118`, `119`) need a shareable cloud connection to the Warehouse's SQL endpoint, which the trial workspace does not have; they keep their October provenance. `114-managed-source-and-model-load` and `121-native-source-load` show a Load summary with the `0 blocked` line that 0.12 prints only when something is blocked. The same line is in three entries no page shows: `112b`, `116` and `121-workflow-verify`.

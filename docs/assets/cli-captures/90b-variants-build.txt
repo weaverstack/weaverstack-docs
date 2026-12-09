@@ -9,19 +9,20 @@ Targets
 
 Build
 
-    Create SemanticModel/ParcelExecutive                                                                  20.7s
-    Create SemanticModel/ParcelOperations                                                                 20.6s
-    Create Report/ParcelExecutive                                                                         20.6s
-    Create Report/ParcelOperations                                                                        20.6s
-  Create Power BI items                                                                                   1m22s
+    Create SemanticModel/ParcelExecutive                                                                  20.4s
+    Create SemanticModel/ParcelOperations                                                                 20.4s
+    Create Report/ParcelExecutive                                                                         20.5s
+    Create Report/ParcelOperations                                                                        20.3s
+  Create Power BI items                                                                                   1m21s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/ParcelOperations                                                                 0.0s
     Resolve Report/ParcelOperations                                                                        0.0s
     Resolve SemanticModel/ParcelExecutive                                                                  0.0s
     Resolve Report/ParcelExecutive                                                                         0.0s
-  Read target inventories                                                                                  0.3s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/ParcelOperations
     changed                 1
@@ -38,26 +39,26 @@ Install selection
 
 →   SemanticModel/ParcelExecutive · Deploy semantic definitions · 1 action
 →   SemanticModel/ParcelOperations · Deploy semantic definitions · 1 action
-✓   SemanticModel/ParcelOperations · Deploy semantic definitions · 1 action                               21.0s
+✓   SemanticModel/ParcelOperations · Deploy semantic definitions · 1 action                               21.1s
 →   SemanticModel/ParcelOperations, Report/ParcelExecutive · Verify deployed semantic definitions · 1 action
 ✓   SemanticModel/ParcelExecutive · Deploy semantic definitions · 1 action                                21.1s
 →   SemanticModel/ParcelExecutive · Verify deployed semantic definitions · 1 action
-✓   SemanticModel/ParcelOperations, Report/ParcelExecutive · Verify deployed semantic definitions · 1 action   20.5s
+✓   SemanticModel/ParcelOperations, Report/ParcelExecutive · Verify deployed semantic definitions · 1 action   20.4s
 →   Report/ParcelOperations · Deploy Report definitions · 1 action
-✓   SemanticModel/ParcelExecutive · Verify deployed semantic definitions · 1 action                       20.4s
+✓   SemanticModel/ParcelExecutive · Verify deployed semantic definitions · 1 action                       20.3s
 →   Report/ParcelExecutive · Deploy Report definitions · 1 action
-✓   Report/ParcelOperations · Deploy Report definitions · 1 action                                        20.3s
+✓   Report/ParcelOperations · Deploy Report definitions · 1 action                                        20.2s
 →   Report/ParcelOperations · Verify deployed Report definitions · 1 action
-✓   Report/ParcelExecutive · Deploy Report definitions · 1 action                                         20.3s
+✓   Report/ParcelExecutive · Deploy Report definitions · 1 action                                         20.4s
 →   Report/ParcelExecutive · Verify deployed Report definitions · 1 action
-✓   Report/ParcelExecutive · Verify deployed Report definitions · 1 action                                20.8s
 ✓   Report/ParcelOperations · Verify deployed Report definitions · 1 action                               20.8s
+✓   Report/ParcelExecutive · Verify deployed Report definitions · 1 action                                20.6s
   Install                                                                                                 1m22s
-✓ Build                                                                                                   2m45s
+✓ Build                                                                                                   2m44s
 
 Installation
     8 succeeded
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  b0841a33f1dc2109ba3070f63cbb77ad57afc5341b2a86fc50cfa98f3ab31ad9
+  Bundle  e412c9305def4b1a4af8f708812ab7bc8001c6a735f6849ef4c2bcd689dbbc88

@@ -48,12 +48,16 @@ Targets
 
 Build
 
+    Create SemanticModel/Parcel_Dev                                                                       20.4s
+    Create Report/Parcel_Report_Dev                                                                       20.4s
+  Create Power BI items                                                                                   40.8s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/Parcel_Dev                                                                       0.0s
     Resolve Report/Parcel_Report_Dev                                                                       0.0s
-  Read target inventories                                                                                  0.2s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
@@ -63,22 +67,22 @@ Install selection
     selected for build      1
 
 →   SemanticModel/Parcel_Dev · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel_Dev · Deploy semantic definitions · 1 action                                     21.5s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel_Dev · Deploy semantic definitions · 1 action                                     20.8s</span>
 →   SemanticModel/Parcel_Dev, Report/Parcel_Report_Dev · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel_Dev, Report/Parcel_Report_Dev · Verify deployed semantic definitions · 1 action   20.5s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel_Dev, Report/Parcel_Report_Dev · Verify deployed semantic definitions · 1 action   20.3s</span>
 →   Report/Parcel_Report_Dev · Deploy Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/Parcel_Report_Dev · Deploy Report definitions · 1 action                                       20.4s</span>
+<span class="terminal-status-green">✓   Report/Parcel_Report_Dev · Deploy Report definitions · 1 action                                       20.2s</span>
 →   Report/Parcel_Report_Dev · Verify deployed Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/Parcel_Report_Dev · Verify deployed Report definitions · 1 action                              21.2s</span>
-  Install                                                                                                 1m23s
-<span class="terminal-status-green">✓ Build                                                                                                   1m23s</span>
+<span class="terminal-status-green">✓   Report/Parcel_Report_Dev · Verify deployed Report definitions · 1 action                              20.9s</span>
+  Install                                                                                                 1m22s
+<span class="terminal-status-green">✓ Build                                                                                                   2m03s</span>
 
 Installation
 <span class="terminal-status-green">    4 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  d4da8e0cdf80545685fe83c06a61f3362febf0fdb2eb4bca4d3d7d46794c8e72
+  Bundle  f7345cfe19259f1f928996d8706d49675513a3b458671153b890f823bb739284
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -101,14 +105,15 @@ Targets
 Build
 
     Create SemanticModel/Parcel_Production                                                                20.7s
-    Create Report/Parcel_Report_Production                                                                20.7s
-  Create Power BI items                                                                                   41.4s
+    Create Report/Parcel_Report_Production                                                                20.5s
+  Create Power BI items                                                                                   41.2s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/Parcel_Production                                                                0.0s
     Resolve Report/Parcel_Report_Production                                                                0.0s
-  Read target inventories                                                                                  0.2s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
@@ -118,22 +123,22 @@ Install selection
     selected for build      1
 
 →   SemanticModel/Parcel_Production · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel_Production · Deploy semantic definitions · 1 action                              21.1s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel_Production · Deploy semantic definitions · 1 action                              20.9s</span>
 →   SemanticModel/Parcel_Production, Report/Parcel_Report_Production · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel_Production, Report/Parcel_Report_Production · Verify deployed semantic definitions · 1 action   20.7s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel_Production, Report/Parcel_Report_Production · Verify deployed semantic definitions · 1 action   20.3s</span>
 →   Report/Parcel_Report_Production · Deploy Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/Parcel_Report_Production · Deploy Report definitions · 1 action                                20.4s</span>
+<span class="terminal-status-green">✓   Report/Parcel_Report_Production · Deploy Report definitions · 1 action                                20.2s</span>
 →   Report/Parcel_Report_Production · Verify deployed Report definitions · 1 action
-<span class="terminal-status-green">✓   Report/Parcel_Report_Production · Verify deployed Report definitions · 1 action                       21.4s</span>
-  Install                                                                                                 1m23s
-<span class="terminal-status-green">✓ Build                                                                                                   2m05s</span>
+<span class="terminal-status-green">✓   Report/Parcel_Report_Production · Verify deployed Report definitions · 1 action                       20.7s</span>
+  Install                                                                                                 1m22s
+<span class="terminal-status-green">✓ Build                                                                                                   2m03s</span>
 
 Installation
 <span class="terminal-status-green">    4 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  60e0d5ff7a64ba24ad9343689bb3d21e20e64d604f85edf1fe5817076faaa6f0
+  Bundle  403cd167767b9cc2ac283af36facf58c592fbba6ff91625287718bad2ad07fc1
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -162,8 +167,9 @@ weaver load SemanticModel/Parcel --workspace-config workspace-production.yml
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Resolve semantic models                                                                                  0.5s
+  Resolve semantic models                                                                                  0.4s
   Read catalogue                                                                                           0.0s
+
 Workspace  Parcel Production
 Catalogue  none
 Targets
@@ -171,16 +177,15 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load SemanticModel/Parcel
-<span class="terminal-status-green">✓   Load SemanticModel/Parcel                                                                              7.7s</span>
-  Execute                                                                                                  7.7s
-<span class="terminal-status-green">✓ Load                                                                                                     8.2s</span>
+<span class="terminal-status-green">✓   Load SemanticModel/Parcel                                                                              5.0s</span>
+  Execute                                                                                                  5.0s
+<span class="terminal-status-green">✓ Load                                                                                                     5.3s</span>
 
 <span class="terminal-status-green">load succeeded: SemanticModel/Parcel</span>
 
 Load summary
 <span class="terminal-status-green">    1 succeeded</span>
     0 failed
-    0 blocked
 </code></pre>
 </figure>
 <!-- /cli-capture -->

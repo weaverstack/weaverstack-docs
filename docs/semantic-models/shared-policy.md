@@ -81,24 +81,25 @@ Build
   Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
     selected for build      1
 
 →   SemanticModel/Parcel · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         21.0s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         20.8s</span>
 →   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.5s</span>
-  Install                                                                                                 41.5s
-<span class="terminal-status-green">✓ Build                                                                                                   41.9s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.3s</span>
+  Install                                                                                                 41.2s
+<span class="terminal-status-green">✓ Build                                                                                                   41.3s</span>
 
 Installation
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  ce6f3aefefe56812fc09dd5dc15f4f40a696c13c59ca48ede27a97b34df7d447
+  Bundle  90bb29a5a9dfc5342c1239f0b383490b924eed77da538dafceb473a08a85a4c4
 </code></pre>
 </figure>
 <!-- /cli-capture -->
