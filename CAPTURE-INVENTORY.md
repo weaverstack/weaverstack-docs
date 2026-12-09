@@ -121,6 +121,8 @@ What the steps between panels were:
 - `208`–`210` ran on the mirror: after the re-mirror, `Parcel.StatusEvent` was built, loaded and tested in `OperationsDev` as on the Mirror page, the claims were counted, `weaver unbind Warehouse/OperationsDev --yes` ran, and they were counted again.
 - The first Build into the wiped `Operations` failed creating `Parcel.LiveStatus` with `Invalid object name '_.Bookmark'`; the rerun the Recovery page gives succeeded.
 
+The guides write a `--name` value as the object's plain name, such as `Parcel.Events`. The panels that run one were recorded with that spelling, the same day and on the same estate. `118-reconcile-test` and `119-reconcile-discrepancy`, which this pass could not reach, were run in October as `--name 'Parcel[.]CurrentStatusReconciles'`; both spellings select the same Test, and the manifest keeps the command as run.
+
 ### Not recaptured
 
 Three panels still on a page show a Load summary with the `0 blocked` line that 0.12 prints only when something is blocked: `103-report-production-refresh` needs a second workspace, and `114-managed-source-and-model-load` and `121-native-source-load` need a shareable cloud connection to the Warehouse's SQL endpoint. Neither was available to this pass. The same line is in the entries no page shows: `87c`, `88c`, `90c`, `95b`, `102`, `112b`, `116` and `121-workflow-verify`.

@@ -214,7 +214,7 @@ violations = Parcel__HasDestination(
 ).read()
 validation_report = weaver.test(
     "Lakehouse/Landing",
-    names=r"Parcel[.]HasDestination",
+    names="Parcel.HasDestination",
     catalogue=catalogue,
 )
 ```

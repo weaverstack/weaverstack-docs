@@ -2250,11 +2250,11 @@
       ]
     },
     {
-      "id": "dde882f813e680088410",
+      "id": "a1e9bc2f058589da5b81",
       "page": "semantic-models/validation.md",
       "ordinal": 8,
       "language": "bash",
-      "terminal": "weaver build --item SemanticModel/ParcelWarehouse --bind-data-sources\nweaver load SemanticModel/ParcelWarehouse\nweaver test SemanticModel/ParcelWarehouse --name 'Parcel[.]CurrentStatusReconciles'\n",
+      "terminal": "weaver build --item SemanticModel/ParcelWarehouse --bind-data-sources\nweaver load SemanticModel/ParcelWarehouse\nweaver test SemanticModel/ParcelWarehouse --name Parcel.CurrentStatusReconciles\n",
       "cli_captures": [
         "119-reconcile-discrepancy"
       ],
@@ -2297,14 +2297,14 @@
               "SemanticModel/ParcelWarehouse"
             ],
             "names": [
-              "Parcel[.]CurrentStatusReconciles"
+              "Parcel.CurrentStatusReconciles"
             ],
             "source": "builtin/project",
             "workspace": "Parcel Development",
             "catalogue": "Warehouse/Catalogue"
           },
           "requires_review": false,
-          "code": "from pathlib import Path\n\nimport weaver\n\nproject = Path(\"builtin\") / \"project\"\ntest_result = weaver.test(\n    items=['SemanticModel/ParcelWarehouse'],\n    names=['Parcel[.]CurrentStatusReconciles'],\n    source=project,\n    workspace='Parcel Development',\n    catalogue='Warehouse/Catalogue',\n)\ntest_result.report()\n",
+          "code": "from pathlib import Path\n\nimport weaver\n\nproject = Path(\"builtin\") / \"project\"\ntest_result = weaver.test(\n    items=['SemanticModel/ParcelWarehouse'],\n    names=['Parcel.CurrentStatusReconciles'],\n    source=project,\n    workspace='Parcel Development',\n    catalogue='Warehouse/Catalogue',\n)\ntest_result.report()\n",
           "output": "{'status': 'failed',\n 'nodes': [{'logical_id': 'SemanticModel/ParcelWarehouse/Parcel.CurrentStatusReconciles',\n            'kind': 'test',\n            'physical_target': 'SemanticModel/ParcelWarehouse',\n            'primitive_kind': 'semantic_validation',\n            'dispatch_location': '',\n            'status': 'failed',\n            'executed': True,\n            'messages': [],\n            'started_at': '2026-10-17T08:05:26.467209+00:00',\n            'finished_at': '2026-10-17T08:05:27.010639+00:00',\n            'missing_count': 1,\n            'unexpected_count': 1,\n            'failure_count': 2,\n            'error_message': None}],\n 'totals': {'planned': 1,\n            'executed': 1,\n            'passed': 0,\n            'failed': 1,\n            'invalid': 0,\n            'missing_count': 1,\n            'unexpected_count': 1,\n            'violation_count': 0},\n 'workflow_id': '[run-id]',\n 'started_at': '2026-10-17T08:05:26.293818+00:00',\n 'finished_at': '2026-10-17T08:05:27.447042+00:00'}\n",
           "observation": {
             "capture_id": "119-reconcile-discrepancy",
@@ -2313,7 +2313,7 @@
             "runtime_version": "0.9.0.dev9133532461822444892",
             "normalisation": "workspace/path and private IDs only; genuine returned mapping or exception",
             "captured_source_sha256": "d3bf597f7e0113ebe78aeff437c1eba983606b54b46e40b3986d71d3032b0fe9",
-            "display_source_sha256": "e3234b802a0e2bd1c182685dfc3ab66bae735d2ee50bacf8a01772e4258a207a",
+            "display_source_sha256": "ab1427571ea768a620fa33774e9df985168119d640a5c55585cbee8dd525dc97",
             "source_equivalence": "Same public operation and observed target context; canonical cell uses explicit parameters and the report presentation alias."
           }
         }

@@ -109,12 +109,12 @@ File mode reads the deployed Tables but records no catalogue Test state. The ins
 
 ## Optional: diagnose one mismatch
 
-In the Test's expected query only, change P-1001's status from `In transit` to `Delivered`. Leave the Folder, Event and CurrentStatus unchanged. Check and Build the validation edit, then select that installed Test. `--name` is a whole-name regular expression, so `[.]` matches the literal dot:
+In the Test's expected query only, change P-1001's status from `In transit` to `Delivered`. Leave the Folder, Event and CurrentStatus unchanged. Check and Build the validation edit, then select that installed Test. `--name` takes the Test's name:
 
 ```bash
 weaver check
 weaver build --item Lakehouse/Landing
-weaver test Lakehouse/Landing --name 'Parcel[.]CurrentStatusMatches'
+weaver test Lakehouse/Landing --name Parcel.CurrentStatusMatches
 weaver health --item Lakehouse/Landing
 ```
 

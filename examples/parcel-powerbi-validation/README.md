@@ -31,7 +31,7 @@ The model owns `PowerBI/Parcel/assumptions/Parcel/Parcel.PositiveDeliveryCount.d
 You need DAX query access to the model (Read and Build permissions), and the tenant's Execute Queries setting must permit your identity. A query permission or execution error produces an **invalid** validation node in source/file mode, not a passing result.
 
 ```bash
-weaver test SemanticModel/Parcel --name 'Parcel[.]PositiveDeliveryCount' --source . --workspace-config workspace-dev.yml
+weaver test SemanticModel/Parcel --name Parcel.PositiveDeliveryCount --source . --workspace-config workspace-dev.yml
 ```
 
 The validation node should be `passed`, with zero violations. Source mode does not write catalogue Test history.
@@ -55,7 +55,7 @@ Set Delivery Count to `-1` in `PowerBI/Parcel/Parcel.tmdl`, using `failure/Parce
 weaver check .
 weaver build . --item PowerBI/Parcel --workspace-config workspace-dev.yml
 weaver load SemanticModel/Parcel --workspace-config workspace-dev.yml
-weaver test SemanticModel/Parcel --name 'Parcel[.]PositiveDeliveryCount' --source . --workspace-config workspace-dev.yml
+weaver test SemanticModel/Parcel --name Parcel.PositiveDeliveryCount --source . --workspace-config workspace-dev.yml
 ```
 
 The overlay sets Delivery Count to -1. Expect a `failed` node with one violating row, `DeliveryCount = -1`, not an execution error. The CLI exits 1 for a failed finding or an invalid validation, and 0 for a passing run. Inspect the node outcome to distinguish a violated Assumption from a query that could not run. The Python API returns the validation report rather than turning a finding into a strict-mode exception.
@@ -70,7 +70,7 @@ else
 fi
 weaver build . --item PowerBI/Parcel --workspace-config workspace-dev.yml
 weaver load SemanticModel/Parcel --workspace-config workspace-dev.yml
-weaver test SemanticModel/Parcel --name 'Parcel[.]PositiveDeliveryCount' --source . --workspace-config workspace-dev.yml
+weaver test SemanticModel/Parcel --name Parcel.PositiveDeliveryCount --source . --workspace-config workspace-dev.yml
 ```
 
 Expect `passed` again. `expected-results.json` separates empty pass rows, deliberate violation rows and the error case. None of the supplied offline results is a live DAX execution.

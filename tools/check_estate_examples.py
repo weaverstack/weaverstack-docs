@@ -117,7 +117,7 @@ def main():
             plan = LoadDag.from_catalogue(
                 catalogue,
                 items=[item("Lakehouse/Landing")],
-                names=["Tables/Parcel[.]Event"],
+                names=["Tables/Parcel.Event"],
                 **flags,
             )
             assert [str(node.logical_id) for node in plan.order()] == identities

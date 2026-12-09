@@ -55,17 +55,17 @@ This runs the definitions last installed by Build (run Build first if your fix c
 After correcting the cause, preview a seed and its downstream work:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
-Drop `--dry-run` once the selection looks right. `--name` takes a full-name regular expression (hence `[.]` for the literal dot). Expansion stays within the named items and does not pull in unselected sibling prerequisites. See [Run part of an estate](../selective-runs/index.md) for examples in both directions.
+Drop `--dry-run` once the selection looks right. `--name` takes the object's name; it is matched as a whole-name regular expression. Expansion stays within the named items and does not pull in unselected sibling prerequisites. See [Run part of an estate](../selective-runs/index.md) for examples in both directions.
 
 ## Reconstruct a Table
 
 Reload **empties each reached selected Table and resets its bookmark/progress before loading it**. Use it only when reconstruction from empty is intended:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --reload --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "130-reload-preview", "title": "Reload preview · one Table"} -->
@@ -74,7 +74,7 @@ weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --dry-ru
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           4.5s
+  Read catalogue                                                                                           3.0s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -83,7 +83,7 @@ Targets
 
   Build run graph                                                                                          0.0s
   Plan the run                                                                                             0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           4.6s</span>
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.0s</span>
 
 Load plan (dry run) — Workspace Parcel Development
 
@@ -109,7 +109,7 @@ Nothing was changed.
 The preview names exactly the Tables that will be emptied. Then run it:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --reload --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "131-reload", "title": "Reload · reconstruct StatusEvent from empty"} -->
@@ -118,7 +118,7 @@ weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --worksp
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           3.1s
+  Read catalogue                                                                                           3.8s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -127,10 +127,10 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    2.1s</span>
-  Execute                                                                                                  2.9s
-  Record what the run did                                                                                  0.6s
-<span class="terminal-status-green">✓ Load                                                                                                     6.6s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    3.2s</span>
+  Execute                                                                                                  3.9s
+  Record what the run did                                                                                  1.0s
+<span class="terminal-status-green">✓ Load                                                                                                     8.8s</span>
 
 <span class="terminal-status-green">load (reload) succeeded: Warehouse/Operations</span>
 
@@ -144,7 +144,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: aa2faac617f2453f9a19b3dbf9c11744
+  Workflow: a53ad0d83dfc4909acfd1f2cc98b3039
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -164,7 +164,7 @@ weaver load Warehouse/Operations --stale --fault-tolerant --workspace-config wor
 Stability-threshold breaches still refuse the load even with `--fault-tolerant`. When a large update or delete is intentional, waive the percentage caps for that single run with `--ignore-stability-threshold`:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --ignore-stability-threshold --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --ignore-stability-threshold --workspace-config workspace-development.yml
 ```
 
 This flag does not waive the reject threshold or null and unique-key checks, change definitions or reset bookmarks. An incremental merge violating an existing unique key is fatal even with fault tolerance. See [rejected data and thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#fault-tolerance) before choosing continuation.

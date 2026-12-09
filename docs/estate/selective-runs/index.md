@@ -7,7 +7,7 @@ The starting project is [Landing → Operations](../connected-items/index.md), w
 ## Preview one Table
 
 ```bash
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --dry-run --workspace-config workspace-development.yml
+weaver load Lakehouse/Landing --name Tables/Parcel.Event --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "60-named-load-preview", "title": "Preview · one installed Table"} -->
@@ -16,7 +16,7 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --dry-run --workspa
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           3.3s
+  Read catalogue                                                                                          20.2s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -25,7 +25,7 @@ Targets
 
   Build run graph                                                                                          0.0s
   Plan the run                                                                                             0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.3s</span>
+<span class="terminal-status-green">✓ Load (dry run)                                                                                          20.2s</span>
 
 Load plan (dry run) — Workspace Parcel Development
 
@@ -46,12 +46,12 @@ Nothing was changed.
 </figure>
 <!-- /cli-capture -->
 
-The plan selects only `Tables/Parcel.Event`. No data is loaded by `--dry-run`. Read the selected identities before running; plain named Load does not add producers. The `[.]` matches a literal dot in this whole-name selector; `Tables/` identifies the Table rather than a Folder.
+The plan selects only `Tables/Parcel.Event`. No data is loaded by `--dry-run`. Read the selected identities before running; plain named Load does not add producers. `Tables/` identifies the Table rather than a Folder.
 
 ## Include the work before or after it
 
 ```bash
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --ancestors --dry-run --workspace-config workspace-development.yml
+weaver load Lakehouse/Landing --name Tables/Parcel.Event --ancestors --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "61-ancestor-load-preview", "title": "Preview · include the producer"} -->
@@ -60,7 +60,7 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --ancestors --dry-r
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           3.5s
+  Read catalogue                                                                                           3.7s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -69,7 +69,7 @@ Targets
 
   Build run graph                                                                                          0.0s
   Plan the run                                                                                             0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.5s</span>
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.7s</span>
 
 Load plan (dry run) — Workspace Parcel Development
 
@@ -93,7 +93,7 @@ Nothing was changed.
 <!-- /cli-capture -->
 
 ```bash
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Lakehouse/Landing --name Tables/Parcel.Event --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "62-descendant-load-preview", "title": "Preview · include the consumer"} -->
@@ -146,7 +146,7 @@ Expansion uses the **installed** dependencies, not edited source files. It runs 
 Remove only the preview flag when the plan is correct:
 
 ```bash
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --workspace-config workspace-development.yml
+weaver load Lakehouse/Landing --name Tables/Parcel.Event --descendants --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "63-descendant-load", "title": "Load · the inspected downstream selection"} -->
@@ -155,7 +155,7 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --wor
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           3.3s
+  Read catalogue                                                                                           3.5s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -163,14 +163,14 @@ Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  38.6s
+  Wait for Spark session                                                                                  33.0s
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     16.5s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     14.3s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.7s</span>
-  Execute                                                                                                 23.7s
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.6s</span>
+  Execute                                                                                                 19.5s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Load                                                                                                    1m12s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    1m04s</span>
 
 <span class="terminal-status-green">load succeeded: Lakehouse/Landing</span>
 
@@ -184,7 +184,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 655950caf75540c08fcabbb42bd0195a
+  Workflow: 3e8c59e6217547439a39f8bc999b44d8
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -196,7 +196,7 @@ The report shows Event completing before CurrentStatus, with an outcome for each
 A misspelt selection is an error, not an empty successful run. For example, in unattended mode:
 
 ```bash
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]DoesNotExist' --dry-run --workspace-config workspace-development.yml --non-interactive
+weaver load Lakehouse/Landing --name Tables/Parcel.DoesNotExist --dry-run --workspace-config workspace-development.yml --non-interactive
 ```
 
 <!-- cli-capture: {"id": "68-no-match-unattended-preview", "title": "Preview · no installed name matches"} -->
@@ -205,7 +205,7 @@ weaver load Lakehouse/Landing --name 'Tables/Parcel[.]DoesNotExist' --dry-run --
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           4.4s
+  Read catalogue                                                                                           3.3s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -214,9 +214,9 @@ Targets
 
   Build run graph                                                                                          0.0s
 <span class="terminal-status-red">✗ Plan the run                                                                                             0.0s</span>
-<span class="terminal-status-red">✗ Load (dry run)                                                                                           4.4s</span>
+<span class="terminal-status-red">✗ Load (dry run)                                                                                           3.3s</span>
 
-<span class="terminal-status-red">error: no installed loadable object in the requested items matches &#x27;Tables/Parcel[.]DoesNotExist&#x27;. Installed: Files/Parcel.Events, Files/Parcel.StatusFiles, Tables/Parcel.CurrentStatus, Tables/Parcel.Event, Tables/Parcel.LiveStatus</span>
+<span class="terminal-status-red">error: no installed loadable object in the requested items matches &#x27;Tables/Parcel.DoesNotExist&#x27;. Installed: Files/Parcel.Events, Files/Parcel.StatusFiles, Tables/Parcel.CurrentStatus, Tables/Parcel.Event, Tables/Parcel.LiveStatus</span>
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -388,10 +388,10 @@ Name the logical items you intend to run. Dependencies never add an unnamed item
 
 ## 2. Choose the seed
 
-`--name` is a case-insensitive **whole-name regular expression**, not a glob or substring search. Escape a literal dot with `[.]`:
+`--name` is a case-insensitive **whole-name regular expression**, not a glob or substring search. An object's name is its own pattern:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.Events --dry-run --workspace-config workspace-development.yml
 ```
 
 This selects only `Parcel.Events`. Plain named Load adds no dependencies; when several names match, they run in dependency order between themselves.
@@ -410,9 +410,9 @@ Read the selected identities, dependencies and any required publication/endpoint
 | Both directions | RawEvents, Events, Daily, Summary |
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --dry-run --workspace-config workspace-development.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --descendants --dry-run --workspace-config workspace-development.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.Events --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "65d-branch-both", "title": "Preview · ancestors and descendants of Parcel.Events"} -->
@@ -421,7 +421,7 @@ weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descenda
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           3.7s
+  Read catalogue                                                                                           3.4s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -430,7 +430,7 @@ Targets
 
   Build run graph                                                                                          0.0s
   Plan the run                                                                                             0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.7s</span>
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.4s</span>
 
 Load plan (dry run) — Workspace Parcel Development
 
@@ -461,7 +461,7 @@ Nothing was changed.
 Remove only the preview flag:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "65e-branch-run-ancestors", "title": "Load · Parcel.Events and its producer"} -->
@@ -470,7 +470,7 @@ weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --workspac
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           3.8s
+  Read catalogue                                                                                           3.2s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -479,12 +479,12 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.RawEvents
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.RawEvents  (read 1, +1 ~0 -1 !0)                                      2.0s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.RawEvents  (read 1, +1 ~0 -1 !0)                                      4.7s</span>
 →   Load Warehouse/Operations/Parcel.Events
 <span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.Events  (read 1, +1 ~0 -1 !0)                                         1.7s</span>
-  Execute                                                                                                  3.9s
+  Execute                                                                                                  6.5s
   Record what the run did                                                                                  0.5s
-<span class="terminal-status-green">✓ Load                                                                                                     8.2s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    10.2s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations</span>
 
@@ -498,7 +498,7 @@ Load summary
     deleted                2
     rejected               0
 
-  Workflow: 894c814041d04e2d994da8e21b62231c
+  Workflow: f9f30c19b200422b84c526e62291650f
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -514,7 +514,7 @@ preview = weaver.load(
     'Warehouse/Operations',
     workspace='Parcel Development',
     catalogue='Warehouse/Catalogue',
-    names=r'Parcel[.]Events',
+    names='Parcel.Events',
     ancestors=True,
     descendants=True,
     dry_run=True,
@@ -527,7 +527,7 @@ preview.report()
 The addition above declares `Warehouse/Reporting/Parcel.DashboardInput`, which consumes Operations' Summary. Selecting Operations alone cannot reach it. To include it, name both items:
 
 ```bash
-weaver load Warehouse/Operations Warehouse/Reporting --name 'Parcel[.]Events' --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations Warehouse/Reporting --name Parcel.Events --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "65f-branch-cross-item", "title": "Preview · descendants across two Warehouses"} -->
@@ -536,7 +536,7 @@ weaver load Warehouse/Operations Warehouse/Reporting --name 'Parcel[.]Events' --
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           4.0s
+  Read catalogue                                                                                           3.1s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -546,7 +546,7 @@ Targets
 
   Build run graph                                                                                          0.0s
   Plan the run                                                                                             0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           4.0s</span>
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.1s</span>
 
 Load plan (dry run) — Workspace Parcel Development
 
@@ -581,8 +581,8 @@ This selects `Events`, `Daily` and `Summary` in Operations, then `DashboardInput
 Repeat `--name` to select the union of matching seeds. Every pattern must match at least one loadable object inside the requested scope. In the two commands below, the first selects `Events` and `Depot` plus their downstream `Daily` and `Summary`; the second fails with an error listing the installed names instead of succeeding silently:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --name 'Reference[.]Depot' --descendants --dry-run --workspace-config workspace-development.yml
-weaver load Warehouse/Operations --name 'Parcel[.]DoesNotExist' --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.Events --name Reference.Depot --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.DoesNotExist --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "65h-branch-no-match", "title": "Preview · no installed name matches"} -->
@@ -591,7 +591,7 @@ weaver load Warehouse/Operations --name 'Parcel[.]DoesNotExist' --dry-run --work
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           3.4s
+  Read catalogue                                                                                           3.0s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -600,19 +600,19 @@ Targets
 
   Build run graph                                                                                          0.0s
 <span class="terminal-status-red">✗ Plan the run                                                                                             0.0s</span>
-<span class="terminal-status-red">✗ Load (dry run)                                                                                           3.4s</span>
+<span class="terminal-status-red">✗ Load (dry run)                                                                                           3.0s</span>
 
-<span class="terminal-status-red">error: no installed loadable object in the requested items matches &#x27;Parcel[.]DoesNotExist&#x27;. Installed: Parcel.Daily, Parcel.Events, Parcel.LakehouseCurrentStatus, Parcel.LiveStatus, Parcel.RawEvents, Parcel.StatusEvent, Parcel.Summary, Reference.Depot, Reference.Service</span>
+<span class="terminal-status-red">error: no installed loadable object in the requested items matches &#x27;Parcel.DoesNotExist&#x27;. Installed: Parcel.Daily, Parcel.Events, Parcel.LakehouseCurrentStatus, Parcel.LiveStatus, Parcel.RawEvents, Parcel.StatusEvent, Parcel.Summary, Reference.Depot, Reference.Service</span>
 </code></pre>
 </figure>
 <!-- /cli-capture -->
 
-Check the spelling and item scope — remember that `.` in a regex matches any character, so use `[.]` for a literal dot.
+Check the spelling and item scope. The pattern must match a whole name, so `Parcel.Event` does not select `Parcel.Events`.
 
 Lakehouse names can include `Tables/` or `Files/` to disambiguate a Table and Folder with the same name:
 
 ```bash
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Event' --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Lakehouse/Landing --name Tables/Parcel.Event --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
 </details>

@@ -349,7 +349,7 @@ def check_load_selection(root, expected):
         "cross_item"
     ]
     repeated = LoadDag.from_catalogue(
-        catalogue, items=[operations], names=["parcel[.]events", "Reference[.]Service"]
+        catalogue, items=[operations], names=["parcel.events", "Reference.Service"]
     )
     assert {n.logical_id.object_id.qualified for n in repeated.nodes} == {
         "Parcel.Events",
@@ -362,8 +362,8 @@ def check_load_selection(root, expected):
     # Each pattern must match; substring, malformed regex and partial matches refuse.
     for patterns in (
         ["Events"],
-        ["Parcel[.]Missing"],
-        ["Parcel[.]Events", "Parcel[.]Missing"],
+        ["Parcel.Missing"],
+        ["Parcel.Events", "Parcel.Missing"],
         ["["],
     ):
         try:
@@ -521,7 +521,7 @@ def check_file_validation(root, *, rows, expected_status):
             "SemanticModel/Parcel",
             source=root,
             session=session,
-            names=r"Parcel[.](PositiveDeliveryCount|DeliveryReconciles)",
+            names="Parcel.(PositiveDeliveryCount|DeliveryReconciles)",
         )
     (node,) = report.nodes
     assert node.status == expected_status, report.to_mapping()

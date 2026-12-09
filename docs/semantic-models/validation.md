@@ -225,7 +225,7 @@ Build installs this model’s measure and Test. The following Load refreshes the
 weaver check
 weaver build --item SemanticModel/ParcelWarehouse --bind-data-sources
 weaver load SemanticModel/ParcelWarehouse
-weaver test SemanticModel/ParcelWarehouse --name 'Parcel[.]CurrentStatusReconciles'
+weaver test SemanticModel/ParcelWarehouse --name Parcel.CurrentStatusReconciles
 ```
 
 <!-- cli-capture: {"id": "118-reconcile-test", "title": "Test · DAX count reconciles with Warehouse SQL"} -->
@@ -286,7 +286,7 @@ cp PowerBI/Parcel/ParcelWarehouse.tmdl ParcelWarehouse.tmdl.saved
 ```bash
 weaver build --item SemanticModel/ParcelWarehouse --bind-data-sources
 weaver load SemanticModel/ParcelWarehouse
-weaver test SemanticModel/ParcelWarehouse --name 'Parcel[.]CurrentStatusReconciles'
+weaver test SemanticModel/ParcelWarehouse --name Parcel.CurrentStatusReconciles
 ```
 
 <!-- cli-capture: {"id": "119-reconcile-discrepancy", "title": "Test · model count 3 against SQL 2"} -->

@@ -1,6 +1,6 @@
 Load (dry run)
 
-  Read catalogue                                                                                           3.7s
+  Read catalogue                                                                                           3.5s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -9,7 +9,7 @@ Targets
 
   Build run graph                                                                                          0.0s
   Plan the run                                                                                             0.0s
-✓ Load (dry run)                                                                                           3.7s
+✓ Load (dry run)                                                                                           3.5s
 
 Load plan (dry run) — Workspace Parcel Development
 

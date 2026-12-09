@@ -28,7 +28,7 @@ weaver build . --item Warehouse/Operations --workspace-config workspace-dev.yml
 weaver load Warehouse/Operations --workspace-config workspace-dev.yml
 weaver build . --item PowerBI/Parcel --bind-data-sources --workspace-config workspace-dev.yml
 weaver load SemanticModel/Parcel --workspace-config workspace-dev.yml
-weaver test SemanticModel/Parcel --name 'Parcel[.]DeliveryReconciles' --workspace-config workspace-dev.yml
+weaver test SemanticModel/Parcel --name Parcel.DeliveryReconciles --workspace-config workspace-dev.yml
 weaver health --item Warehouse/Operations --item SemanticModel/Parcel --workspace-config workspace-dev.yml
 ```
 
@@ -49,11 +49,11 @@ cp PowerBI/Parcel/Parcel.tmdl Parcel.tmdl.saved
 cp failure/Parcel.tmdl PowerBI/Parcel/Parcel.tmdl
 weaver build . --item PowerBI/Parcel --bind-data-sources --workspace-config workspace-dev.yml
 weaver load SemanticModel/Parcel --workspace-config workspace-dev.yml
-weaver test SemanticModel/Parcel --name 'Parcel[.]DeliveryReconciles' --workspace-config workspace-dev.yml
+weaver test SemanticModel/Parcel --name Parcel.DeliveryReconciles --workspace-config workspace-dev.yml
 mv Parcel.tmdl.saved PowerBI/Parcel/Parcel.tmdl
 weaver build . --item PowerBI/Parcel --bind-data-sources --workspace-config workspace-dev.yml
 weaver load SemanticModel/Parcel --workspace-config workspace-dev.yml
-weaver test SemanticModel/Parcel --name 'Parcel[.]DeliveryReconciles' --workspace-config workspace-dev.yml
+weaver test SemanticModel/Parcel --name Parcel.DeliveryReconciles --workspace-config workspace-dev.yml
 ```
 
 The failing overlay adds 1 to the model measure: actual 3 versus SQL expected 2. Expect a `failed` finding with expected/actual diagnostic rows, then `passed` after correction. This changes a measure, not the Warehouse data. The CLI exits 1 for a failed or invalid validation, and 0 for a passing run. A DAX/SQL access or query error produces an `invalid` validation node, not a discrepancy or a pass; catalogue TestStatus records execution errors as `Error`. The live gate includes both the stored TestStatus and native model/Report readback.

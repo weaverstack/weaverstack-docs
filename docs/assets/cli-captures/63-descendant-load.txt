@@ -1,6 +1,6 @@
 Load
 
-  Read catalogue                                                                                           3.3s
+  Read catalogue                                                                                           3.5s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -8,14 +8,14 @@ Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  38.6s
+  Wait for Spark session                                                                                  33.0s
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     16.5s
+✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     14.3s
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.7s
-  Execute                                                                                                 23.7s
+✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.6s
+  Execute                                                                                                 19.5s
   Record what the run did                                                                                  0.0s
-✓ Load                                                                                                    1m12s
+✓ Load                                                                                                    1m04s
 
 load succeeded: Lakehouse/Landing
 
@@ -29,4 +29,4 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 655950caf75540c08fcabbb42bd0195a
+  Workflow: 3e8c59e6217547439a39f8bc999b44d8

@@ -37,7 +37,7 @@ def context():
 
 def test_core_cell_spells_out_parameters_and_uses_report():
     cell = generator().compile_command(
-        "weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --dry-run --workspace-config workspace-development.yml",
+        "weaver load Warehouse/Operations --name Parcel.Events --ancestors --dry-run --workspace-config workspace-development.yml",
         context=context(),
     )
     tree = ast.parse(cell["code"])
@@ -50,7 +50,7 @@ def test_core_cell_spells_out_parameters_and_uses_report():
     )
     parameters = {keyword.arg: keyword.value for keyword in call.keywords}
     assert ast.literal_eval(parameters["items"]) == ["Warehouse/Operations"]
-    assert ast.literal_eval(parameters["names"]) == ["Parcel[.]Events"]
+    assert ast.literal_eval(parameters["names"]) == ["Parcel.Events"]
     assert ast.literal_eval(parameters["ancestors"]) is True
     assert ast.literal_eval(parameters["dry_run"]) is True
     assert ast.literal_eval(parameters["workspace"]) == "Parcel Development"

@@ -132,7 +132,7 @@ Install the edited Test and select it for diagnostics:
 ```bash
 weaver check
 weaver build --item Warehouse/Operations
-weaver test Warehouse/Operations --name 'Parcel[.]CurrentStatusMatches'
+weaver test Warehouse/Operations --name Parcel.CurrentStatusMatches
 ```
 
 <!-- cli-capture: {"id": "19-failed-warehouse-test", "title": "Test · deliberate discrepancy"} -->
@@ -141,7 +141,7 @@ weaver test Warehouse/Operations --name 'Parcel[.]CurrentStatusMatches'
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           4.2s
+  Read catalogue                                                                                           3.8s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -150,10 +150,10 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Test Warehouse/Operations/Parcel.CurrentStatusMatches
-<span class="terminal-status-red">✗   Test Warehouse/Operations/Parcel.CurrentStatusMatches  (1 missing, 1 unexpected)                       7.3s</span>
-  Execute                                                                                                  7.4s
+<span class="terminal-status-red">✗   Test Warehouse/Operations/Parcel.CurrentStatusMatches  (1 missing, 1 unexpected)                       9.4s</span>
+  Execute                                                                                                  9.6s
   Record what the run did                                                                                  0.8s
-<span class="terminal-status-red">✗ Test                                                                                                    12.4s</span>
+<span class="terminal-status-red">✗ Test                                                                                                    14.2s</span>
 
 <span class="terminal-status-red">test failed</span>
 
@@ -162,7 +162,7 @@ Targets
 Test summary
     0 passed
 <span class="terminal-status-red">    1 failed</span>
-  Workflow: 9e944cd40c294da18c0fd2f5a44ab7c7
+  Workflow: be77140640b34d33a5c2e27e16fdc072
 
   Warehouse/Operations/Parcel.CurrentStatusMatches:
     {&#x27;_weaver_side&#x27;: &#x27;expected&#x27;, &#x27;_weaver_sk&#x27;: 1, &#x27;Parcel ID&#x27;: &#x27;P-1002&#x27;, &#x27;Status&#x27;: &#x27;In transit&#x27;, &#x27;Depot&#x27;: &#x27;South&#x27;}
@@ -210,7 +210,7 @@ Largest changes
 </figure>
 <!-- /cli-capture -->
 
-The finding is one missing row (`P-1002`, `In transit`, `South`) and one unexpected row (`P-1002`, `Delivered`, `South`). Test exits non-zero; Health records Tests as Red. The selector is a case-insensitive whole-name regular expression, so `[.]` matches the literal dot.
+The finding is one missing row (`P-1002`, `In transit`, `South`) and one unexpected row (`P-1002`, `Delivered`, `South`). Test exits non-zero; Health records Tests as Red. The selector is a case-insensitive whole-name regular expression, and the Test's name is its own pattern.
 
 Change `P-1002` back to `Delivered`, then install and rerun the Test:
 

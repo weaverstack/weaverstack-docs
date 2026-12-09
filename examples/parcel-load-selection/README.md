@@ -28,13 +28,13 @@ Verify all seven tables loaded. Summary and DashboardInput should each have `Del
 
 ## Choose a seed and inspect the selection
 
-These are case-insensitive **whole-name regular expressions**. `[.]` makes the dot literal. A plain named override adds no dependency ordering, even when several names match.
+These are case-insensitive **whole-name regular expressions**. An object's name is its own pattern. A plain named override adds no dependency ordering, even when several names match.
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --dry-run --workspace-config workspace-dev.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --dry-run --workspace-config workspace-dev.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --descendants --dry-run --workspace-config workspace-dev.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descendants --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --descendants --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --descendants --dry-run --workspace-config workspace-dev.yml
 ```
 
 Expected selected sets are in `expected-results.json`: plain selects Events; ancestors selects RawEvents and Events; descendants selects Events, Daily and Summary; both selects RawEvents, Events, Daily and Summary. Expanded selections retain their dependency order.
@@ -44,7 +44,7 @@ Expected selected sets are in `expected-results.json`: plain selects Events; anc
 Run the inspected combined selection by removing only `--dry-run`:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descendants --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --descendants --workspace-config workspace-dev.yml
 ```
 
 Inspect the Load report: only those four table loads should have run. Omitted tables keep their existing data and progress.
@@ -52,7 +52,7 @@ Inspect the Load report: only those four table loads should have run. Omitted ta
 ## Expand across the second item
 
 ```bash
-weaver load Warehouse/Operations Warehouse/Reporting --name 'Parcel[.]Events' --descendants --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations Warehouse/Reporting --name Parcel.Events --descendants --dry-run --workspace-config workspace-dev.yml
 ```
 
 This selects Events, Daily, Summary and Reporting/DashboardInput, because both item scopes were named. The Warehouse-to-Warehouse path uses a native logical view over the other Warehouse; this fixture has no Lakehouse endpoint/publication barrier to demonstrate. A Lakehouse crossing can introduce readiness barriers and requires its own resources.
@@ -60,15 +60,15 @@ This selects Events, Daily, Summary and Reporting/DashboardInput, because both i
 ## Regex failures and repeated patterns
 
 ```bash
-weaver load Warehouse/Operations --name 'parcel[.]events' --name 'Reference[.]Service' --dry-run --workspace-config workspace-dev.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Missing' --dry-run --workspace-config workspace-dev.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --name 'Parcel[.]Missing' --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name parcel.events --name Reference.Service --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Missing --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --name Parcel.Missing --dry-run --workspace-config workspace-dev.yml
 weaver load Warehouse/Operations --name '[' --dry-run --workspace-config workspace-dev.yml
 ```
 
 The first command selects Events and Service as an unordered override. Each supplied pattern must match; the next two refuse Missing before dispatch, even when the other pattern matches. The last refuses an invalid regex. A substring such as `Events` does not match `Parcel.Events`.
 
-Lakehouse names have areas. In a Lakehouse estate with both a Table and Folder named `Parcel.Events`, use `--name 'Tables/Parcel[.]Events'` or `--name 'Files/Parcel[.]Events'`; the bare name is ambiguous. This is a separate identity illustration, not a runnable Lakehouse deployment command for this Warehouse fixture.
+Lakehouse names have areas. In a Lakehouse estate with both a Table and Folder named `Parcel.Events`, use `--name Tables/Parcel.Events` or `--name Files/Parcel.Events`; the bare name is ambiguous. This is a separate identity illustration, not a runnable Lakehouse deployment command for this Warehouse fixture.
 
 ## Limit one run
 
@@ -85,7 +85,7 @@ import weaver
 
 preview = weaver.load(
     'Warehouse/Operations',
-    names=r'Parcel[.]Events',
+    names='Parcel.Events',
     ancestors=True,
     descendants=True,
     dry_run=True,

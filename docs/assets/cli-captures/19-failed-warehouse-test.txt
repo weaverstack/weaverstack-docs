@@ -1,6 +1,6 @@
 Test
 
-  Read catalogue                                                                                           4.2s
+  Read catalogue                                                                                           3.8s
 
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
@@ -9,10 +9,10 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Test Warehouse/Operations/Parcel.CurrentStatusMatches
-✗   Test Warehouse/Operations/Parcel.CurrentStatusMatches  (1 missing, 1 unexpected)                       7.3s
-  Execute                                                                                                  7.4s
+✗   Test Warehouse/Operations/Parcel.CurrentStatusMatches  (1 missing, 1 unexpected)                       9.4s
+  Execute                                                                                                  9.6s
   Record what the run did                                                                                  0.8s
-✗ Test                                                                                                    12.4s
+✗ Test                                                                                                    14.2s
 
 test failed
 
@@ -21,7 +21,7 @@ test failed
 Test summary
     0 passed
     1 failed
-  Workflow: 9e944cd40c294da18c0fd2f5a44ab7c7
+  Workflow: be77140640b34d33a5c2e27e16fdc072
 
   Warehouse/Operations/Parcel.CurrentStatusMatches:
     {'_weaver_side': 'expected', '_weaver_sk': 1, 'Parcel ID': 'P-1002', 'Status': 'In transit', 'Depot': 'South'}

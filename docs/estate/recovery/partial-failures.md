@@ -89,7 +89,7 @@ Tune each Table's thresholds to its size and normal churn — too tight and legi
 Once you have verified that a large update or delete is intentional, narrow the command to the affected Table and pass `--ignore-stability-threshold`:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --ignore-stability-threshold --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --ignore-stability-threshold --workspace-config workspace-development.yml
 ```
 
 Use this flag only for reviewed bulk changes — it bypasses the Table's update and delete percentage limits for the selected scope, while keeping null and unique-key checks in place. See [Load behaviour](../../reference/operation-behaviour/load.md) for the full rules.

@@ -80,7 +80,7 @@ weaver load [-h] [--item ITEM] [--name NAME] [--source SOURCE] [--concurrency N]
 
 Load runs installed Table/Folder work or refreshes semantic models. Reports do not Load. Positional items and repeatable legacy `--item` define a hard scope. With a catalogue omission selects installed items except Reports; without a catalogue name semantic models explicitly or use `PowerBI[/project]` with source context.
 
-Repeat `--name` for case-insensitive whole-name regular expressions, not globs/substrings; every pattern must match. Use `[.]` for literal dots. In Lakehouses qualify ambiguous names with `Tables/` or `Files/`. Only the matches run, in dependency order: a match waits for any other match it reads, directly or through objects that do not run, with the endpoint refresh or OneLake publication that read needs.
+Repeat `--name` for case-insensitive whole-name regular expressions, not globs/substrings; every pattern must match. A name such as `Parcel.Events` is its own pattern; `\.` matches only a dot. In Lakehouses qualify ambiguous names with `Tables/` or `Files/`. Only the matches run, in dependency order: a match waits for any other match it reads, directly or through objects that do not run, with the endpoint refresh or OneLake publication that read needs.
 
 `--ancestors`/`--descendants` recursively expand original seeds separately inside requested installed items; the union runs in dependency order with required barriers. Newly reached descendants do not add all their other ancestors. Select both items explicitly for cross-item expansion. These are Load options, not Build/Test options.
 
@@ -99,8 +99,8 @@ Supported interactive load failures can offer retry. JSON/non-interactive invoca
 ## Examples
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descendants --dry-run --workspace-config workspace-dev.yml
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --descendants --concurrency 2 --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --descendants --dry-run --workspace-config workspace-dev.yml
+weaver load Warehouse/Operations --name Parcel.Events --descendants --concurrency 2 --workspace-config workspace-dev.yml
 weaver load Warehouse/Operations --stale --workspace-config workspace-dev.yml
 weaver load SemanticModel/Parcel --workspace-config workspace-dev.yml
 ```

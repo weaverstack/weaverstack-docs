@@ -78,7 +78,7 @@ No edit-and-retry loop is offered. Non-interactive mode disables prompts/browser
 ## Examples
 
 ```bash
-weaver test Warehouse/Operations --name 'Parcel[.]StatusMatches' --workspace-config workspace-dev.yml
+weaver test Warehouse/Operations --name Parcel.StatusMatches --workspace-config workspace-dev.yml
 weaver test Warehouse/Operations --file Warehouse/Operations/tests --source . --concurrency 2 --workspace-config workspace-dev.yml
 weaver test SemanticModel/Parcel --source . --workspace-config workspace-dev.yml
 ```
