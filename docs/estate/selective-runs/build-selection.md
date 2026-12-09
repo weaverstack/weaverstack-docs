@@ -96,13 +96,13 @@ Common deployment scenarios:
 | Switch `Track changes: true` on for an existing Table without losing rows | `--no-rebuild X` | Keeps `X`'s rows and bookmark, switches its load code and key dictionary in place; the next Load applies the tracked key and clustering. |
 | Reset a `Prohibit rebuild` Table on purpose | `--rebuild X` | Prompts for confirmation (or pass `--yes`), drops and recreates `X` empty, and rebuilds its readers. |
 | Reformat or comment a shared Python `lib/` helper without triggering downstream rebuilds | `--no-impact lib/dates.py` | Redeploys the helper while leaving its importing Tables and Folders untouched. |
-| Apply a reviewed list of overrides in CI or a release | `--build-selection build-selection.yml` | Combines YAML `rebuild`, `no_rebuild` and `no_impact` lists with CLI flags; frozen into the bundle under `--bundle-only`. |
+| Test overrides in dev and apply the exact same Build in production | `--build-selection build-selection.yml` | Commits YAML `rebuild`, `no_rebuild` and `no_impact` lists so dev and prod run identical overrides (also frozen into the bundle under `--bundle-only`). |
 
 ```yaml title="build-selection.yml"
 no_rebuild:
-  - Parcel[.]StatusEvent
+  - Parcel.StatusEvent
 no_impact:
-  - Parcel[.]StatusEvent
+  - Parcel.StatusEvent
 ```
 
 ```bash
@@ -111,7 +111,7 @@ weaver build --item Warehouse/Operations --build-selection build-selection.yml -
 
 In a mirrored development workspace, Build follows the same rule as production: objects whose data is kept (`Prohibit rebuild` or `--no-rebuild`) are copied in from the source, while rebuilt objects are created empty without copying.
 
-Patterns are case-insensitive whole-name regular expressions matching full identities (`Lakehouse/Landing/Tables/Parcel.Event`), shorter unambiguous names (`Tables/Parcel.Event` or `Parcel.Event`), or `lib/` helper paths (`lib/dates.py`). See [Build selection file](../../reference/configuration-files/build-selection.md) for the YAML format and validation rules.
+Entries are case-insensitive whole-name regular expressions: ordinary names like `Parcel.StatusEvent` and `lib/dates.py` work directly, and regex patterns such as `Parcel\..*` match groups of objects. Use full identities (`Lakehouse/Landing/Tables/Parcel.Event`) when a short name is ambiguous. See [Build selection file](../../reference/configuration-files/build-selection.md) for the YAML format and validation rules.
 
 ## Rebuild starts a new current state
 

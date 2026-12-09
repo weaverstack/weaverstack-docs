@@ -1,6 +1,8 @@
 # Build selection file
 
-A build selection file writes down `--rebuild`, `--no-rebuild` and `--no-impact` patterns in YAML so you can review, commit or repeat them for a deployment. It does not select Fabric items or targets; `--item` and `workspace-config.yml` still define the Build's item boundary.
+A build selection file writes down `--rebuild`, `--no-rebuild` and `--no-impact` instructions in YAML so you can test the exact same overrides in development and apply them in production. Review it in version control alongside your code change, verify it against your development workspace, and pass the same file when deploying to production.
+
+It does not select Fabric items or targets; `--item` and `workspace-config.yml` still define the Build's item boundary.
 
 ## Passing the file
 
@@ -21,12 +23,12 @@ The document must be a YAML mapping containing one or more of `rebuild`, `no_reb
 
 ```yaml title="build-selection.yml"
 rebuild:
-  - Warehouse/Operations/Parcel[.]Archive
+  - Warehouse/Operations/Parcel.Archive
 no_rebuild:
-  - Parcel[.]StatusEvent
+  - Parcel.StatusEvent
 no_impact:
-  - Parcel[.]StatusEvent
-  - lib/dates[.]py
+  - Parcel.StatusEvent
+  - lib/dates.py
 ```
 
 | Key | Required shape | Meaning |
@@ -37,7 +39,7 @@ no_impact:
 
 ## Name patterns
 
-Each entry is a case-insensitive whole-name regular expression (not a glob or substring; escape literal dots as `[.]`):
+Each entry is a case-insensitive whole-name regular expression. Ordinary names like `Parcel.StatusEvent` and `lib/dates.py` match directly, and patterns such as `Parcel\..*` match a group of objects (escape `.` as `\.` if you need to restrict it to a literal dot):
 
 - **Objects:** match the full logical identity (`Lakehouse/Landing/Tables/Parcel.Event`, `Warehouse/Operations/Parcel.StatusEvent`) or a shorter form (`Tables/Parcel.Event`, `Files/Parcel.Events`, `Parcel.StatusEvent`) where that names one object inside the selected items.
 - **Python `lib/` helpers:** match by path within the item (`lib/dates.py`) or with the item (`Lakehouse/Landing/lib/dates.py`).
