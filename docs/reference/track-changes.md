@@ -155,3 +155,7 @@ On a Table whose data Build keeps (`Prohibit rebuild: true` or `--no-rebuild`):
 - **Switching `Track changes` off** is refused before any work starts, because existing ended rows would be compared alongside current rows on the next untracked load. Use `--rebuild` to reset the Table.
 
 See [Table reference](weaver-documents/table.md) for metadata syntax, [Schemas, keys and managed columns](weaver-documents/schemas-keys-and-columns.md) for managed column details, [Load behaviour](operation-behaviour/load.md) for key and clustering reconciliation, and [Incremental loading](incremental-loading.md) for bookmarks and audit timestamps.
+
+## Further reading
+
+- [Tracking changes](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/tracking-changes/) in *Principles of Data Engineering* — the platform-independent design behind row-level change detection and history.

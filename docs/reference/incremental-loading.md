@@ -8,8 +8,6 @@ schema_type: TechArticle
 
 # Incremental loading
 
-Incremental loading is easy to get subtly wrong. [Principles of Data Engineering](https://principlesofdataengineering.org/) covers the underlying design in [Tracking changes](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/tracking-changes/) and [Responding to change](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/responding-to-change/); this page applies that approach to Fabric.
-
 An incremental Table or Folder applies only the changes since its own last clean Load. Three pieces make that work: a bookmark recording how far the consumer has caught up, an audit datetime on each source row or file recording when it changed, and a return contract that turns those changes into target inserts, updates and deletes. For worked examples, see [Lakehouse incremental load](../lakehouse/incremental.md) and [Warehouse incremental load](../warehouse/incremental.md). See [Load behaviour](operation-behaviour/load.md) for selection, reload and failure rules.
 
 Incremental loading is separate from [incremental Build selection](../estate/selective-runs/build-selection.md): Build decides which definitions to install, while incremental loading decides which source data changes an installed Table or Folder applies. When only source data changes, run Load without rebuilding:
@@ -409,3 +407,7 @@ Run the same Load again without changing the source. The Folder reports no chang
 In both stages you left the declarations as they were, each Load saw only the window since the previous Load's boundary, and each consumer's bookmark moved independently of the others'.
 
 See [Load behaviour](operation-behaviour/load.md) for the exact bookmark, reload and selection rules, and [Row auditing and operational history](../estate/catalogue-and-health/row-auditing.md) for where current state and Load activity are recorded.
+
+## Further reading
+
+- [Responding to change](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/responding-to-change/) and [Acquiring information](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/acquiring-information/) in *Principles of Data Engineering* — the platform-independent design behind consumer bookmarks and mapping external sources to extract datetimes.

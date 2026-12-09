@@ -63,3 +63,7 @@ Build, Load, Test and Workflow have no operation-wide rollback. Recovery starts 
 Logical item and document names stay constant across environments while workspace configuration supplies the target workspace, catalogue and physical item names. Environment names stay out of SQL and Python source. Each catalogue records the generation and bindings installed in that workspace, and Load and Test follow those recorded bindings.
 
 With Mirror, a development workspace can borrow data from another installed estate using the same logical names, materialising only the objects you modify. See [Logical and physical items](../../estate/environments/logical-and-physical-items.md), [Borrowed and local data](../../estate/mirror/borrowed-and-local-data.md), [The development cycle](../../estate/development-cycle.md) and [workspace configuration reference](../../reference/configuration-files/workspace-config.md).
+
+## Principles of Data Engineering
+
+Weaver implements the engineering practices documented in [Principles of Data Engineering](https://principlesofdataengineering.org/), an open companion book written from nearly a decade of running a large production data warehouse. The book covers the platform-independent reasoning behind change tracking, consumer bookmarks, load mechanics, dependency coupling and fault containment; this documentation covers how Weaver applies them in Microsoft Fabric.

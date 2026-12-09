@@ -15,8 +15,6 @@ Weaver distinguishes three kinds of remaining work after a failure:
 
 These distinctions describe the state left by an operation, not just its terminal message.
 
-> **Design background:** [The fault-tolerance principle](https://principlesofdataengineering.org/docs/quality-reliability/fault-tolerance/) treats containment as preserving usable work while surfacing failures clearly. Weaver represents that containment through pruned, independent, pending, failed and completed states rather than treating a mixed result as success.
-
 ## Choose what a failure does
 
 A Load without `--fault-tolerant` stops at the first failure: nothing new starts, work already running finishes, and any rejected row or file refuses its load.
@@ -186,3 +184,7 @@ Build, Load, Test and Workflow do not roll back completed steps. After a failure
 To recover, fix the underlying source, code or platform issue and run a new Build, Load or Test against the affected scope. A wide fault-tolerant Load lets unaffected branches keep moving during an incident, and a narrow rerun catches up the broken branch once it is fixed.
 
 See [Fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) for the exact status names, and the [Build](../../reference/operation-behaviour/build.md), [Load](../../reference/operation-behaviour/load.md), [Test](../../reference/operation-behaviour/test.md) and [Workflow](../../reference/operation-behaviour/workflow.md) references for each operation's failure rules.
+
+## Further reading
+
+- [The fault-tolerance principle](https://principlesofdataengineering.org/docs/quality-reliability/fault-tolerance/) in *Principles of Data Engineering* — why containment preserves usable work while surfacing failures clearly rather than treating mixed results as success.

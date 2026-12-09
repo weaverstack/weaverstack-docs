@@ -82,8 +82,6 @@ On a keyed Table, you can cap the percentage of existing rows a single Load is a
 
 Stability checks are not row-rejection rules, and `Stability row threshold` does not gate the reject threshold. Fault tolerance does not waive them, and Weaver also refuses an incremental change that would leave a declared unique key invalid, regardless of the fault-tolerance setting. You can waive the stability limits for one run to permit an intended large update/deletion. At the invocation level, `--ignore-stability-threshold` reaches only the selected Load work and waives its declared update/delete percentage limits; it does not change the stored declarations, key checks, selection, bookmarks or fault-tolerance policy.
 
-> **Design background:** [Load mechanics](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-mechanics/) treats staging, comparison, rejects and stability thresholds as separate safeguards over proposed target changes.
-
 Tune each Table's thresholds to its size and normal churn — too tight and legitimate backfills fail; too loose and accidental wipes slip through. See the [Table reference](../../reference/weaver-documents/table.md) and [Python API](../../reference/python/index.md) for the metadata keys, defaults and API arguments.
 
 ## Waiving a threshold for an intentional large change { #waive-a-threshold-only-for-a-reviewed-large-change }
@@ -109,3 +107,7 @@ After a mixed run, inspect each branch rather than stopping at the top-level exi
 Bookmarks advance only after clean successful loads. A tolerated reject can publish accepted data without advancing the bookmark, so a later run still starts from the last clean boundary. A failed node likewise leaves its recorded state available for recovery, and a pruned node keeps the state its last load recorded.
 
 To recover, fix the underlying source, declaration, credentials or platform issue, then rerun just the affected scope. See [Fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) for the exact status names used in reports.
+
+## Further reading
+
+- [Load mechanics](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-mechanics/) in *Principles of Data Engineering* — why staging, comparison, rejects and stability thresholds act as separate safeguards over proposed target changes.

@@ -12,8 +12,6 @@ A document dependency says that one Weaver document reads another. Weaver can in
 
 Within a logical item, dependencies establish the document graph. Build uses that graph to install producers before consumers and to find downstream documents affected by a changed declaration. Load uses the installed form of the graph to order selected data-producing work.
 
-> **Design background:** [Load dependencies](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-dependencies/) treats every dependency as coupling: reuse and consistent logic come with paths for upstream change and failure to propagate. Weaver records dependencies to order Build and Load work, but you still decide whether a dependency is valuable and appropriately scoped.
-
 Physical relation names can point outside the managed project estate. Weaver preserves such references; Build-time project inference uses logical relationships to identify managed producers.
 
 ## Item dependencies
@@ -57,3 +55,7 @@ For an item-wide Load, Weaver orders the selected loadable documents using the i
 Test uses dependencies to understand what each validation reads and whether a previous result is stale. Dependencies do not turn data producers into additional Test work.
 
 See [Shared selection and identity](../../reference/operation-behaviour/shared-selection-and-identity.md) for exact inference forms, declaration syntax and operation-specific selection rules. [How Weaver works](../../getting-started/how-weaver-works/index.md) explains where each graph enters the lifecycle.
+
+## Further reading
+
+- [Load dependencies](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-dependencies/) in *Principles of Data Engineering* — why every dependency is coupling, and how to balance reuse against change and failure propagation.
