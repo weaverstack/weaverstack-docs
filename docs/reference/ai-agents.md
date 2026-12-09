@@ -94,7 +94,7 @@ Successful commands exit `0`. Unsuccessful reports, handled Weaver errors, missi
 
 | Command | Current top-level fields | Current exit condition |
 | --- | --- | --- |
-| `initialise` / `initialize` | `project_folder`, `workspace`, `resources`, `files`, `example`, `example_added`, `environment_publication`, `environment_definition`, `dry_run`, `next_commands` | `0` for a produced report; handled setup errors return `1` through the error envelope. |
+| `initialise` / `initialize` | `project_folder`, `workspace`, `resources`, `files`, `example`, `example_added`, `environment_publication`, `environment_definition`, `dry_run`, `next_commands`, `guidance` | `0` for a produced report; handled setup errors return `1` through the error envelope. |
 | `doctor` | `workspace`, `authentication`, `workspaces`, `succeeded`, `checks` | `0` only when the report succeeds; otherwise `1`. |
 | `check` | `status`, `project_folder` | `0` for valid source; `1` with the error envelope for a Weaver error. |
 | `build` | `source`, `items`, `bundle_id`, `installation`, `bundle_path`, `status`, `errors` | `0` when `status` is `succeeded`; otherwise `1`. |
@@ -102,10 +102,10 @@ Successful commands exit `0`. Unsuccessful reports, handled Weaver errors, missi
 | `load` | `requested`, `status`, `dry_run`, `fault_tolerant`, `reload`, `ignore_stability_threshold`, `workspace`, `workflow_id`, `started_at`, `finished_at`, `order`, `edges`, `nodes`, `totals`, `messages` | `0` for `succeeded` or `succeeded_with_rejects`; otherwise `1`. |
 | `test` | `status`, `nodes`, `totals`, `workflow_id`, `started_at`, `finished_at` | `0` for a completed passing or planned report; failed or invalid validation returns `1` while still emitting the report. |
 | `health` | `format_version`, `generated_at`, `as_of`, `status`, `targets`, `sections`, `current_load`, `load_activity` | `0` only for Green; Amber or Red returns `1`. |
-| `execute` | `status`, `engine`, `item`, `target`, `limit`, `result_sets`, `seconds`, and for Python `output` and `output_truncated` | `0` after the request returns; a handled error returns `1` through the error envelope. |
+| `execute` | `status`, `engine`, `item`, `target`, `limit`, `result_sets`, `seconds`, and for Python `output` and `output_truncated` | `0` after the request returns; a handled error returns `1` through the error envelope. A failure after output has begun ends stdout and reports on stderr; see [`weaver execute`](cli/execute.md). |
 | `catalogue-dashboard` | `workspace`, `catalogue`, `catalogues`, `mode`, `name`, `items`, `sources`, `dry_run`, `status`, `errors`, `warnings` | `0` when `status` is `succeeded`; otherwise `1`. |
 | `catalogue-dashboard export` | `workspace`, `name`, `path`, `pages` | `0` after the pages are written; a handled error returns `1`. |
-| `wipe --dry-run` | `workspace`, `targets`, `catalogue`, `catalogue_action`, `unbound` | `0` after reporting the settled plan. |
+| `wipe --dry-run` | `workspace`, `targets`, `catalogue`, `catalogue_action`, `unbound`, `preserve_data_source`, `left` | `0` after reporting the settled plan. |
 | `wipe` | `workspace`, `plan`, `items`, `unbound`, `dry_run` | `0` after the operation returns; refusal or a handled operation error returns `1`. |
 | `unbind --dry-run` | `workspace`, `catalogue`, `targets`, `prune_log`, `runtime_rows` | `0` for a settled plan, `1` for refusal/error. |
 | `unbind` | `workspace`, `catalogue`, `targets`, `prune_log`, `runtime_rows`, `unbound`, `dry_run` | `0` for a completed plan/deletion, `1` for refusal/error. |
@@ -125,7 +125,7 @@ Only `health` currently includes a top-level `format_version` (`3`). A `build` r
 
 #### Initialise
 
-`resources[]` has `role`, `name`, `status`, and nullable `action`. `example` has `generated`; `example_added` repeats that Boolean for the current representation. `files` and `next_commands` are arrays of strings. `dry_run` is Boolean.
+`resources[]` has `role`, `name`, `status`, and nullable `action`. `example` has `generated` and `name`; `example_added` repeats that Boolean for the current representation. `files` and `next_commands` are arrays of strings. `dry_run` is Boolean.
 
 #### Doctor
 
@@ -133,7 +133,7 @@ Only `health` currently includes a top-level `format_version` (`3`). A `build` r
 
 #### Build
 
-`items[]` contains logical item references. `installation` is Boolean and `bundle_path` is a string or null. `errors[]` has `id`, nullable `type`, nullable `message`, nullable `artefact`, and nullable `source`. An installation result additionally has `actions` (total/succeeded/skipped/failed counts) and `report_path`. A dry-run result adds `dry_run: true` and `preview`, containing `plan`, `objects`, `actions`, `no_op`, `destructive`, `uncertain`, certification/validation/runtime-state decisions, omissions and `execution_runtime_checked: false`. Preview is not a retained bundle or proof that the runtime can execute it.
+`items[]` contains logical item references. `installation` is Boolean and `bundle_path` is a string or null. `errors[]` has `id`, nullable `type`, nullable `message`, nullable `artefact`, and nullable `source`. An installation result additionally has `actions` (total/succeeded/skipped/failed counts) and `report_path`. A dry-run result adds `dry_run: true`, a top-level `actions` of `{"total": n}` and `preview`, containing `plan`, `objects`, `actions`, `no_op`, `destructive`, `uncertain`, `effects`, `directives`, certification/validation/runtime-state decisions, omissions and `execution_runtime_checked: false`. `effects[]` has `target_id`, `consequence`, `kind`, `name`, `detail`, `protected`, `needs_load` and `reason`; `directives[]` has `kind`, `pattern`, `from_selection_file` and `objects`. Preview is not a retained bundle or proof that the runtime can execute it.
 
 #### Install
 
@@ -148,7 +148,7 @@ Only `health` currently includes a top-level `format_version` (`3`). A `build` r
 - nullable `rows`; and
 - `messages[]`.
 
-An execution `status` is one of `pending`, `succeeded`, `succeeded_with_rejects`, `failed`, `pruned` or `skipped`. A `pruned` node was left out beneath a failure and carries a `dependency_pruned` message naming the failed node; nothing was recorded for it in the catalogue. `totals` counts nodes by status, with `planned` and `executed`.
+An execution `status` is one of `pending`, `succeeded`, `succeeded_with_rejects`, `failed`, `pruned` or `skipped`. A `pruned` node was left out beneath a failure and carries a `dependency_pruned` message naming the failed node; nothing was recorded for it in the catalogue. An execution's `totals` has `planned`, `executed`, `pending`, `running`, `succeeded`, `succeeded_with_rejects`, `failed`, `blocked`, `pruned` and `skipped`; a dry run's has `planned`, `executed`, `validated`, `invalid` and `blocked`. Given more than one `--catalogue`, a Load or Test document adds `catalogues` and each node adds `catalogue`.
 
 When present, `rows` is primitive result evidence. Data loads carry row counts; semantic refresh carries refresh evidence without invented row counts. Message objects currently carry `code`, `severity`, and `message`, with optional context fields supplied by the run representation. Status vocabulary differs between execution and dry run; do not infer another command's status set from it.
 

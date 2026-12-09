@@ -263,7 +263,7 @@ The groups always appear in this order:
 | Borrow from the source | Read from a mirror's source in place, through Shortcuts or Views. |
 | Keep | Left as it is, such as the item and its data when it is unbound and no longer declared. |
 
-A `Prohibit rebuild` object a Build would otherwise rebuild is under **Keep**, with the detail `Prohibit rebuild`. One that a removal reaches stays in its **Drop** group, listed first and marked with the reason, as in `Name (Prohibit rebuild; --rebuild)`.
+A `Prohibit rebuild` object a Build would otherwise rebuild is under **Keep**, with the detail `Prohibit rebuild`. One that a removal reaches stays in its **Drop** group, listed first and marked with the reason, as in `Name (Prohibit rebuild; --rebuild)`. A listed name can carry its reason in parentheses, such as `Parcel.StatusEvent (changed)` or `Parcel.CurrentStatus (impact from Parcel.StatusEvent)`.
 
 `wipe`, `unbind` and `mirror` show the same plan before they ask for confirmation, without "(dry run)" in the heading and without the two closing lines. `--json` writes each command's full document instead of this text; see [JSON output](ai-agents.md#json-output). In Python, each dry-run result's `summary()` returns this text; see [Python results](python/results.md).
 

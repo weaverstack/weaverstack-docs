@@ -7,7 +7,7 @@ A Session fixes the Fabric workspace. Operation arguments may supply a catalogue
 ## Lifecycle calls
 
 - `initialise` validates and creates a project and its requested Fabric items. Environment publication is optional.
-- `build` reads project source and normally deploys it. `dry_run=True` returns the canonical read-only preview with no retained bundle, whose `preview.summary()` is the CLI's dry-run text; `bundle_only=True` retains a destination-bound bundle without installation. They cannot be combined. `rebuild=`, `no_rebuild=`, `no_impact=` and `build_selection=` override per-object Build selection for that call, and `confirm=` accepts a callback when `rebuild` overrides `Prohibit rebuild` on a Table or Folder. Build sources and Power BI items in separate calls.
+- `build` reads project source and normally deploys it. `dry_run=True` returns the canonical read-only preview with no retained bundle, whose `preview.summary()` is the CLI's dry-run text; `bundle_only=True` retains a destination-bound bundle without installation. They cannot be combined. `rebuild=`, `no_rebuild=`, `no_impact=` and `build_selection=` override per-object Build selection for that call, and `confirm=` accepts a callback when `rebuild` overrides `Prohibit rebuild` on a Table or Folder. Without `confirm=` the Build proceeds, a false return cancels it, and a dry run never asks. Build sources and Power BI items in separate calls.
 - `load` runs installed Table/Folder work and semantic-model refresh. `items` is a hard boundary; `names` is whole-name case-insensitive regex selection. Optional `ancestors`/`descendants` expand the original seeds separately within that boundary. Without a catalogue only explicit semantic-model refresh is available.
 - `test` runs installed validations or source/file validations with `files=` or no catalogue. `names=` filters by repeated whole-name regex; `stale=True` runs only installed validations Health does not call Green; `source=` supplies project context. It returns the completed report even for findings or invalid validations; inspect `succeeded` and `status`.
 - `health` reads catalogue and physical state. `inventories=False` omits physical inventory reads.
@@ -17,7 +17,7 @@ The operation model and state transitions are in [How Weaver works](../../gettin
 
 ## Plan before changing state
 
-`plan_mirror` resolves source, destination and item selection without reading Fabric. `check_mirror` checks that plan against the source catalogue without changing Fabric. `mirror` executes a checked plan, emptying destination targets before copying or rebinding state; `dry_run=True` stops after checking and returns a preview whose `summary()` shows what each destination would lose and borrow.
+`plan_mirror` resolves source, destination and item selection without reading Fabric. `check_mirror` checks that plan against the source catalogue without changing Fabric. `check_mirror(plan, read_rows=False)` leaves the rows of a source catalogue in another workspace unread, so the plan can be previewed but not mirrored. `mirror` executes a checked plan, emptying destination targets before copying or rebinding state; `dry_run=True` stops after checking and returns a preview whose `summary()` shows what each destination would lose and borrow.
 
 `plan_wipe` settles target order and catalogue disposition. It reads the catalogue when no targets are named and estate discovery is required. `wipe` executes the settled plan; `dry_run=True` reports the work without emptying targets.
 

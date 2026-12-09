@@ -36,7 +36,7 @@ A Table and Folder with the same `Schema.Object` name stay distinct because thei
 
 `_.LoadStatus` holds the latest Load state for managed Tables, Folders and registered semantic-model refreshes. (Reports have installation and binding records, not data refreshes.) `_.TestStatus` holds the latest outcome for each installed Test or Assumption. Each new run replaces that object's current row.
 
-Because a partial run updates only the objects it touches, current status rows can come from several different workflow IDs. Query these tables (or run Health) to see what is currently pending, up to date, failed, rejected, blocked or stale.
+Because a partial run updates only the objects it touches, current status rows can come from several different workflow IDs. Query these tables (or run Health) to see what is currently pending, up to date, failed, rejected, pruned or stale.
 
 File-mode validation (`--file` or catalogue-free runs) does not update `_.TestStatus` or write Test history.
 

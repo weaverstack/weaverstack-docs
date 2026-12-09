@@ -18,7 +18,7 @@ Health reads:
 - only the Log rows behind a current LoadStatus or TestStatus row (same task, workflow, schema and object) whose result is not Succeeded, Skipped or Pending, for [finding detail](#finding-detail); and
 - by default, physical inventory for selected targets.
 
-Older Log and LoadStatistic rows remain history but are not the current Health activity window. A partial run may leave current objects correlated with different workflows; blocked work can have current status without a LoadStatistic row.
+Older Log and LoadStatistic rows remain history but are not the current Health activity window. A partial run may leave current objects correlated with different workflows; pending work can have current status without a LoadStatistic row.
 
 For borrowed objects, current Load state and matching statistics come from the configured source catalogue. The destination catalogue still supplies topology, validation and Build evidence. The configured source may be in another workspace. If borrowed objects exist but no source catalogue can be resolved, Health fails rather than using copied state as current.
 
@@ -88,7 +88,7 @@ Each finding has a nullable `detail`: the evidence the catalogue already holds a
 
 | Field | Holds | Read from |
 | --- | --- | --- |
-| `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present only when the current status is the subject's own failure. |
+| `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present only when the current status is the subject's own failure or a load that completed with rejects. |
 | `rule` | null, or `kind`, `description` and `primary_key` of a Test or Assumption | `_.TestDictionary` |
 | `counts` | non-zero `failure_count`, `missing_count`, `unexpected_count`, `violation_count` and `rows_rejected` | `_.TestStatus` `Failure count`, overlaid by the counts the `_.Log` row records |
 | `caused_by` | `object_id` and `status` of the upstream object whose state left this one without data | Health's own ancestry over current Load state, for blocked loads and validations and for `load_ancestor_unestablished`, including a load a run pruned |

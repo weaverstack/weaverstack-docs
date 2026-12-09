@@ -56,10 +56,10 @@ One requested Fabric item's role, name, observed status, and optional action. `t
 ### `ExampleOutcome`
 
 ```python
-ExampleOutcome(generated: bool = False)
+ExampleOutcome(generated: bool = False, name: str | None = None)
 ```
 
-Records whether initialisation generated the example source files. `to_mapping()` returns `generated`.
+Records whether initialisation generated the example source files. `to_mapping()` returns `generated` and `name`.
 
 ### `InitialiseReport`
 
@@ -160,6 +160,7 @@ WipePlan(
     installed: Mapping[str, tuple[str, ...]] = {},
     preserve_data_source: bool = False,
     left: tuple[WipeTarget, ...] = (),
+    recorded_installations: tuple[Mapping[str, object], ...] | None = None,
 )
 ```
 
@@ -188,10 +189,11 @@ WipeItemResult(
     unbound: bool = False,
     counts: Mapping[str, int] = None,
     reports: tuple[WipeReport, ...] = (),
+    contents: Mapping[str, int] | None = None,
 )
 ```
 
-One physical item's outcome. `counts` defaults to an empty mapping and may contain `entries` and `shortcuts`. `reports` retains per-area detail but is omitted from `to_mapping()`. `describe()` returns one console-oriented summary line.
+One physical item's outcome. `counts` defaults to an empty mapping and may contain `entries` and `shortcuts`. `reports` retains per-area detail but is omitted from `to_mapping()`. `contents` holds a dry run's counts by kind, and is not in `to_mapping()`. `describe()` returns one console-oriented summary line.
 
 ### `WipeResult`
 
@@ -334,7 +336,7 @@ LoadRunReport(
 )
 ```
 
-Returned by `load()`. `requested` preserves the requested item strings. `nodes`, `edges`, and `order` describe the settled run graph. `by_node` maps node IDs to reports. `succeeded` is true for `succeeded` and `succeeded_with_rejects` run statuses. Dry runs use the same shape, with `dry_run=True` and no execution evidence; `left_out` and `left_out_reason` record what the selection left out, and `summary()` gives the plan text. `to_mapping()` and `from_mapping(payload)` round-trip the report.
+Returned by `load()`. `requested` preserves the requested item strings. `nodes`, `edges`, and `order` describe the settled run graph. `by_node` maps node IDs to reports. `succeeded` is true for `succeeded` and `succeeded_with_rejects` run statuses. Dry runs use the same shape, with `dry_run=True` and no execution evidence; `left_out` and `left_out_reason` record what the selection left out and are not in `to_mapping()`, and `summary()` gives the plan text. `to_mapping()` and `from_mapping(payload)` round-trip the report.
 
 See [`weaver load`](../cli/load.md), [Incremental loading](../incremental-loading.md), and [Fault tolerance](../../estate/recovery/fault-tolerance.md).
 
@@ -356,10 +358,11 @@ ValidationNodeReport(
     started_at: str | None = None,
     finished_at: str | None = None,
     diagnostics: Any = None,
+    catalogue: str | None = None,
 )
 ```
 
-One Test or Assumption outcome. `result` carries Test discrepancy counts or an Assumption violation count. `diagnostics` contains rows only when the caller used name/file selection; it is excluded from comparison, representation, and `to_mapping()`. `succeeded` is true for `passed` and dry-run `planned` statuses. `from_mapping(payload)` reconstructs the count-bearing result but not diagnostic rows.
+One Test or Assumption outcome. `result` carries Test discrepancy counts or an Assumption violation count. `diagnostics` contains rows only when the caller used name/file selection; it is excluded from comparison, representation, and `to_mapping()`. `catalogue` labels the node's catalogue in a run over several. `succeeded` is true for `passed` and dry-run `planned` statuses. `from_mapping(payload)` reconstructs the count-bearing result but not diagnostic rows.
 
 ### `ValidationRunReport`
 

@@ -61,7 +61,7 @@ Weaver keeps the two in step through three properties:
 
 - **The same basis.** Both are UTC, and Weaver writes both as part of the Load itself, so you do not have to maintain a column to keep them aligned.
 - **Producers load before consumers.** In a run that selects both, dependency order finishes the upstream Table or Folder before your consumer starts, so everything the upstream wrote has an audit datetime earlier than the consumer's new bookmark.
-- **The bookmark leads, and only a clean Load moves it.** Weaver sets it to the instant before the Load began, so a change that lands during the Load is later than the bookmark and the next Load reads it. A failed, rejected or blocked Load leaves the bookmark where it was, so your consumer asks again for the same window.
+- **The bookmark leads, and only a clean Load moves it.** Weaver sets it to the instant before the Load began, so a change that lands during the Load is later than the bookmark and the next Load reads it. A failed, rejected or pruned Load leaves the bookmark where it was, so your consumer asks again for the same window.
 
 When the source is not a Weaver-managed Table or Folder, such as an external database, a CDC feed or an API, you or the source's owner have to supply the audit datetime, under the conditions in [tracking the incoming data](#tracking-the-incoming-data). Weaver still supplies the bookmark.
 

@@ -61,7 +61,7 @@ Health separates three questions:
 
 | Section | What to look for | Usual next action |
 | --- | --- | --- |
-| Load | Installed Tables/Folders or registered model refreshes that are pending, stale, rejected, failed or blocked | Correct the condition, then Load the intended work |
+| Load | Installed Tables/Folders or registered model refreshes that are pending, stale, rejected, failed or pruned | Correct the condition, then Load the intended work |
 | Tests | Installed Tests and Assumptions that have not passed against their current inputs | Correct data or validation, then Test again |
 | Build | Installed claims that are inconsistent or absent in the inspected physical form | Inspect bindings and installation, then reconcile with Build |
 

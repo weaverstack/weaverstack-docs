@@ -90,7 +90,7 @@ On a keyed Table declared `Track changes: true`, Load keeps replaced and removed
 
 Build creates a Table with its declared primary key and `Cluster by` columns and publishes them to `_.KeyDictionary`. After that, each Load reconciles the physical Table against `_.KeyDictionary` before writing:
 
-- **Warehouse:** every generated load procedure calls `_.[Reconcile keys]` first (reading `_.KeyDictionary` through the item's `_.KeyDictionary` view). If the primary key constraint differs, it is recreated in one transaction. If `Cluster by` differs, one transaction recreates the Table with the new clustering while keeping its rows, identity values, dependent views and primary key. A primary-key repair failure fails the load before any rows are written; a clustering repair failure leaves the Table as it was and lets the load continue. A Table with `Has load procedure: false` can be reconciled manually with `exec [_].[Reconcile keys] @object_name = 'Schema.Object'`.
+- **Warehouse:** every generated load procedure calls `_.[Reconcile keys]` first (reading `_.KeyDictionary` through the item's `_.KeyDictionary` view). If the primary key constraint differs, it is recreated in one transaction. If `Cluster by` differs, one transaction recreates the Table with the new clustering while keeping its rows, identity values, dependent views and primary key. A primary-key repair failure fails the load before any rows are written; a clustering repair failure leaves the Table as it was and lets the load continue. A load procedure installed by an earlier Weaver version is refused until its item is built again. A Table with `Has load procedure: false` can be reconciled manually with `exec [_].[Reconcile keys] @object_name = 'Schema.Object'`.
 - **Lakehouse:** before loading, Weaver compares the Table's clustering with `_.KeyDictionary` and alters and optimises the Table once when they differ. A Lakehouse primary key is not a physical constraint.
 
 An object with no `Primary key` or `Cluster by` row in `_.KeyDictionary` is left unchanged in that respect (removing the `Cluster by` header leaves existing clustering alone; an empty `Cluster by:` removes it). Any repair made or clustering repair error is reported on `LoadResult` (`repaired`, `repair_error`) and in the run report.
@@ -140,13 +140,13 @@ Fault tolerance does not turn a failed node or run into success. Tests and Assum
 
 ## Outcomes
 
-Executed nodes use `succeeded`, `succeeded_with_rejects`, `failed`, `pruned`, `skipped` and `pending`:
+Executed nodes use `succeeded`, `succeeded_with_rejects`, `failed`, `invalid` (a node that could not be resolved), `pruned`, `skipped` and `pending`:
 
 - `pruned` means a failure upstream kept the node out of the run, and nothing was recorded for it;
 - `pending` means a stopped run did not start otherwise-ready work; and
 - `skipped` records policy or host behaviour such as a static skip.
 
-When a run without `--fault-tolerant` fails, Weaver records the run and then raises `LoadError` carrying the complete report.
+When a load fails in a run without `--fault-tolerant`, Weaver records the run and then raises `LoadError` carrying the complete report.
 
 The execution report is `succeeded`, `succeeded_with_rejects`, `partially_succeeded` or `failed`. A pruned node counts as not completed. An empty execution succeeds. The CLI exits `0` only for the two successful statuses; failed, partial and invalid dry-run reports exit `1`. Its summary counts pruned nodes as `pruned beneath a failure`. Pre-plan catalogue, selection or capability errors have no run report. For an intolerant execution failure, the CLI renders the carried partial report before the error.
 

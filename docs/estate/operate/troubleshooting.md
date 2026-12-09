@@ -77,7 +77,7 @@ Rebuilt Tables, Folders and validations start Pending until their next Load or T
 
 Check which section caused Red:
 
-- **Load**: correct the failed or blocked work, then rerun the intended Load boundary. A load beneath a failure is Amber until the failed load succeeds and it runs again.
+- **Load**: correct the failed work, then rerun the intended Load boundary. A load beneath a failure is Amber until the failed load succeeds and it runs again.
 - **Tests**: correct the data or validation expectation, then rerun Test.
 - **Build**: reconcile the source and physical installation with Build; missing or contradictory catalogue state is not repaired by Load or Test.
 

@@ -248,7 +248,7 @@ weaver fabric notebook run ParcelRefresh \
 
 Weaver resolves the Notebook, default Lakehouse and Environment, submits the Spark job, and polls until Fabric reports completion, printing the final status, job URL and any notebook exit value.
 
-`--timeout` only limits how long the CLI waits; it does not cancel the remote Fabric job. If waiting times out, inspect the job at the printed URL before starting another run.
+`--timeout` only limits how long the CLI waits; it does not cancel the remote Fabric job. If waiting times out, check the job in the Fabric monitoring hub before starting another run.
 
 If the notebook fails or is cancelled in Fabric, the command exits non-zero and prints Fabric's error reason when available.
 

@@ -72,6 +72,7 @@ Public methods:
 ```python
 path() -> Path
 spark_path() -> str
+current_files(*patterns: str) -> list[Path]
 files_since(bookmark: datetime) -> dict[Path, datetime]
 latest_files() -> dict[Path, datetime]
 deleted_since(bookmark: datetime) -> dict[Path, datetime]
@@ -79,7 +80,7 @@ staging_folder() -> StagingFolder
 load(fault_tolerant: bool = False, reload: bool = False) -> LoadResult
 ```
 
-`path()` is the mounted Python path; `spark_path()` is its `abfss://` address. `files_since()` and `deleted_since()` use a timezone-aware bookmark and apply a strict “after” boundary. `latest_files()` returns current files from the newest change that left files in place.
+`path()` is the mounted Python path; `spark_path()` is its `abfss://` address. `current_files()` returns the files OneLake lists now, narrowed to any patterns given. `files_since()` and `deleted_since()` use a timezone-aware bookmark and apply a strict “after” boundary. `latest_files()` returns current files from the newest change that left files in place.
 
 A standalone `read()` gets a temporary staging directory. A recorded load gets the fixed sibling staging directory for that invocation. Returning a different staging value fails the load. `reload=True` is not supported for folders.
 

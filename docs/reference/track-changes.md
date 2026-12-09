@@ -146,7 +146,7 @@ When a tracked source Table is reloaded or rebuilt, its ended rows are gone, so 
 
 ## Changing these settings on an existing Table
 
-`Comparison columns`, `Comparison exclusions` and `Track changes` are all part of a Table's definition: on an ordinary Table without rebuild protection, changing any of them rebuilds the Table empty and reloads it.
+`Comparison columns`, `Comparison exclusions` and `Track changes` are all part of a Table's definition: on an ordinary Table without rebuild protection, changing any of them rebuilds the Table empty, and the next Load refills it.
 
 On a Table whose data Build keeps (`Prohibit rebuild: true` or `--no-rebuild`):
 

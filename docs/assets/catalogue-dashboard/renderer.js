@@ -2294,13 +2294,17 @@ function metadata(m) {
 if (m.meta) return m.meta;
 var t = function (name) { return m.tables[name] || []; };
 function keep(r) { return !isInternal(m, r.item, r.schema); }
-var md = { tables: new Map(), folders: new Map(), schemas: [], columns: new Map(), keys: new Map(), validations: new Map(),
+var md = { tables: new Map(), folders: new Map(), schemas: [], columns: new Map(), keys: new Map(), clustering: new Map(), validations: new Map(),
 foreignKeys: [], references: new Map(), referencedBy: new Map(), models: new Map(), hasMetadata: !!m.tables.tables, hasSemantic: !!m.tables.models };
 t("tables").filter(keep).forEach(function (r) { md.tables.set(identityKey(r.item, r.schema, r.object), r); });
 t("folders").filter(keep).forEach(function (r) { md.folders.set(identityKey(r.item, r.schema, r.object), r); });
 md.schemas = t("schemas").filter(keep);
 t("columns").filter(keep).forEach(function (r) { addTo(md.columns, identityKey(r.item, r.schema, r.object), r); });
-t("keys").filter(keep).forEach(function (r) { addTo(md.keys, identityKey(r.item, r.schema, r.object), r); });
+t("keys").filter(keep).forEach(function (r) {
+var id = identityKey(r.item, r.schema, r.object);
+if (r.type === "Cluster by") { if (r.columns) md.clustering.set(id, r.columns); }
+else addTo(md.keys, id, r);
+});
 t("validations").filter(keep).forEach(function (r) { md.validations.set(identityKey(r.item, r.schema, r.object), r); });
 t("foreignkeys").filter(keep).forEach(function (r) {
 var fk = { from: identityKey(r.item, r.schema, r.object), to: identityKey(r.primaryitem, r.primaryschema, r.primaryobject),
@@ -2569,6 +2573,7 @@ var declared = md.tables.get(n.id) || md.folders.get(n.id), validation = md.vali
 if (declared) {
 var facts2 = el("dl", { "class": "wd-facts" });
 [["Primary key", declared.primarykey], ["Not null", declared.notnull], ["Identity column", declared.identity], ["File key", declared.filekey],
+["Cluster by", md.clustering.get(n.id)],
 ["Incremental", declared.incremental ? "Yes" : null], ["Prohibit rebuild", declared.prohibitrebuild ? "Yes" : null]].forEach(function (f) {
 if (f[1]) { facts2.appendChild(el("dt", { text: f[0] })); facts2.appendChild(el("dd", { "class": "wd-mono", text: f[1] })); }
 });
@@ -3338,7 +3343,7 @@ var pick = pageItems(m, "gantt", ITEM_TYPES, true);
 var s = pageState("gantt"), all = logRows(m).filter(function (r) { return pick.all || r.envelope || !r.item || pick.set.has(r.item); }), flows = m.workflows || [];
 var included = new Map((m.tables.logflows || []).map(function (r) { return [r.workflow, { records: num(r.records), included: num(r.included) }]; }));
 if (!flows.length) { body.appendChild(empty("No workflow has processed a record in the last 7 days. Run weaver load to see its timeline.")); return; }
-s.workflow = followLatest(flows.map(function (w) { return w.id; }), s.workflow, s.follow);
+followRun(s, "workflow", flows.map(function (w) { return w.id; }));
 s.scope = s.scope || "objects";
 var side = el("aside", { "class": "wd-drawer", hidden: "hidden" });
 function openNode(key) {
@@ -3423,13 +3428,29 @@ function followLatest(ids, chosen, follow) {
 if (!ids.length) return null;
 return follow === false && ids.indexOf(chosen) >= 0 ? chosen : ids[0];
 }
+/* Sets `s[key]` to the run a page shows. A chosen run no longer offered gives
+way to the latest, which is then followed rather than pinned. */
+function followRun(s, key, ids) {
+if (ids.indexOf(s[key]) < 0) s.follow = true;
+s[key] = followLatest(ids, s[key], s.follow);
+return s[key];
+}
 /* The Workflow selector the Gantt and Performance share. Runs are newest
 first; choosing the first follows whatever run is latest. */
 function workflowSelect(runs, chosen, onPick) {
-return el("select", { "class": "wd-select", "aria-label": "Workflow", onchange: function () { onPick(this.value, this.selectedIndex === 0); } }, runs.map(function (w, i) {
+return el("select", { "class": "wd-select", "aria-label": "Workflow", onchange: function () { onPick(this.value, this.selectedIndex === 0); } }, workflowOptions(runs, chosen));
+}
+/* Replaces a Workflow selector's runs in place, so it keeps keyboard focus. */
+function refillWorkflowSelect(select, runs, chosen) {
+select.textContent = "";
+workflowOptions(runs, chosen).forEach(function (o) { select.appendChild(o); });
+if (chosen !== null && chosen !== undefined) select.value = chosen;
+}
+function workflowOptions(runs, chosen) {
+return runs.map(function (w, i) {
 return el("option", { value: w.id, selected: w.id === chosen ? "selected" : null,
 text: (i === 0 ? "Latest · " : "") + stamp(w.started).slice(0, 16) + " · " + duration(w.elapsed) + " · " + fmt(w.records) + " records" + (w.failed ? " · " + w.failed + " failed" : "") + " · " + w.id.slice(0, 8) });
-}));
+});
 }
 function ganttChart(rows, sum, s, m, select) {
 var wrap = el("div", { "class": "wd-gantt", style: "height:" + (GANTT.AXIS + rows.length * GANTT.ROW + 8) + "px" });
@@ -3957,7 +3978,12 @@ if (!s.card) { side.textContent = ""; return; }
 drawPerformanceCard(side, performanceCard(m, s.card, s.window), function () { pick(null); });
 }
 function pick(choice) { s.card = choice; card(); saveState(); }
-var host = el("div", { "class": "wd-overview-main" }), runPick = el("span");
+var ids = [];
+/* Choosing the latest run follows whichever run is latest from then on. */
+function choose(id) { s.run = id; s.follow = id === ids[0]; render(); saveState(); }
+/* One selector, refilled on each draw, so arrow keys keep stepping through runs. */
+var runSelect = el("select", { "class": "wd-select", "aria-label": "Workflow", onchange: function () { choose(this.value); } });
+var host = el("div", { "class": "wd-overview-main" }), runPick = el("span", { "class": "wd-run-pick", hidden: "hidden" }, [runSelect]);
 var deadlines = [el("option", { value: "", selected: s.deadline === "" ? "selected" : null, text: "No deadline" })];
 for (var h = 0; h < 24; h++) deadlines.push(el("option", { value: String(h), selected: s.deadline === String(h) ? "selected" : null, text: (h < 10 ? "0" : "") + h + ":00 " + zone }));
 body.appendChild(el("div", { "class": "wd-toolbar" }, [
@@ -3981,14 +4007,12 @@ keyed = false;
 host.textContent = "";
 var from = m.at - WINDOW_DAYS[s.window] * DAY;
 var views = runsOf(m).filter(function (r) { return r.completed >= from && (shown.all || Array.from(r.items).some(chosenItem)); }).map(function (r) { return runView(r, s.task); }).filter(Boolean);
-var ids = views.map(function (v) { return v.run.id; });
-s.run = followLatest(ids, s.run, s.follow);
-/* Choosing the latest run follows whichever run is latest from then on. */
-function choose(id) { s.run = id; s.follow = id === ids[0]; render(); saveState(); }
-runPick.textContent = "";
-if (views.length) runPick.appendChild(workflowSelect(views.map(function (v) {
+ids = views.map(function (v) { return v.run.id; });
+followRun(s, "run", ids);
+runPick.hidden = !views.length;
+refillWorkflowSelect(runSelect, views.map(function (v) {
 return { id: v.run.id, started: v.started, elapsed: v.elapsed, records: v.run.records, failed: v.run.failed };
-}), s.run, choose));
+}), s.run);
 var elapsed = views.map(function (v) { return v.elapsed; }), latest = views[0] || null;
 var longest = views.reduce(function (a, v) { return !a || v.elapsed > a.elapsed ? v : a; }, null);
 var typical = median(elapsed), failedRuns = views.filter(function (v) { return v.run.failed > 0; }).length;
@@ -4396,7 +4420,7 @@ var api = {
 parsePayload: parsePayload, buildModel: buildModel, assessHealth: assessHealth, readiness: readiness,
 layoutEstate: layoutEstate, WINDOW_GEOMETRY: WINDOW_GEOMETRY, subModel: subModel, focusWindow: focusWindow, searchNodes: searchNodes, nodeMatches: nodeMatches, dictionaryEntries: dictionaryEntries,
 searchEntries: searchEntries, metadata: metadata, modelTables: modelTables, busMatrix: busMatrix, erGraph: erGraph,
-erWindow: erWindow, erLayout: erLayout, ER: ER, ganttSummary: ganttSummary, clockTicks: clockTicks, clockLabel: clockLabel, canvasRatio: canvasRatio, duration: duration, stamp: stamp, wallOf: wallOf, instantOf: instantOf, zoneLabel: zoneLabel, logRows: logRows, perfRows: perfRows, performanceCard: performanceCard, largestRows: largestRows, runStatRows: runStatRows, sortRows: sortRows, taskRank: taskRank, runsOf: runsOf, runObjectRows: runObjectRows, runRecords: runRecords, followLatest: followLatest, lineageText: lineageText, runView: runView, dayStartHour: dayStartHour, testRows: testRows, recordKind: recordKind, tone: tone, BUDGET: BUDGET,
+erWindow: erWindow, erLayout: erLayout, ER: ER, ganttSummary: ganttSummary, clockTicks: clockTicks, clockLabel: clockLabel, canvasRatio: canvasRatio, duration: duration, stamp: stamp, wallOf: wallOf, instantOf: instantOf, zoneLabel: zoneLabel, logRows: logRows, perfRows: perfRows, performanceCard: performanceCard, largestRows: largestRows, runStatRows: runStatRows, sortRows: sortRows, taskRank: taskRank, runsOf: runsOf, runObjectRows: runObjectRows, runRecords: runRecords, followLatest: followLatest, followRun: followRun, lineageText: lineageText, runView: runView, dayStartHour: dayStartHour, testRows: testRows, recordKind: recordKind, tone: tone, BUDGET: BUDGET,
 estateTopology: estateTopology, loopsOf: loopsOf, topologyColumns: topologyColumns,
 joinCatalogues: joinCatalogues, components: components, keysOf: keysOf, scopeSelection: scopeSelection, eligibleItems: eligibleItems, chosenItems: chosenItems, stableItem: stableItem, shownItem: shownItem, storeKey: storeKey,
 FIELD: FIELD, ROW: ROW, TABLE: TABLE, LESS: LESS, OWNER: OWNER
