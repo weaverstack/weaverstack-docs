@@ -18,7 +18,7 @@ Installed planning reads the catalogue before acquiring target execution capabil
 
 Warehouse validation executes over TDS and does not require a Fabric Environment. A non-dry-run Lakehouse validation started from a desktop requires a configured Fabric Environment with Weaver installed; this check occurs after validations are selected and before dispatch, so a run that selects no Lakehouse validation needs no Environment. Inside a Fabric session, Test uses that session. Dry runs require no Environment.
 
-From a desktop, a run that selects Lakehouse validations does not hold its Warehouse and DAX validations back while Spark starts. Test starts the Spark session in the background, runs and records the Warehouse and DAX validations itself meanwhile, then sends only the Lakehouse validations, and any DAX Test whose Expected source is a Lakehouse, to Fabric. Both parts share one workflow and one report, listed in run order. Installed, multi-catalogue and source/file runs all divide this way.
+From a desktop, selecting Lakehouse validations does not hold back Warehouse and DAX validations while Spark starts. Test starts the Spark session in the background, runs and records the Warehouse and DAX validations locally while Spark comes up, then sends only the Lakehouse validations (and any DAX Test whose Expected source is a Lakehouse) to Fabric. Both parts share one workflow and one report, listed in run order. Installed, multi-catalogue and source/file runs all split this way.
 
 A source/file run parses the project/selected files before dispatch. Warehouse SQL runs as a generated batch without leaving a procedure behind; Lakehouse source mode also supports Python validation classes. Semantic DAX Assumptions query the model; DAX Tests also read their supported Expected Lakehouse/Warehouse. Those sources and permissions remain required in file mode. See [DAX validations](../power-bi/validations.md).
 
@@ -30,7 +30,7 @@ A Test compares expected and actual relations:
 - `unexpected_count` is rows present on the actual side and absent or different on the expected side; and
 - the Test passes only when both counts are zero.
 
-An optional primary key correlates diagnostic rows between the two sides and does not change the pass rule. Each side must hold the key non-null, non-blank and unique; otherwise the Test errors instead of reporting a result.
+An optional primary key correlates diagnostic rows between the two sides and does not change the pass rule. Key values on each side must be non-null, non-blank and unique; otherwise the Test errors instead of reporting a result.
 
 An Assumption returns rows that violate one condition. It passes when `violation_count` is zero and fails when it is non-zero. It has no expected/actual pair and cannot declare a primary key.
 

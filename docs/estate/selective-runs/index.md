@@ -578,7 +578,7 @@ This selects `Events`, `Daily` and `Summary` in Operations, then `DashboardInput
 
 ## 7. Match several names and diagnose a refusal
 
-Repeat `--name` to select the union of matching seeds. Every pattern must match at least one loadable object inside the requested scope. In the two commands below, the first selects `Events` and `Depot` plus their downstream `Daily` and `Summary`; the second fails with an error that lists the installed names, or in a larger estate the closest ones and how many there are, instead of succeeding silently:
+Repeat `--name` to select the union of matching seeds. Every pattern must match at least one loadable object inside the requested scope. In the two commands below, the first selects `Events` and `Depot` plus their downstream `Daily` and `Summary`; the second fails instead of succeeding silently, listing the installed names (or, in a larger estate, the closest matches and total count):
 
 ```bash
 weaver load Warehouse/Operations --name Parcel.Events --name Reference.Depot --descendants --dry-run --workspace-config workspace-development.yml
@@ -622,7 +622,7 @@ weaver load Lakehouse/Landing --name Tables/Parcel.Event --descendants --dry-run
 - **Item-wide Load** runs the whole installed dependency graph for the named items.
 - **`--stale`** selects objects whose Load health is not Green without refreshing Green upstreams. `--as-of` sets its freshness cutoff (and requires `--stale`).
 - **`--reload`** **empties each reached selected Table and resets its bookmark before loading it**. Adding `--ancestors` or `--descendants` widens that destructive scope, so preview first; failed reloads do not restore previous rows. Folders cannot be reloaded, and `--reload` cannot be combined with `--stale`.
-- **`--fault-tolerant`** keeps the run going after a failure, within each object's declared `Fault tolerance`: `continue` runs readers on the last published state, `block` prunes the chain beneath the failure, and `stop` starts nothing more. A load whose rejects are at or under its `Reject percentage threshold` (default 5%) publishes its accepted rows; above it, the load is refused and its target is left unchanged. It does not change item scope. See [Load behaviour](../../reference/operation-behaviour/load.md) before using partial output.
+- **`--fault-tolerant`** keeps the run going after a failure, within each object's declared `Fault tolerance`: `continue` runs readers on the last published state, `block` prunes the chain beneath the failure, and `stop` starts no further work. A load whose rejects are at or under its `Reject percentage threshold` (default 5%) publishes its accepted rows; above it, the load is refused and its target is left unchanged. `--fault-tolerant` does not change item scope. See [Load behaviour](../../reference/operation-behaviour/load.md) before using partial output.
 
 `--ancestors` and `--descendants` apply to Load only (not Build or Test). Catalogue-free semantic-model refreshes do not support `--name`, `--stale`, `--reload` or graph expansion — name the model directly instead.
 

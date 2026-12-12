@@ -40,7 +40,7 @@ weaver fabric environment publish [-h] [--path DIRECTORY] [--dev] [--json] [--no
 
 ## Responsibility and selection
 
-`fabric environment publish` supplies Weaver to a Fabric Environment. Name the Environment with one of these, or omit both to publish the Environment that workspace configuration names in `environment:`:
+`fabric environment publish` supplies Weaver to a Fabric Environment. Name the Environment with one of these, or omit both to publish the Environment that workspace configuration names in `environment`:
 
 - `ENVIRONMENT` names an existing Environment. An unqualified name needs `--workspace` or workspace configuration; `Workspace/Environment` supplies its owner.
 - `--path DIRECTORY` names a local `<Name>.Environment` directory. The directory name selects the Environment, and `--workspace` or workspace configuration selects its workspace.

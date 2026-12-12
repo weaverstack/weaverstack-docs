@@ -64,7 +64,7 @@ Build health checks installed-state consistency, not unbuilt project source. Red
 - a validation declaration without its installed executable/semantic validation definition;
 - an unresolved installed dependency;
 - more than one logical installation claiming one physical address;
-- an installation whose recorded Fabric item no longer verifies (`installation_inconsistent`); and
+- an installation whose recorded Fabric item can no longer be verified (`installation_inconsistent`); and
 - when inventory is enabled, a certified object absent from its expected local or borrowed physical form.
 
 Objects that read one another form a dependency cycle. Each cycle with a selected member is a Green `dependency_cycle` finding naming its members; it does not change the section's colour. Build has no Amber classification: the contradictions above are Red.

@@ -229,7 +229,7 @@ UnbindPlan(
 )
 ```
 
-`installed` lists logical claims by physical target; `present` identifies targets that still exist. `runtime_rows` counts the catalogue rows Unbind removes, by table; `history_rows` counts the Log and LoadStatistic rows it keeps, and is not in `to_mapping()`. `still_in_fabric` returns their typed names. `describe()` shows the plan shown before confirmation; `to_mapping()` returns workspace, catalogue, target entries with `target`, `items` and `in_fabric`, `prune_log` and `runtime_rows`.
+`installed` lists logical claims by physical target; `present` identifies targets that still exist. `runtime_rows` counts the catalogue rows Unbind removes, by table; `history_rows` counts the Log and LoadStatistic rows it keeps, and is not in `to_mapping()`. `still_in_fabric` returns their typed names. `describe()` shows the plan shown before confirmation; `to_mapping()` returns `workspace`, `catalogue`, `prune_log`, `runtime_rows`, and target entries with `target`, `items` and `in_fabric`.
 
 ### `UnbindResult`
 
@@ -456,7 +456,7 @@ HealthReport(
 )
 ```
 
-Returned by `health()` for one catalogue. `sections` is `(load, tests, build)`. `status` is their worst severity, `findings` flattens their findings, and `is_healthy` is true only when status is `green`. `slowest(limit=5)` returns timed activity by descending duration; `moved(limit=5)` returns activity by descending inserted, updated, and deleted rows. Both use object ID as the tie-breaker. Given several, `health()` returns a joined report, not exported from `weaver`, whose `catalogues` hold each catalogue's `HealthReport` (or its error) in the order given, and whose `to_mapping()` has `format_version` 1.
+Returned by `health()` for one catalogue. `sections` is `(load, tests, build)`. `status` is their worst severity, `findings` flattens their findings, and `is_healthy` is true only when status is `green`. `slowest(limit=5)` returns timed activity by descending duration; `moved(limit=5)` returns activity by descending inserted, updated, and deleted rows. Both use object ID as the tie-breaker. Given several catalogues, `health()` returns a joined report object (its type is not exported from `weaver`) whose `catalogues` list holds each catalogue's `HealthReport` (or error) in the order given, and whose `to_mapping()` uses `format_version` 1.
 
 `current_load` summarises the workflow IDs, time range, and status counts behind the estate's current load state. `to_mapping()` emits the health format version, sections, this current-load summary, and load activity.
 

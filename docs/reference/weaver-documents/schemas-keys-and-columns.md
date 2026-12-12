@@ -32,7 +32,7 @@ In a Fabric Warehouse, Build creates the primary key as an unenforced primary-ke
 
 ## `Cluster by` sets physical clustering
 
-`Cluster by` declares up to four columns to cluster a Lakehouse or Warehouse Table by, including Weaver's row-audit columns. It changes no rows or query results and is excluded from declaration signatures: changing only `Cluster by` updates `_.KeyDictionary` at Build without rebuilding the Table or impacting its readers, and the Table's next Load applies or removes clustering. On a Warehouse that copies the Table and swaps it in, so its Delta history starts again. See [Table](table.md) and [Load behaviour](../operation-behaviour/load.md#key-and-clustering-reconciliation).
+`Cluster by` declares up to four columns to cluster a Lakehouse or Warehouse Table by, including Weaver's row-audit columns. It changes no rows or query results and is excluded from declaration signatures: changing only `Cluster by` updates `_.KeyDictionary` at Build without rebuilding the Table or impacting its readers, and the Table's next Load applies or removes clustering. On a Warehouse, that copies the Table and swaps it in, so its Delta history starts again. See [Table](table.md) and [Load behaviour](../operation-behaviour/load.md#key-and-clustering-reconciliation).
 
 ## Unique keys and foreign keys add logical rules
 

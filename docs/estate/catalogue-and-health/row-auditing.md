@@ -46,7 +46,7 @@ File-mode validation (`--file` or catalogue-free runs) does not update `_.TestSt
 
 `_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A pending node can therefore have a Log row but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
 
-Both tables are history that Weaver never prunes on its own. `weaver unbind --prune-log` removes an unbound item's rows; for any other retention, read from them and archive the rows elsewhere.
+Weaver never prunes either table automatically. `weaver unbind --prune-log` removes an unbound item's rows; for any other retention, read from them and archive the rows elsewhere.
 
 ## Correlate a run by workflow and object
 

@@ -95,7 +95,7 @@ If the project has a [shared policy](shared-policy.md), it applies here too: Par
 
 ## 3. Generate a table from a managed source { #3-generate-from-a-managed-source-only-when-needed }
 
-A table without its own partition can take its columns and partition from a managed Lakehouse or Warehouse source. This needs the source Lakehouse or Warehouse built, and loaded if you want data. Without a catalogue, the source item must also be a configured target. You also need the permissions and connections the model's storage mode requires.
+A table without its own partition can take its columns and partition from a managed Lakehouse or Warehouse source. The source Lakehouse or Warehouse must already be built (and loaded if you want data), and you need the permissions and connections the model's storage mode requires. Without a catalogue, the source item must also be a configured target.
 
 This example uses the Warehouse source from [Managed sources](managed-sources.md) (complete that page first if you are starting here) and defines a separate model so `ParcelSummary` stays untouched. Create `PowerBI/Parcel/ParcelSourceSummary.tmdl`:
 
