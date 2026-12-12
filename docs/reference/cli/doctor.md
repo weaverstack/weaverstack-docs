@@ -31,7 +31,7 @@ weaver doctor [-h] [--json] --workspace WORKSPACE [--semantic-model NAME] [--non
 
 Probe authentication and Microsoft Fabric connectivity for the workspace named by `--workspace`. Doctor does not read project or workspace configuration.
 
-The probe checks authentication and Fabric REST access. When the workspace contains applicable items, it also checks OneLake through a Lakehouse, TDS through a Warehouse, and Livy through a Lakehouse. An absent item is reported as not tested rather than as a failed endpoint.
+The probe checks authentication and Fabric REST access. When the workspace contains applicable items, it also checks OneLake through a Lakehouse, TDS through a Warehouse, and Livy through a Lakehouse. An absent item is reported as not tested rather than as a failed endpoint. With `--semantic-model NAME`, Doctor checks only Power BI authentication, that model's definition and DAX access, and starts no Spark session.
 
 ## Execution
 
@@ -43,7 +43,7 @@ Interactive credential selection may fall back from Azure CLI credentials to bro
 
 ## Output and exit behaviour
 
-Human output lists each check with `OK`, `NOT TESTED`, `FAILED`, or `ERROR`, plus available details. Authentication output includes only recognised identity fields.
+Human output lists each check with `OK`, `NOT TESTED`, `MISSING`, `FAILED` or `ERROR`, plus available details. Authentication output includes only recognised identity fields.
 
 `--json` emits the current complete doctor report as one JSON document. Its fields are not presented here as a compatibility contract.
 

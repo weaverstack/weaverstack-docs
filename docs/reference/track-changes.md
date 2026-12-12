@@ -13,6 +13,8 @@ Every keyed Table in Weaver detects whether a row actually changed before writin
 - **`Comparison columns`** and **`Comparison exclusions`** control *which columns decide whether a matched row changed*.
 - **`Track changes: true`** controls *whether replaced and removed rows are kept* beside current rows instead of overwritten or deleted in place.
 
+An excerpt of a Table header using two of them:
+
 ```yaml
 Table ID: Parcel.LiveStatus
 Primary key: Parcel ID

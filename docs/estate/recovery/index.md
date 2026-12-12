@@ -375,7 +375,7 @@ See [Wipe operation behaviour](../../reference/operation-behaviour/wipe.md) for 
 
 ## Remove a claim without emptying the item
 
-`weaver unbind` removes the catalogue's ownership records for the named physical items without deleting the items or their data. See the [Unbind reference](../../reference/operation-behaviour/unbind.md) for scope and confirmation details.
+`weaver unbind` removes the catalogue's claims for the named physical items, together with their current load and test state, without changing anything in Fabric. Add `--prune-log` to remove their load and test history as well. See the [Unbind reference](../../reference/operation-behaviour/unbind.md) for scope and confirmation details.
 
 ## Verify the result
 

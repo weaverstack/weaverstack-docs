@@ -372,6 +372,6 @@ A hard source deletion leaves no row for either SELECT. To propagate it, retain 
 
 ## Keep Build separate from a data-only run
 
-When only source rows change, you just run Load. When you edit a Weaver SQL file, run Check and Build to install the change; Build resets the bookmark for each rebuilt Table so the next Load reads all available history.
+When only source rows change, you just run Load. When you edit a Weaver SQL file, run Check and Build to install the change; Build resets the bookmark for each rebuilt Table so the next Load reads all available history. A Table kept with `Prohibit rebuild` or `--no-rebuild` keeps its rows and bookmark while its new definition applies, so its next Load continues from the same boundary.
 
 See [Incremental loading](../reference/incremental-loading.md#return-contract) for result forms and change-tracking patterns, [Load behaviour](../reference/operation-behaviour/load.md) for bookmark, reload and failure rules, and [Protecting data](../lakehouse/protecting-data.md) for deciding which data should stay outside a managed target.

@@ -27,7 +27,7 @@ A View cannot declare `Schema`, `Not null`, `Identity`, `Cluster by`, `Compariso
 
 Because the result shape is always inferred, Build checks every local column named by `Column notes`, `Primary key`, `Unique keys` and `Foreign keys` against the query result with exact case. Foreign-key parent columns describe the parent and are not checked against the View shape.
 
-`Static` is accepted as shared metadata and defaults to `false`, though a View has no Load step for it to control. `Prohibit rebuild: true` does apply: Build keeps an existing protected View instead of replacing it.
+`Static` is accepted as shared metadata and defaults to `false`, though a View has no Load step for it to control. `Prohibit rebuild` is accepted too, but a View holds no data to keep, so Build replaces a changed or impacted View from its definition.
 
 ## SQL body
 

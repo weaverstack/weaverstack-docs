@@ -78,7 +78,7 @@ In a mirrored development workspace, unchanged borrowed objects stay borrowed. W
 
 ## Override selection for one Build
 
-By default, any definition change rebuilds the object and every installed descendant in the selected items. That is the safest rule, because Weaver never tries to guess whether an edit changed data or only metadata or performance.
+By default, any definition change rebuilds the object and impacts every installed descendant in the selected items: descendants are rebuilt, except that `Prohibit rebuild` Tables and Folders keep their data and are set to load, and Shortcuts are refreshed in place. That is the safest rule, because Weaver never tries to guess whether an edit changed data or only metadata or performance.
 
 When you know a specific change does not need a full reset—or when you intentionally want to reset a protected Table—three directives answer two separate questions for a single Build:
 

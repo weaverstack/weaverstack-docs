@@ -27,6 +27,7 @@ Execution nodes use:
 | `failed` | The primitive or its dispatch failed, or the load refused at a threshold. |
 | `pruned` | A failure upstream kept the node out of the run. It was never dispatched and nothing was recorded for it; a `dependency_pruned` message names the failed node. |
 | `skipped` | Execution policy or supported host behaviour omitted the work; dependency failures use `pruned`, not `skipped`. |
+| `invalid` | The node's primitive or target could not be resolved, so it did not run; its readers are pruned and its catalogue result is `Error`. |
 
 Load dry-run nodes instead use `validated`, `invalid` and `blocked`. `validated` means the target and primitive resolved without execution. `invalid` means the node's own primitive or target could not be resolved. Dry-run `blocked` means an upstream prerequisite did not validate.
 
@@ -76,7 +77,7 @@ Workflow has no nested universal outcome vocabulary. It returns success only whe
 
 Current Load/Test state and operational Log evidence use these catalogue values:
 
-- `Pending` — no outcome since the object was last built;
+- `Pending` — no outcome since the object was last built, or a stopped run did not start it;
 - `Skipped` — work was deliberately omitted;
 - `Succeeded` — work completed acceptably;
 - `Failed` — evaluated work produced an unacceptable result;

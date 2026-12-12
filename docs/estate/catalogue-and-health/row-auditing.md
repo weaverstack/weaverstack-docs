@@ -46,7 +46,7 @@ File-mode validation (`--file` or catalogue-free runs) does not update `_.TestSt
 
 `_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A pending node can therefore have a Log row but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
 
-Both tables are append-only history; Weaver does not prune or compact them automatically. If you want custom retention, read from them and archive the rows elsewhere.
+Both tables are history that Weaver never prunes on its own. `weaver unbind --prune-log` removes an unbound item's rows; for any other retention, read from them and archive the rows elsewhere.
 
 ## Correlate a run by workflow and object
 
@@ -74,7 +74,7 @@ Historical rows in `_.Log` and `_.LoadStatistic` stay intact. An unchanged Lakeh
 
 `--reload` resets the bookmark and Load status of each selected Table it reaches, empties the Table and reloads it from scratch. If the reload fails partway through, the previous bookmark and rows are not restored.
 
-When a kept borrowed Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) is materialised in a Mirror, its contents and bookmark are preserved. Note that `Prohibit rebuild` applies to Build only (unless overridden with `--rebuild`) — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
+When a kept borrowed Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) is materialised by Build in a mirrored estate, Build copies its contents from the source and keeps its bookmark. Note that `Prohibit rebuild` applies to Build only (unless overridden with `--rebuild`) — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
 
 ## Mirror starts destination history at the boundary
 

@@ -42,7 +42,7 @@ Nothing was changed.
 </figure>
 <!-- /cli-capture -->
 
-With `--prune-log`, the history moves under **Drop, data lost**. Unbind removes the items' current runtime state in `_.Bookmark`, `_.LoadStatus` and `_.TestStatus` and keeps their `_.Log` and `_.LoadStatistic` history; `--prune-log` removes that history too. `--json` reports the counts as `runtime_rows` and the choice as `prune_log`. Review it and confirm if correct; decline otherwise. Confirmation is required when any selected target still exists. Removing only claims for absent targets needs no confirmation. `--non-interactive` disables prompts; `--yes` supplies authorisation. A dry run changes nothing.
+With `--prune-log`, the history moves under **Drop, data lost**. Unbind removes the items' current runtime state in `_.Bookmark`, `_.LoadStatus` and `_.TestStatus` and, in a catalogue that has been a mirror, their `_.Mirror` rows. It keeps their `_.Log` and `_.LoadStatistic` history; `--prune-log` removes that history too. `--json` reports the counts as `runtime_rows` and the choice as `prune_log`. Review it and confirm if correct; decline otherwise. Confirmation is required when any selected target still exists. Removing only claims for absent targets needs no confirmation. `--non-interactive` disables prompts; `--yes` supplies authorisation. A dry run changes nothing.
 
 Counting the catalogue's rows before and after the unbind shows what it removed. This query, run with [`weaver execute`](execute.md), counts the tables involved:
 

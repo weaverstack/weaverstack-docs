@@ -78,7 +78,7 @@ weaver initialise \
 
 ## Execution
 
-Initialisation creates missing Fabric items and writes the project files. Existing items, edited source files and physical bindings are preserved. Rerunning with another item extends the configuration; omitting an existing item does not remove it. New file or identity collisions are refused before project writes or item creation. An unchanged selection is idempotent. `--example Parcel` or `--example Sales` adds the named example for the selected items; omitting the option adds no example content. `--publish-environment` publishes the Environment after setup.
+Initialisation creates missing Lakehouses, Warehouses, the catalogue Warehouse and the Environment, and writes the project files. A semantic model or Report is added to the project, and the first Build creates it in Fabric. Existing items, edited source files and physical bindings are preserved. Rerunning with another item extends the configuration; omitting an existing item does not remove it. New file or identity collisions are refused before project writes or item creation. An unchanged selection is idempotent. `--example Parcel` or `--example Sales` adds the named example for the selected items; omitting the option adds no example content. `--publish-environment` publishes the Environment after setup.
 
 `--dry-run` resolves the requested setup and reports planned items and files without creating or writing them. With `--publish-environment` it says the Environment would be published.
 

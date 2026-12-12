@@ -172,7 +172,7 @@ Within a load, rejected rows or files are kept with their reasons until the obje
 
 Each operation has its own failure policy:
 
-- **Build** always stops on failure rather than offering a fault-tolerant flag. Steps that finished before the failure stay applied in Fabric, and the failed generation is not certified.
+- **Build** has no fault-tolerant flag. A failed action blocks the actions that depend on it, independent actions still finish, and nothing from that Build is certified. Completed steps stay applied in Fabric.
 - **Load** supports both fail-fast and `--fault-tolerant` execution across the dependency graph and inside individual loads.
 - **Test** runs every selected validation independently (since one validation does not feed another). A failed validation means the data failed the check; an `invalid` result means the validation itself could not run. Catalogue mode records outcomes in the catalogue; file mode returns them without writing to the catalogue.
 - **Workflow** stops running later commands after an execution failure, even if the failing command itself used `--fault-tolerant`. Test and Health findings are collected across the workflow and cause it to exit non-zero once the sequence finishes, leaving earlier completed steps in place.

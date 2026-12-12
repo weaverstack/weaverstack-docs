@@ -44,6 +44,7 @@ The top-level keys listed below are accepted. Unknown keys are rejected at the t
 | `catalogue` | `Warehouse/Name` | no | unset | Warehouse holding the Weaver catalogue. The kind must be the literal `Warehouse`; a workspace-qualified value is not accepted here. |
 | `environment` | `Environment` or `Workspace/Environment` | no | unset | Published Fabric Environment attached to Spark work. A qualified reference may select an Environment owned by another workspace. This key does not create or publish it. |
 | `mirror` | `Warehouse/Name` or `Workspace/Warehouse/Name` | no | unset | Source catalogue for Mirror and mirrored-state reads. The qualified form names a catalogue in another workspace. |
+| `catalogue_dashboard` | non-empty string | no | unset | Fabric item name `weaver catalogue-dashboard` deploys and exports when `--name` is not given. Fabric-name validation applies. |
 | `execution` | mapping | no | build/run defaults below | Workspace-level resource limits. |
 | `data_sources` | mapping | no | `{}` | Shared M expression name to typed `Warehouse/Name` or `Lakehouse/Name`; explicit Build mappings override the same expression. |
 | `targets` | mapping from logical item to target declaration | no | `{}` | Build and Mirror destination bindings. An operation that needs an absent binding fails when resolving that item. |

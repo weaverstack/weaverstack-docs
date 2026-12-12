@@ -233,7 +233,7 @@ mv ParcelExecutive.tmdl.saved PowerBI/Parcel/ParcelExecutive.tmdl
 weaver check
 ```
 
-The failing overlay names `MissingBase`, so `weaver check` rejects it before Build runs; restoring the file makes the project valid again. Base models must live in the same Power BI group. Weaver merges the raw base models first, applies shared policy and overlays, and runs annotation handlers once on the final model. Cycles and duplicate ancestors are rejected. Composing a variant doesn't deploy its base or copy the base's validations.
+The failing overlay names `MissingBase`, so `weaver check` rejects it before Build runs; restoring the file makes the project valid again. Base models must be defined in the same Power BI project folder, here `PowerBI/Parcel`. Weaver merges the raw base models first, applies shared policy and overlays, and runs annotation handlers once on the final model. Cycles and duplicate ancestors are rejected. Composing a variant doesn't deploy its base or copy the base's validations.
 
 ## Related tasks
 

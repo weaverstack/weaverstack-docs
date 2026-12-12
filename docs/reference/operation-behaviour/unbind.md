@@ -21,6 +21,7 @@ Execution removes selected installation, certification, dictionary, dependency, 
 | `_.Bookmark` | Yes | Yes | `Item type` and `Item name` |
 | `_.LoadStatus` | Yes | Yes | `Item type` and `Item name` |
 | `_.TestStatus` | Yes | Yes | `Item type` and `Item name` |
+| `_.Mirror` | Yes | Yes | `Item type` and `Item name`, where the catalogue has been a mirror |
 | `_.LoadStatistic` | No | Yes | `Item type` and `Item name` |
 | `_.Log` | No | Yes | the physical target's item type and name, from its installation |
 

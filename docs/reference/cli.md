@@ -24,6 +24,7 @@ Run `weaver <command> --help` for the exact options in the installed version. Th
 | [`wipe [TARGET ...]`](cli/wipe.md) | Empty physical source items/reset semantic definitions, with the settled catalogue disposition. |
 | [`unbind TARGET ...`](cli/unbind.md) | Remove catalogue claims without changing physical items. |
 | [`mirror`](cli/mirror.md) | Fork another catalogue's installed estate into the current workspace's catalogue. |
+| [`catalogue-dashboard`](cli/catalogue-dashboard.md) | Deploy or update the Catalogue Dashboard over one or more catalogues, or `export` its pages as static HTML. |
 | [`fabric environment publish`](cli/fabric-environment.md) | Publish Weaver into a Fabric Environment. |
 | [`fabric notebook push`](cli/fabric-notebook.md) | Create or update a Fabric notebook definition. |
 | [`fabric notebook run`](cli/fabric-notebook.md) | Run a deployed Fabric notebook. |
@@ -41,7 +42,7 @@ Lifecycle commands accept the applicable subset of:
 --environment Workspace/Environment
 ```
 
-Explicit command-line values override values from workspace configuration. If no workspace was otherwise supplied, project commands look for `workspace-config.yml` in the current directory. A workspace inherited from `weaver session` takes precedence over that file.
+Explicit command-line values override values from workspace configuration. Without `--workspace-config`, project commands read `workspace-config.yml` in the current directory when no workspace is named, or when `--workspace` names the same workspace as the file; a file naming another workspace is ignored. A workspace inherited from `weaver session` takes precedence over that file.
 
 A typical configuration is:
 

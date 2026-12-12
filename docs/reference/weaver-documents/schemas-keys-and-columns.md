@@ -24,7 +24,7 @@ Inference does not derive Weaver metadata from SQL constraints, indexes, Spark a
 
 ## Primary keys identify rows for Load
 
-A primary key is an ordered, non-empty set of business columns. Its columns are implicitly non-null. An incremental Table requires one because updates and explicit deletes must identify existing rows.
+A primary key is an ordered, non-empty set of business columns. Its columns are implicitly non-null. An incremental Table needs one to update matched rows or apply explicit deletes, because both must identify existing rows; without one, an incremental Table appends what each load stages.
 
 For a keyed Load, the primary key decides whether a staged row is an insert or a match. It is also the required shape of an explicit incremental delete claim. Key order is preserved, so a composite key is not an unordered set.
 
@@ -32,7 +32,7 @@ In a Fabric Warehouse, Build creates the primary key as an unenforced primary-ke
 
 ## `Cluster by` sets physical clustering
 
-`Cluster by` declares up to four columns to cluster a Lakehouse or Warehouse Table by, including Weaver's row-audit columns. It changes no rows or query results and is excluded from declaration signatures: changing only `Cluster by` updates `_.KeyDictionary` at Build without rebuilding the Table or impacting its readers, and the Table's next Load applies or removes clustering. See [Table](table.md) and [Load behaviour](../operation-behaviour/load.md#key-and-clustering-reconciliation).
+`Cluster by` declares up to four columns to cluster a Lakehouse or Warehouse Table by, including Weaver's row-audit columns. It changes no rows or query results and is excluded from declaration signatures: changing only `Cluster by` updates `_.KeyDictionary` at Build without rebuilding the Table or impacting its readers, and the Table's next Load applies or removes clustering. On a Warehouse that copies the Table and swaps it in, so its Delta history starts again. See [Table](table.md) and [Load behaviour](../operation-behaviour/load.md#key-and-clustering-reconciliation).
 
 ## Unique keys and foreign keys add logical rules
 

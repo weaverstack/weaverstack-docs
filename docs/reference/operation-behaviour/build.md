@@ -14,7 +14,7 @@ Lakehouse or Warehouse sources and Power BI definitions require separate Build c
 
 Before installation, Build validates source identities, metadata, dependency cycles, selection and bindings, resolves required targets, reads catalogue and physical state, and plans changes. Desktop preflight uses the Fabric inventory before starting Spark. Source items require a catalogue, and their targets must already exist; ordinary Build can create missing selected Power BI items, whereas Lakehouse and Warehouse targets are never created by Build.
 
-Planning classifies new or changed source, affected selected descendants, protected work and managed declarations removed from source. Producers precede consumers and removal respects dependency order. Cross-item impact reaches a consumer only when both items are selected. Signatures are equality tokens, not a public digest algorithm. Physical presence and form also matter: matching source does not certify a missing object or adopt an uncertified object solely by name.
+Planning classifies new or changed source, affected selected descendants, protected work and managed declarations removed from source. Producers precede consumers and removal respects dependency order. Within one Build, impact reaches a consumer in another item only when both items are selected; a later Build of the consumer's item picks up the producer's rebuild through the Shortcut's recorded build date. Signatures are equality tokens, not a public digest algorithm. Physical presence and form also matter: matching source does not certify a missing object or adopt an uncertified object solely by name.
 
 Build manages reconciliation inside each selected physical source item, including pruning undeclared Tables, Views, Schemas, Lakehouse Folders and Warehouse stored procedures. Deleting a OneLake shortcut or a directory containing shortcuts removes only the shortcuts and leaves the target data intact.
 
@@ -71,6 +71,8 @@ Installation schedules ready actions using success dependencies, settlement orde
 Spark-backed execution also requires a compatible Weaver Build runtime before dispatch. Desktop execution probes the published Environment for exact client version, plan format, Delta writer and executor capabilities; notebook execution checks the active runtime. This requirement applies whether or not authored Python `read()` runs. Warehouse-only and standalone Power BI Builds do not start Spark. See [Session runtime qualification](session-runtime.md#fabric-environment-qualification).
 
 ## State, outcomes and reruns
+
+When a newer Weaver changes the catalogue's dictionary, semantic or lineage tables, the first Build reshapes them in place and keeps every installation's rows. It upgrades older Python signatures without rebuilding, and redeploys generated Warehouse load, key-reconciliation and validation procedures without rebuilding Tables; redeployed validations start Pending.
 
 Before physical replacement, applicable certification and current-state rows are withdrawn or reset. Ordinary replaced loadables reset their bookmark and current Load state; rebuilt validations become Pending. Removed declarations lose current state. Unchanged and unselected source objects keep state; Log and LoadStatistic history remain. Protected mirror materialisation keeps its bookmark as noted above. Resets completed before a later failure are not restored.
 

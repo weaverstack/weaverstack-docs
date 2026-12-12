@@ -30,7 +30,7 @@ A Test compares expected and actual relations:
 - `unexpected_count` is rows present on the actual side and absent or different on the expected side; and
 - the Test passes only when both counts are zero.
 
-An optional primary key correlates diagnostic rows between the two sides; it does not change the pass rule.
+An optional primary key correlates diagnostic rows between the two sides and does not change the pass rule. Each side must hold the key non-null, non-blank and unique; otherwise the Test errors instead of reporting a result.
 
 An Assumption returns rows that violate one condition. It passes when `violation_count` is zero and fails when it is non-zero. It has no expected/actual pair and cannot declare a primary key.
 

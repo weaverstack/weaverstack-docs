@@ -282,7 +282,7 @@ Test summary
 
 `--file` selects file mode even with a catalogue configured. File mode records no Test status or history, which is why its output has no workflow identifier. `--source` alone does not select file mode. [Test CLI](../reference/cli/test.md) covers repeatable file and name selectors. [Test](../reference/weaver-documents/test.md) and [Assumption](../reference/weaver-documents/assumption.md) define the complete SQL forms.
 
-A row only in expected is missing; a row only in actual is unexpected. A changed row produces one of each. The optional `Primary key` correlates the diagnostic rows without changing that comparison. The actual query establishes the dependency on `Parcel.CurrentStatus`.
+A row only in expected is missing; a row only in actual is unexpected. A changed row produces one of each. The optional `Primary key` correlates the diagnostic rows without changing that comparison. Its columns must identify one row on each side: a null, blank or repeated key makes the Test error rather than fail. The actual query establishes the dependency on `Parcel.CurrentStatus`.
 
 </details>
 

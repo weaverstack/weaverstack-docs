@@ -55,7 +55,7 @@ This is a Weaver project for Microsoft Fabric. Weaver documentation: https://doc
 - Run `weaver check --json` after every edit.
 - Preview with `--dry-run` before `build` or `load`, and report the planned changes.
 - When investigating an unexpected result, start with a read-only Execute query against the intended development item. For example: `weaver execute tsql Warehouse/Operations --command "SELECT TOP 10 [Parcel ID], [Status], [Depot] FROM [Parcel].[CurrentStatus] ORDER BY [Parcel ID]" --workspace-config workspace-config.dev.yml --json --non-interactive`. Choose the engine and item for the actual task; do not query production by substituting its physical name.
-- Ask for approval before submitting SQL or Python that mutates data, as well as before `wipe`, `unbind`, `mirror` or confirming a workflow. Show the command's `--dry-run` output with the request. Execute has no read-only or dry-run flag: review the submitted code and use identity permissions to enforce access. Keep only required read access to production sources; never write Weaver-owned catalogue rows.
+- Ask for approval before submitting SQL or Python that mutates data, as well as before `wipe`, `unbind`, `mirror`, confirming a workflow, passing `--yes` to `build --rebuild` or running `load --reload`. Show the command's `--dry-run` output with the request. Execute has no read-only or dry-run flag: review the submitted code and use identity permissions to enforce access. Keep only required read access to production sources; never write Weaver-owned catalogue rows.
 - If Execute reports an unknown outcome or loses its response, stop and inspect the resulting state before any retry. The request may already have run.
 - Finish by checking Health for the intended development scope with `weaver health --json --non-interactive --workspace-config workspace-config.dev.yml`. Report the status, any findings, and whether the full requested scope was assessed. Run the project’s Tests and Assumptions to check the declared data and business rules.
 ```
@@ -156,7 +156,7 @@ When present, `rows` is primitive result evidence. Data loads carry row counts; 
 
 `totals` has `planned`, `executed`, `passed`, `failed`, `invalid`, `missing_count`, `unexpected_count`, and `violation_count`. `nodes[]` has `logical_id`, `kind`, `physical_target`, `primitive_kind`, nullable `dispatch_location`, `status`, `executed`, `messages`, nullable timestamps, and result-specific count/error fields.
 
-A Test result adds `missing_count`, `unexpected_count`, and nullable `error_message`. An Assumption result adds `violation_count` and nullable `error_message`. When name/file filtering requests diagnostics and rows are available, that node also has `diagnostics`; values such as datetimes and bytes are converted to ISO strings and hexadecimal strings by the CLI JSON renderer.
+A Test result adds `missing_count`, `unexpected_count`, `failure_count` and nullable `error_message`. An Assumption result adds `violation_count` and nullable `error_message`. When name/file filtering requests diagnostics and rows are available, that node also has `diagnostics`; values such as datetimes and bytes are converted to ISO strings and hexadecimal strings by the CLI JSON renderer.
 
 #### Health
 
@@ -164,7 +164,7 @@ A Test result adds `missing_count`, `unexpected_count`, and nullable `error_mess
 
 `current_load` is null or has `workflow_ids`, nullable timestamps, and `counts`. `load_activity[]` has object and target identity, workflow and timing fields, row counts, `is_reload`, and `is_static_skip`. Health timestamps are ISO 8601 strings. `format_version: 3` versions this report only; it says nothing about the other command documents.
 
-Given more than one `--catalogue`, Health writes a joined document instead: `format_version` `1`, `generated_at`, `as_of`, `status`, `complete`, `catalogues` and `cycles`. Each `catalogues[]` entry has `label`, `catalogue`, `status`, nullable `error`, and nullable `report`, which is that catalogue's ordinary Health document above. `complete` is false when a catalogue could not be read or assessed. `cycles[]` lists each dependency cycle once, as its member node IDs. The exit code follows the joined `status`.
+Given more than one `--catalogue`, Health writes a joined document instead: `format_version` `1`, `generated_at`, `as_of`, `status`, `complete`, `catalogues` and `cycles`. Each `catalogues[]` entry has `label`, `catalogue`, `status`, nullable `error`, and nullable `report`, which is that catalogue's ordinary Health document above. `complete` is false when a catalogue could not be read or assessed. `cycles[]` lists each dependency cycle that crosses catalogues once, as its members' catalogue-qualified node IDs; a cycle within one catalogue is reported in that catalogue's own report. The exit code follows the joined `status`.
 
 #### Wipe
 

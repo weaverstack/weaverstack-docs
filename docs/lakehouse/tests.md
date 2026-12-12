@@ -28,7 +28,7 @@ from Parcel.CurrentStatus;
 ```
 <!-- /initialise -->
 
-The first query is the expected result from the small carrier export; the second reads the installed Table. It does not repeat CurrentStatus's window calculation. Both return `Parcel ID`, `Status` and `Depot` in the same order. `Primary key` pairs diagnostic rows for a parcel; it does not change the comparison.
+The first query is the expected result from the small carrier export; the second reads the installed Table. It does not repeat CurrentStatus's window calculation. Both return `Parcel ID`, `Status` and `Depot` in the same order. `Primary key` pairs diagnostic rows for a parcel without changing what is compared; both queries must return it, and it must identify one row on each side or the Test errors.
 
 ## Find unknown event statuses
 

@@ -46,6 +46,7 @@ Build reconciles these tables for the logical items it installs.
 | `_.SemanticModelMeasure` | Native measure expressions and formatting. | You need the recorded measure definition. |
 | `_.SemanticModelRelationship` | Native relationship endpoints and behaviour. | You need the recorded relationship metadata. |
 | `_.SemanticModelTest` | DAX validation queries and their supported Expected-source metadata. | You need installed semantic validation work. |
+| `_.LineageNode` / `_.LineageEdge` | Build's per-item projection of the installed dependency graph, keyed so reports can draw lineage without resolving references. | You need lineage for a report or dashboard. |
 
 Models and Reports also have Installation and Registry rows when a catalogue is used. Linked Reports carry their model dependency; a Report has no data refresh or Test step of its own. Source edges describe resolved managed and registered lineage, not every unmanaged external connection.
 

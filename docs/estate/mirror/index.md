@@ -6,7 +6,7 @@ If you are new to Weaver, work through [The development cycle](../development-cy
 
 ## Prepare existing destinations in the same workspace
 
-This first example keeps source and destination in one workspace; [mirror from another workspace](#mirror-from-another-workspace) covers a separate development workspace. It starts from the [connected Landing and Operations project](../connected-items/index.md) (`Catalogue`, `Operations` and `Landing`). Mirror requires existing empty destination Warehouses for the catalogue and Operations — it does not create Fabric items.
+This first example keeps source and destination in one workspace; [mirror from another workspace](#mirror-from-another-workspace) covers a separate development workspace. It starts from the [connected Landing and Operations project](../connected-items/index.md) (`Catalogue`, `Operations` and `Landing`). Mirror requires existing destination Warehouses for the catalogue and Operations, which it empties before rebuilding them — it does not create Fabric items.
 
 1. In the Fabric portal, create two Warehouses in `Parcel Development`: `CatalogueDev` and `OperationsDev`.
 2. Add a separate configuration beside the project without modifying `workspace-development.yml`:

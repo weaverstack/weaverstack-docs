@@ -125,7 +125,7 @@ if not result.succeeded:
 result.report()
 ```
 
-In a Fabric notebook, pass the project folder and let Weaver pick up the notebook context, or reuse an existing Session:
+In a Fabric notebook, Weaver picks up the notebook context, or you can reuse an existing Session:
 
 ```python
 import weaver

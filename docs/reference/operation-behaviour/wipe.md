@@ -15,7 +15,7 @@ Lakehouse Wipe removes entries/shortcuts in Files and Tables while retaining are
 | Plan value | Effect | Ordinary route |
 | --- | --- | --- |
 | `remove` | Empty selected/discovered eligible targets, then the resolved catalogue | Default with a catalogue except a named semantic-only selection |
-| `unbind` | Empty/reset targets, keep catalogue and remove their claims and current runtime state (`_.Bookmark`, `_.LoadStatus`, `_.TestStatus`); `_.Log` and `_.LoadStatistic` history stays | `--unbind`, or default named semantic-only selection with a catalogue |
+| `unbind` | Empty/reset targets, keep catalogue and remove their claims and current runtime state (`_.Bookmark`, `_.LoadStatus`, `_.TestStatus` and, in a catalogue that has been a mirror, `_.Mirror`); `_.Log` and `_.LoadStatistic` history stays | `--unbind`, or default named semantic-only selection with a catalogue |
 | `leave` | Empty explicit targets without reading/updating a catalogue | No catalogue resolves |
 | `physical-only` | Internal/Python disposition for exactly named physical targets without claims | Not a CLI choice; not the ordinary retirement route |
 

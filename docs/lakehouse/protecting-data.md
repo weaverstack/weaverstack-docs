@@ -36,7 +36,7 @@ For example, a Lakehouse physical Folder Shortcut can expose an archive held in 
 
 ## Retain an existing Weaver-owned object
 
-Add `Prohibit rebuild: true` to a Table, Folder or View header when Weaver should own the object, but Build must not drop and recreate the existing physical object on a definition change:
+Add `Prohibit rebuild: true` to a Table or Folder header when Weaver should own the object, but Build must not drop and recreate the existing physical object on a definition change. A View holds no data to keep, so Build always replaces it from its definition:
 
 ```yaml
 Prohibit rebuild: true

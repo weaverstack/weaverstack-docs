@@ -63,7 +63,8 @@ Build health checks installed-state consistency, not unbuilt project source. Red
 - a declared Table or Folder without matching Registry certification;
 - a validation declaration without its installed executable/semantic validation definition;
 - an unresolved installed dependency;
-- more than one logical installation claiming one physical address; and
+- more than one logical installation claiming one physical address;
+- an installation whose recorded Fabric item no longer verifies (`installation_inconsistent`); and
 - when inventory is enabled, a certified object absent from its expected local or borrowed physical form.
 
 Objects that read one another form a dependency cycle. Each cycle with a selected member is a Green `dependency_cycle` finding naming its members; it does not change the section's colour. Build has no Amber classification: the contradictions above are Red.
@@ -88,11 +89,11 @@ Each finding has a nullable `detail`: the evidence the catalogue already holds a
 
 | Field | Holds | Read from |
 | --- | --- | --- |
-| `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present only when the current status is the subject's own failure or a load that completed with rejects. |
+| `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present for a load that failed, raised an error or completed with rejects, and for a validation that raised an error. |
 | `rule` | null, or `kind`, `description` and `primary_key` of a Test or Assumption | `_.TestDictionary` |
 | `counts` | non-zero `failure_count`, `missing_count`, `unexpected_count`, `violation_count` and `rows_rejected` | `_.TestStatus` `Failure count`, overlaid by the counts the `_.Log` row records |
 | `caused_by` | `object_id` and `status` of the upstream object whose state left this one without data | Health's own ancestry over current Load state, for blocked loads and validations and for `load_ancestor_unestablished`, including a load a run pruned |
-| `messages` | up to 5 recorded warnings and errors, each `severity`, `code` and `message`, for example `dependency_blocked` | the `_.Log` row's recorded messages; errors already given as `error` are left out |
+| `messages` | up to 5 recorded warnings and errors, each `severity`, `code` and `message`, for example a stability or reject warning the load recorded | the `_.Log` row's recorded messages; errors already given as `error` are left out |
 | `truncated` | `true` when the size cap removed something | |
 
 The catalogue records no traceback and no failing rows, so `trace` holds only the lines the run recorded after the error's first line, and a detail never contains sample rows.

@@ -471,7 +471,7 @@ The Table read zero rows and made no changes. Its clean `return None` still adva
 
 ## Build only when the declaration changes
 
-In the runs above, only the source files changed, so Load ran without another Build. When you edit a Folder or Table file itself, Check and Build install the new version and reset that object's Load state and bookmark to the initial timestamp, so the next Load reads all available history. Catching up after a Build uses `weaver load Lakehouse/Landing --stale`.
+In the runs above, only the source files changed, so Load ran without another Build. When you edit a Folder or Table file itself, Check and Build install the new version and, by default, reset that object's Load state and bookmark to the initial timestamp, so the next Load reads all available history. A Table or Folder declared `Prohibit rebuild: true`, or named with `--no-rebuild`, keeps its data and bookmark and is set to load instead; see [Protecting data](protecting-data.md). Catching up after a Build uses `weaver load Lakehouse/Landing --stale`.
 
 For more on how Shortcuts connect to managed or external data, see [Shortcuts and existing data](shortcuts.md). To inspect recorded state and recover from failures, continue to [Catalogue and Health](../estate/catalogue-and-health/index.md) and [Recover failed work](../estate/recovery/index.md).
 

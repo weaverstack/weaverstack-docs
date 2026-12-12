@@ -144,7 +144,7 @@ Fault tolerance does not turn a failed node or run into success. Tests and Assum
 Executed nodes use `succeeded`, `succeeded_with_rejects`, `failed`, `invalid` (a node that could not be resolved), `pruned`, `skipped` and `pending`:
 
 - `pruned` means a failure upstream kept the node out of the run, and nothing was recorded for it;
-- `pending` means a stopped run did not start otherwise-ready work; and
+- `pending` means a stopped run did not start otherwise-ready work, and its current LoadStatus becomes Pending; and
 - `skipped` records policy or host behaviour such as a static skip.
 
 When a load fails in a run without `--fault-tolerant`, Weaver records the run and then raises `LoadError` carrying the complete report.

@@ -4,7 +4,7 @@ The Weaver catalogue is a set of Fabric Warehouse tables in the `_` schema. This
 
 Treat these tables as read-only for querying and reporting — do not insert, update, delete, truncate or add your own objects under `_`; Weaver's operations maintain these rows.
 
-The catalogue schema is unversioned (there is no schema-version table). Weaver verifies the tables and columns it needs when opening a catalogue and rejects missing or incompatible tables.
+The catalogue schema is unversioned (there is no schema-version table). Weaver checks the tables and columns it needs when opening a catalogue. Build upgrades an older catalogue's dictionary, semantic and lineage tables in place; a missing required column, or a missing table that every catalogue holds, is refused.
 
 ## Reading the tables
 
@@ -36,7 +36,8 @@ Every table also has these required `datetime2(6)` audit columns:
 | What did model readback record? | `_.SemanticModel`, `_.SemanticModelTable`, `_.SemanticModelColumn`, `_.SemanticModelMeasure`, `_.SemanticModelRelationship` |
 | Which DAX validation definition was installed? | `_.SemanticModelTest`, separate from `_.TestDictionary` and current `_.TestStatus` |
 | What has loaded or passed, and where is progress? | `_.Bookmark`, `_.LoadStatus`, `_.TestStatus` |
-| What happened over time? | Append-only `_.Log` and `_.LoadStatistic` |
+| What happened over time? | `_.Log` and `_.LoadStatistic`, kept as history |
+| How do installed objects connect across items? | `_.LineageNode` and `_.LineageEdge`, Build's per-item projection of the installed dependency graph |
 | What is borrowed in a Mirror? | Optional `_.Mirror`, created on the first borrowed-state write |
 
 Semantic metadata comes from deployed readback of Weaver-managed models rather than scanning all unmanaged models in the workspace. Reports are recorded in `_.Installation` and `_.Registry` (there is no separate Report dictionary table). Catalogue-free Power BI runs and file-mode Tests do not write rows here. Signatures are internal equality tokens used for Build reconciliation.
@@ -563,7 +564,7 @@ The generated table reference below lists every physical column, including audit
 
 The configured catalogue Warehouse owns schema `_`; neighbouring schemas remain application-owned. Project source is desired state. These tables record only the generation Build installed, its bindings and later operation state. Editing source does not change them.
 
-Build reconciles projected rows for selected logical items. It publishes dictionaries and `_.Installation` before certifying installed objects in `_.Registry`; rows for unselected items are outside that Build's write scope. Load owns bookmarks, load status, load statistics and load log entries. Test owns test status and its log entries. Mirror writes borrowed state, and Wipe removes the state in its settled scope.
+Build reconciles projected rows for selected logical items. It publishes dictionaries and `_.Installation` before certifying installed objects in `_.Registry`; rows for unselected items are outside that Build's write scope. Load owns bookmarks, load status, load statistics and load log entries. Test owns test status and its log entries. Mirror writes borrowed state, Wipe removes the state in its settled scope, and Unbind removes an item's claims and current runtime state.
 
 Keys on this page are Weaver's row-identity rules, not declared Warehouse primary-key or foreign-key constraints. Relationships follow the stored identities:
 
@@ -574,7 +575,7 @@ Keys on this page are Weaver's row-identity rules, not declared Warehouse primar
 - `Workflow ID` associates status and statistic rows with operational evidence in `_.Log`; it is an operational join, not a declared key relationship; and
 - a matching `_.Mirror` row supplements a `_.Registry` certification with the borrowed source and local physical form.
 
-`_.Bookmark`, `_.LoadStatus`, and `_.TestStatus` are current state for the object as installed. Rebuilding the corresponding loadable object, data node, or validation invalidates that object's applicable rows. `_.Log` and `_.LoadStatistic` are append-only history and are not invalidated by Build. `_.Mirror` is borrowed state: a row is live until the object is materialised locally or Mirror replaces the borrowed scope.
+`_.Bookmark`, `_.LoadStatus`, and `_.TestStatus` are current state for the object as installed. Rebuilding the corresponding loadable object, data node, or validation invalidates that object's applicable rows. `_.Log` and `_.LoadStatistic` are history: Build never invalidates them, and only `weaver unbind --prune-log` removes a target's rows. `_.Mirror` is borrowed state: a row is live until the object is materialised locally or Mirror replaces the borrowed scope.
 
 A physical object is not installed state without its Registry certification and item binding. Build reconciles those claims against physical inventory. A selected item remains bound even when a successful Build certifies no objects.
 
@@ -582,10 +583,10 @@ A successful operation includes its required catalogue publication. Build certif
 
 ## Standard item surface
 
-For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Bookmark`, `_.LoadStatus`, `_.LoadStatistic`, `_.TestStatus` and `_.KeyDictionary` as views. For each installed Lakehouse, it exposes the first six as OneLake shortcuts. The catalogue Warehouse remains the owner; these per-item objects are read-only inspection and runtime access paths rather than writable copies.
+For each installed Warehouse, Weaver projects `_.Installation`, `_.Log`, `_.Bookmark`, `_.LoadStatus`, `_.LoadStatistic`, `_.TestStatus` and `_.KeyDictionary` as views. For each installed Lakehouse, it exposes the first six as OneLake shortcuts. The catalogue Warehouse remains the owner; these per-item objects are read-only inspection and runtime access paths rather than writable copies. Each Warehouse also holds `_.[Reconcile keys]`, which reads `_.KeyDictionary` through that view to repair a Table's primary key and clustering. Load procedures call it before writing, and `exec [_].[Reconcile keys] @object_name = 'Schema.Object'` repairs a Table with no load procedure.
 
 ## Read and format boundary
 
 Read-only SQL over `_` is the supported inspection path. Direct writes, triggers, replacement procedures, or dependencies on Weaver's statement ordering are not supported.
 
-The catalogue has no schema-version row. Weaver checks the tables, columns, and stored vocabulary needed by an operation. A missing catalogue can be bootstrapped; state that cannot be interpreted or reconciled within the operation's authority is rejected. Some specifically introduced tables and columns can be added by Build to an older catalogue in place, such as the threshold and `Fault tolerance` columns of `_.TableDictionary` and `_.FolderDictionary`, but there is no general migration or cross-version compatibility promise for the inventory documented here.
+The catalogue has no schema-version row. Weaver checks the tables, columns, and stored vocabulary needed by an operation. A missing catalogue can be bootstrapped; state that cannot be interpreted or reconciled within the operation's authority is rejected. When a newer Weaver changes the columns of a dictionary, semantic or lineage table, the next Build reshapes that table in place and keeps every installation's rows. `_.Installation` is upgraded by its own step. `_.Registry`, `_.Mirror` and the runtime tables are not reshaped, and a catalogue missing a required column, or a table that every catalogue has, is refused.

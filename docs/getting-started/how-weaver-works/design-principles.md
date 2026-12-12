@@ -28,7 +28,7 @@ Separating installation from execution is what makes frozen Build bundles, repea
 
 Instead of rebuilding everything on every change, Build compares your declarations, catalogue records and physical Fabric inventory. Signatures pick out changed definitions, managed dependencies identify affected downstream objects inside the selected items, and unchanged objects stay in place. Load uses bookmarks and current health to run only outstanding data work.
 
-Development works the same way. Rather than copying and reloading all of production data on every branch, Mirror forks the installed catalogue and exposes unchanged source data through OneLake shortcuts and Warehouse views. Objects you change become local when Build installs them; everything else stays borrowed.
+Development works the same way. Rather than copying and reloading all of production data on every branch, Mirror forks the installed catalogue and exposes unchanged source data through OneLake shortcuts and Warehouse views. Objects you change, and the objects that read them, become local when Build installs them; everything else stays borrowed.
 
 Each command still has explicit reset behaviour where needed: `Incremental` has specific meanings for Tables and Folders, rebuilding a Table or Folder resets its current Load state and bookmark, `--reload` reconstructs selected Tables, and re-mirroring resets the destination boundary to a fresh source baseline.
 
@@ -54,7 +54,7 @@ That state remains queryable after every run, including partial or failed runs. 
 
 > **A large estate is not one atomic transaction. Fail the affected work, keep what depends on it from building on it, and preserve what completed.**
 
-Failure policy is operation-specific. A fault-tolerant Load can continue independent selected work after one node fails, and each Table or Folder declares whether its readers run on its last published state or are left out of the run. Health shows what a failure left behind it. Test records each validation outcome. Build stops later installation barriers when their prerequisites fail. Completed work and its evidence remain visible rather than being hidden behind an operation-wide success flag or an imaginary rollback.
+Failure policy is operation-specific. A fault-tolerant Load can continue independent selected work after one node fails, and a Table or Folder can declare `Fault tolerance` to say whether its readers run on its last published state, are left out of the run, or stop it. Health shows what a failure left behind it. Test records each validation outcome. Build stops later installation barriers when their prerequisites fail. Completed work and its evidence remain visible rather than being hidden behind an operation-wide success flag or an imaginary rollback.
 
 Build, Load, Test and Workflow have no operation-wide rollback. Recovery starts from the actual installed, data and catalogue state left behind; it is a new operation, not the continuation of a hidden transaction. [Fault tolerance](../../estate/recovery/fault-tolerance.md) explains the model, and [fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) defines the exact outcomes and barriers.
 

@@ -80,7 +80,7 @@ InitialiseReport(
 )
 ```
 
-Returned by `initialise()`. `resources` reports requested Fabric items; `files` lists generated or planned project paths. `created` contains `Role/Name` strings for created resources. `succeeded` is always `True` for a returned report because initialisation raises instead of returning a failed report. `next_commands` supplies the standard workflow, build, load, test, and health commands. `to_mapping()` includes these derived fields. `publish_requested` records `--publish-environment` for a dry run's text and is not in `to_mapping()`.
+Returned by `initialise()`. `resources` reports requested Fabric items; `files` lists generated or planned project paths. `created` contains `Role/Name` strings for created resources. `succeeded` is always `True` for a returned report because initialisation raises instead of returning a failed report. `next_commands` supplies the standard workflow, build and load commands, plus test and health when a catalogue is configured. `to_mapping()` includes these derived fields. `publish_requested` records `--publish-environment` for a dry run's text and is not in `to_mapping()`.
 
 See [`weaver initialise`](../cli/initialise.md) for creation and dry-run behaviour.
 
@@ -229,7 +229,7 @@ UnbindPlan(
 )
 ```
 
-`installed` lists logical claims by physical target; `present` identifies targets that still exist. `runtime_rows` counts the catalogue rows Unbind removes, by table; `history_rows` counts the Log and LoadStatistic rows it keeps, and is not in `to_mapping()`. `still_in_fabric` returns their typed names. `describe()` shows the plan shown before confirmation; `to_mapping()` returns workspace, catalogue and target entries with `target`, `items`, `in_fabric`.
+`installed` lists logical claims by physical target; `present` identifies targets that still exist. `runtime_rows` counts the catalogue rows Unbind removes, by table; `history_rows` counts the Log and LoadStatistic rows it keeps, and is not in `to_mapping()`. `still_in_fabric` returns their typed names. `describe()` shows the plan shown before confirmation; `to_mapping()` returns workspace, catalogue, target entries with `target`, `items` and `in_fabric`, `prune_log` and `runtime_rows`.
 
 ### `UnbindResult`
 
@@ -456,7 +456,7 @@ HealthReport(
 )
 ```
 
-Returned by `health()`. `sections` is `(load, tests, build)`. `status` is their worst severity, `findings` flattens their findings, and `is_healthy` is true only when status is `green`. `slowest(limit=5)` returns timed activity by descending duration; `moved(limit=5)` returns activity by descending inserted, updated, and deleted rows. Both use object ID as the tie-breaker.
+Returned by `health()` for one catalogue. `sections` is `(load, tests, build)`. `status` is their worst severity, `findings` flattens their findings, and `is_healthy` is true only when status is `green`. `slowest(limit=5)` returns timed activity by descending duration; `moved(limit=5)` returns activity by descending inserted, updated, and deleted rows. Both use object ID as the tie-breaker. Given several, `health()` returns a joined report, not exported from `weaver`, whose `catalogues` hold each catalogue's `HealthReport` (or its error) in the order given, and whose `to_mapping()` has `format_version` 1.
 
 `current_load` summarises the workflow IDs, time range, and status counts behind the estate's current load state. `to_mapping()` emits the health format version, sections, this current-load summary, and load activity.
 
