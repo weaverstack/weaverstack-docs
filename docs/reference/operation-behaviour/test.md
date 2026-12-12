@@ -18,6 +18,8 @@ Installed planning reads the catalogue before acquiring target execution capabil
 
 Warehouse validation executes over TDS and does not require a Fabric Environment. A non-dry-run Lakehouse validation started from a desktop requires a configured Fabric Environment with Weaver installed; this check occurs after validations are selected and before dispatch, so a run that selects no Lakehouse validation needs no Environment. Inside a Fabric session, Test uses that session. Dry runs require no Environment.
 
+From a desktop, a run that selects Lakehouse validations does not hold its Warehouse and DAX validations back while Spark starts. Test starts the Spark session in the background, runs and records the Warehouse and DAX validations itself meanwhile, then sends only the Lakehouse validations, and any DAX Test whose Expected source is a Lakehouse, to Fabric. Both parts share one workflow and one report, listed in run order. Installed, multi-catalogue and source/file runs all divide this way.
+
 A source/file run parses the project/selected files before dispatch. Warehouse SQL runs as a generated batch without leaving a procedure behind; Lakehouse source mode also supports Python validation classes. Semantic DAX Assumptions query the model; DAX Tests also read their supported Expected Lakehouse/Warehouse. Those sources and permissions remain required in file mode. See [DAX validations](../power-bi/validations.md).
 
 ## Validation semantics
