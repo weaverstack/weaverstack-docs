@@ -68,7 +68,8 @@ weaver test Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           3.0s
+  Read catalogue                                                                                           4.1s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -77,18 +78,18 @@ Targets
   Build run graph                                                                                          0.0s
 →   Test Warehouse/Operations/Parcel.CurrentStatusMatches
 →   Test Warehouse/Operations/Parcel.StatusIsKnown
-<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.7s</span>
-<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  7.7s</span>
-  Execute                                                                                                  7.9s
-  Record what the run did                                                                                  0.9s
-<span class="terminal-status-green">✓ Test                                                                                                    11.8s</span>
+<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.5s</span>
+<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  7.6s</span>
+  Execute                                                                                                  7.7s
+  Record what the run did                                                                                  0.5s
+<span class="terminal-status-green">✓ Test                                                                                                    12.3s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    2 passed</span>
     0 failed
-  Workflow: 487b69ed9b984916b74bdc7e3243fcd7
+  Workflow: a2d51bd5b6ad45368d184d48a668cc5a
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -131,7 +132,7 @@ Install the edited Test and select it for diagnostics:
 ```bash
 weaver check
 weaver build --item Warehouse/Operations
-weaver test Warehouse/Operations --name 'Parcel[.]CurrentStatusMatches'
+weaver test Warehouse/Operations --name Parcel.CurrentStatusMatches
 ```
 
 <!-- cli-capture: {"id": "19-failed-warehouse-test", "title": "Test · deliberate discrepancy"} -->
@@ -140,7 +141,8 @@ weaver test Warehouse/Operations --name 'Parcel[.]CurrentStatusMatches'
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           2.8s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -148,10 +150,10 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Test Warehouse/Operations/Parcel.CurrentStatusMatches
-<span class="terminal-status-red">✗   Test Warehouse/Operations/Parcel.CurrentStatusMatches  (1 missing, 1 unexpected)                       6.1s</span>
-  Execute                                                                                                  6.2s
-  Record what the run did                                                                                  0.5s
-<span class="terminal-status-red">✗ Test                                                                                                     9.5s</span>
+<span class="terminal-status-red">✗   Test Warehouse/Operations/Parcel.CurrentStatusMatches  (1 missing, 1 unexpected)                       9.4s</span>
+  Execute                                                                                                  9.6s
+  Record what the run did                                                                                  0.8s
+<span class="terminal-status-red">✗ Test                                                                                                    14.2s</span>
 
 <span class="terminal-status-red">test failed</span>
 
@@ -160,7 +162,7 @@ Targets
 Test summary
     0 passed
 <span class="terminal-status-red">    1 failed</span>
-  Workflow: c70289748d8d4bbab7172dcdd44a003e
+  Workflow: be77140640b34d33a5c2e27e16fdc072
 
   Warehouse/Operations/Parcel.CurrentStatusMatches:
     {&#x27;_weaver_side&#x27;: &#x27;expected&#x27;, &#x27;_weaver_sk&#x27;: 1, &#x27;Parcel ID&#x27;: &#x27;P-1002&#x27;, &#x27;Status&#x27;: &#x27;In transit&#x27;, &#x27;Depot&#x27;: &#x27;South&#x27;}
@@ -179,27 +181,28 @@ weaver health --item Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           6.6s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.7s
-<span class="terminal-status-green">✓ Health                                                                                                   3.4s</span>
+  Read installed objects                                                                                   0.3s
+<span class="terminal-status-green">✓ Health                                                                                                   7.0s</span>
 
 <span class="terminal-status-red">Weaver Health  Red</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 1m ago
+  Last load activity   0h 2m ago
 <span class="terminal-status-green">  1 succeeded</span>
 
 <span class="terminal-status-red">Tests   Red</span>
 <span class="terminal-status-red">  1 failed · 1 succeeded</span>
 <span class="terminal-status-red">  Red    Warehouse/Operations/Parcel.CurrentStatusMatches</span>
 <span class="terminal-status-red">          the last run failed</span>
+          1 missing, 1 unexpected
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (10 objects)
+  Installed estate consistent (11 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.StatusEvent     4.9s
+  Warehouse/Operations/Parcel.StatusEvent     5.4s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0
@@ -207,7 +210,7 @@ Largest changes
 </figure>
 <!-- /cli-capture -->
 
-The finding is one missing row (`P-1002`, `In transit`, `South`) and one unexpected row (`P-1002`, `Delivered`, `South`). Test exits non-zero; Health records Tests as Red. The selector is a case-insensitive whole-name regular expression, so `[.]` matches the literal dot.
+The finding is one missing row (`P-1002`, `In transit`, `South`) and one unexpected row (`P-1002`, `Delivered`, `South`). Test exits non-zero; Health records Tests as Red. The selector is a case-insensitive whole-name regular expression, and the Test's name is its own pattern.
 
 Change `P-1002` back to `Delivered`, then install and rerun the Test:
 
@@ -224,25 +227,25 @@ weaver health --item Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.8s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.7s
-<span class="terminal-status-green">✓ Health                                                                                                   3.4s</span>
+  Read installed objects                                                                                   0.2s
+<span class="terminal-status-green">✓ Health                                                                                                   4.1s</span>
 
 <span class="terminal-status-green">Weaver Health  Green</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 1m ago
+  Last load activity   0h 2m ago
 <span class="terminal-status-green">  1 succeeded</span>
 
 <span class="terminal-status-green">Tests   Green</span>
 <span class="terminal-status-green">  2 succeeded</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (10 objects)
+  Installed estate consistent (11 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.StatusEvent     4.9s
+  Warehouse/Operations/Parcel.StatusEvent     5.4s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0
@@ -264,9 +267,9 @@ weaver test Warehouse/Operations --source . --file 'Warehouse/Operations/tests/P
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read validations                                                                                         0.1s
-  Execute                                                                                                  6.0s
-<span class="terminal-status-green">✓ Test                                                                                                     6.1s</span>
+  Read validations                                                                                         0.2s
+  Execute                                                                                                  7.1s
+<span class="terminal-status-green">✓ Test                                                                                                     7.4s</span>
 
 <span class="terminal-status-green">test passed</span>
 
@@ -279,7 +282,7 @@ Test summary
 
 `--file` selects file mode even with a catalogue configured. File mode records no Test status or history, which is why its output has no workflow identifier. `--source` alone does not select file mode. [Test CLI](../reference/cli/test.md) covers repeatable file and name selectors. [Test](../reference/weaver-documents/test.md) and [Assumption](../reference/weaver-documents/assumption.md) define the complete SQL forms.
 
-A row only in expected is missing; a row only in actual is unexpected. A changed row produces one of each. The optional `Primary key` correlates the diagnostic rows without changing that comparison. The actual query establishes the dependency on `Parcel.CurrentStatus`.
+A row only in expected is missing; a row only in actual is unexpected. A changed row produces one of each. The optional `Primary key` correlates the diagnostic rows without changing that comparison. Its columns must uniquely identify each row on both sides: a null, blank or repeated key makes the Test error rather than fail. The actual query establishes the dependency on `Parcel.CurrentStatus`.
 
 </details>
 

@@ -31,7 +31,7 @@ Keys are case-sensitive. Unknown and duplicate keys are errors.
 | `Revision notes` | Table, Folder, View | No | Non-empty YAML list of dated, non-empty notes. Default: empty list. |
 | `Dependencies` | Table, Folder, View | Conditional | YAML list of distinct `Schema.Object` names. Default: inferred when the key is absent, except that every Spark SQL object must declare this key. |
 | `Static` | Table, Folder, View | No | Boolean. Default: `false`. On a loadable Table or Folder, a clean prior load causes later ordinary loads to skip it; reload can reopen the Table gate. A View has no Load step, so this field creates no View load. |
-| `Prohibit rebuild` | Table, Folder, View | No | Boolean. Default: `false`. When `true`, Build retains an existing object that would otherwise be dropped and recreated. It does not prevent first installation. |
+| `Prohibit rebuild` | Table, Folder, View | No | Boolean. Default: `false`. When `true` on a Table or Folder, Build keeps its data, Delta history and Bookmark while updating its definition in place, and sets it to load; `--rebuild` overrides it after confirmation. A View holds no data, so it is always replaced. It does not prevent first installation. |
 
 A metadata reference is the whole value, not prose containing a reference:
 
@@ -47,7 +47,7 @@ Each `Revision notes` entry starts with a date followed by a note. A document mu
 
 When `Dependencies` is absent, Weaver infers same-item dependencies from Python object imports and SQL relation references. Python object imports identify their Lakehouse area, for example `Tables.Parcel__Event` or `Files.Parcel__Manifest`. Two-part SQL relation names are candidates for managed objects; physically qualified SQL names and table-valued function calls are recorded as external references, not project graph edges.
 
-When `Dependencies` is present, its list **replaces** inferred dependencies. `Dependencies: []` explicitly declares no graph dependencies even if source analysis finds references. Entries resolve with exact case inside the declaring item and may name a native object or logical Shortcut. Entries cannot repeat, name the document itself, or target a Test or Assumption. Use a Shortcut for a cross-item dependency.
+When `Dependencies` is present, its list **replaces** inferred dependencies. `Dependencies: []` explicitly declares no graph dependencies even if source analysis finds references. Build still installs a SQL Table or View after the physical shortcuts and `_` catalogue views its query names, whatever `Dependencies` declares. Entries resolve with exact case inside the declaring item and may name a native object or logical Shortcut. Entries cannot repeat, name the document itself, or target a Test or Assumption. Use a Shortcut for a cross-item dependency.
 
 Every Spark SQL Table or View must declare `Dependencies`, including `Dependencies: []` when it has none. T-SQL and Python documents may omit the key and use inference.
 

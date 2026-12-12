@@ -109,7 +109,7 @@ The catalogue is a separate physical Warehouse binding. It never becomes an impl
 | Operation | Item or target grammar | Omitted selection | Narrower selector |
 | --- | --- | --- | --- |
 | Check | positional project directory | current directory | none |
-| Build | repeatable `--item ITEM[=TARGET]`, item type or `PowerBI[/project]` | every configured target | no object selector |
+| Build | repeatable `--item ITEM[=TARGET]`, item type or `PowerBI[/project]` | every configured target | repeatable `--rebuild`, `--no-rebuild`, `--no-impact`, `--build-selection FILE` |
 | Load | positional `ITEM ...`; repeatable `--item ITEM` is the legacy equivalent | every item installed in the catalogue, in logical identity order | repeatable `--name NAME` |
 | Test | positional `ITEM ...`, `PowerBI[/project]`; legacy `--item` | installed items, or project validations in catalogue-free file mode | repeated regex `--name`, repeated `--file` paths/directories/globs |
 | Health | repeatable `--item ITEM` | the complete installed estate | none |
@@ -134,7 +134,7 @@ The left side of each binding must identify an item in project source. Without `
 
 Naming no item selects every key in the configuration's `targets` mapping. An empty mapping does not mean every project item; Build then requires explicit items with explicit or configured destinations.
 
-Build has no object-name selector. It reads the whole project for validation and dependency resolution, but selected logical items remain its installation boundary. Repeated identical selections deduplicate; conflicting exact bindings for the same item fail. An exact binding overrides an overlapping type/project selector. Two ordinary selected items of the same kind cannot use one physical target.
+Selected logical items remain Build's installation boundary; it reads the whole project for validation and dependency resolution. Within the selected items, repeatable `--rebuild NAME`, `--no-rebuild NAME`, `--no-impact NAME` and `--build-selection FILE` control which matched objects or `lib/` helpers are reset, kept in place or stop downstream impact (see [Build behaviour](build.md#directives)). Repeated identical selections deduplicate; conflicting exact bindings for the same item fail. An exact binding overrides an overlapping type/project selector. Two ordinary selected items of the same kind cannot use one physical target.
 
 Build also accepts exact type selectors `Lakehouse`, `Warehouse`, `SemanticModel`, `Report` and `PowerBI`/`PowerBI/<project>`. Type selectors expand known source/configured items; Power BI groups expand their native model/Report definitions. Unknown/empty groups fail. These are not wildcard or regex item selectors. Source items and Power BI items cannot be built in one mixed call. Build destinations still require explicit/configured bindings for each expanded item.
 
@@ -142,14 +142,14 @@ Build also accepts exact type selectors `Lakehouse`, `Warehouse`, `SemanticModel
 
 Positional and legacy `--item` values combine and deduplicate in requested order. Use exact `Lakehouse/Name`, `Warehouse/Name` or `SemanticModel/Name`; `PowerBI`/`PowerBI/<project>` selects models discovered at `--source` (default current directory/Notebook Resources). Reports cannot Load. `ITEM=TARGET` is refused. Installed runs use recorded targets; catalogue-free refresh uses configuration or model names and requires explicit models/project selectors.
 
-Repeat `--name` for case-insensitive whole-name regular expressions. Patterns match `Schema.Object` in Warehouses, `Tables/Schema.Object` or `Files/Schema.Object` in Lakehouses and installed model refresh names. A bare Lakehouse match is refused if both areas match in one item. The same matching name in several selected items is a set of matches, not automatically an ambiguity. Every pattern must match and invalid regex fails. Regex is neither glob nor substring syntax; use `[.]` for a literal dot.
+Repeat `--name` for case-insensitive whole-name regular expressions. Patterns match `Schema.Object` in Warehouses, `Tables/Schema.Object` or `Files/Schema.Object` in Lakehouses and installed model refresh names. A bare Lakehouse match is refused if both areas match in one item. A short name that several objects answer to is refused; write a pattern over full identities, such as `Warehouse/Operations/Parcel.Status`. Every pattern must match and invalid regex fails. Regex is neither glob nor substring syntax. A name is its own pattern: its dot matches any one character, the dot included, and `\.` matches only a dot.
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]Events' --ancestors --descendants --dry-run
-weaver load Lakehouse/Landing --name 'Tables/Parcel[.]Status' --dry-run
+weaver load Warehouse/Operations --name Parcel.Events --ancestors --descendants --dry-run
+weaver load Lakehouse/Landing --name Tables/Parcel.Status --dry-run
 ```
 
-Without expansion, named matches are an unordered operator override without inferred barriers. `--ancestors` and `--descendants` each traverse from the original selected seeds within requested installed items; their union has dependency ordering and required endpoint/publication barriers. It does not recursively add ancestors of newly reached descendants. No flag builds changed source or adds an unnamed item. Catalogue-free refresh rejects installed-graph name/stale/reload/recursive selection. See [Load behaviour](load.md).
+Without expansion, only named matches run, in dependency order with the endpoint/publication barriers their reads need. `--ancestors` and `--descendants` each traverse from the original selected seeds within requested installed items; their union has dependency ordering and required endpoint/publication barriers. It does not recursively add ancestors of newly reached descendants. No flag builds changed source or adds an unnamed item. Catalogue-free refresh rejects installed-graph name/stale/reload/recursive selection. See [Load behaviour](load.md).
 
 ## Test selection
 
@@ -201,6 +201,6 @@ Selecting a logical item scopes the operation to work in that item. A managed de
 - carry Build impact to a selected descendant; or
 - supply ancestry used by Health.
 
-It does not pull in an unselected item. To operate on both sides of a cross-item relationship, select both items. Unexpanded named Load intentionally omits graph expansion and ordering, while Test dependencies describe inspected data rather than a producer chain.
+It does not pull in an unselected item. To operate on both sides of a cross-item relationship, select both items. Unexpanded named Load runs only the matched objects in dependency order without expanding to unselected ancestors or descendants, while Test dependencies describe inspected data rather than a producer chain.
 
 See [Workspace configuration](../configuration-files/workspace-config.md) for physical binding precedence and the individual [operation behaviour](index.md) pages for state and failure details.

@@ -1,0 +1,37 @@
+Load
+
+  Read catalogue                                                           3.0s
+Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Warehouse/Operations
+
+  Build run graph                                                          0.0s
+→   Load Warehouse/Operations/Exercise.WithinGroup
+✓   Load Warehouse/Operations/Exercise.WithinGroup  (read 2, +0 ~0 -0 !0)  3.7s
+→   Load Warehouse/Operations/Exercise.DuplicateKey
+✗   Load Warehouse/Operations/Exercise.DuplicateKey                        2.3s
+  Execute                                                                  6.1s
+  Record what the run did                                                  4.5s
+✗ Load                                                                    13.7s
+
+error: Load failed for Warehouse/Operations/Exercise.DuplicateKey; Load summary: 1 succeeded, 1 failed, 1 pending
+  Workflow: [workflow-id]
+load partially_succeeded: Warehouse/Operations
+
+  ✗ failed                   load:Warehouse/Operations/Exercise.DuplicateKey  (read 110, +0 ~0 -0 !10)
+      error: load:Warehouse/Operations/Exercise.DuplicateKey refused the load: 10 of 110 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+    pending                  load:Warehouse/Operations/Exercise.WithinGroupReader
+
+Load summary
+    1 succeeded
+    1 failed
+    1 pending
+  Rows
+    read                 112
+    inserted               0
+    updated                0
+    deleted                0
+    rejected              10
+
+  Workflow: [workflow-id]

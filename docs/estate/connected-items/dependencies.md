@@ -12,8 +12,6 @@ A document dependency says that one Weaver document reads another. Weaver can in
 
 Within a logical item, dependencies establish the document graph. Build uses that graph to install producers before consumers and to find downstream documents affected by a changed declaration. Load uses the installed form of the graph to order selected data-producing work.
 
-> **Design background:** [Load dependencies](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-dependencies/) treats every dependency as coupling: reuse and consistent logic come with paths for upstream change and failure to propagate. Weaver records dependencies to order Build and Load work, but you still decide whether a dependency is valuable and appropriately scoped.
-
 Physical relation names can point outside the managed project estate. Weaver preserves such references; Build-time project inference uses logical relationships to identify managed producers.
 
 ## Item dependencies
@@ -52,8 +50,12 @@ Dependencies order and affect work inside the requested boundary; they do not si
 
 For Build, selecting an item can rebuild changed documents and affected descendants in that item, while dependent documents in an unselected item remain unchanged. Select every item whose installed state you want to change.
 
-For an item-wide Load, Weaver orders the selected loadable documents using the installed graph. An upstream object in an unselected item is not added to the run. Plain named Load is an operator override without expansion or dependency ordering. `--ancestors` and `--descendants` deliberately expand original seeds, independently, within requested items and order that selected graph. Their union does not recursively add the siblings of newly reached descendants. See [Run part of an estate](../selective-runs/index.md).
+For an item-wide Load, Weaver orders the selected loadable documents using the installed graph. An upstream object in an unselected item is not added to the run. Plain named Load runs only its matches, without expansion, in dependency order. `--ancestors` and `--descendants` deliberately expand original seeds, independently, within requested items and order that selected graph. Their union does not recursively add the siblings of newly reached descendants. See [Run part of an estate](../selective-runs/index.md).
 
 Test uses dependencies to understand what each validation reads and whether a previous result is stale. Dependencies do not turn data producers into additional Test work.
 
 See [Shared selection and identity](../../reference/operation-behaviour/shared-selection-and-identity.md) for exact inference forms, declaration syntax and operation-specific selection rules. [How Weaver works](../../getting-started/how-weaver-works/index.md) explains where each graph enters the lifecycle.
+
+## Further reading
+
+- [Load dependencies](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/load-dependencies/) in *Principles of Data Engineering* — why every dependency is coupling, and how to balance reuse against change and failure propagation.

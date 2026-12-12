@@ -1,6 +1,7 @@
 Test
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -8,22 +9,22 @@ Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  35.8s
+  Wait for Spark session                                                                                  32.3s
 →   Test Lakehouse/Landing/Parcel.CurrentStatusMatches
-→   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
-→   Test Warehouse/Operations/Parcel.CurrentStatusMatches
 →   Test Warehouse/Operations/Parcel.StatusIsKnown
-✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.9s
-✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  5.5s
-✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      12.7s
-✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    14.7s
-  Execute                                                                                                 12.8s
+→   Test Warehouse/Operations/Parcel.CurrentStatusMatches
+→   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
+✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         2.4s
+✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  5.2s
+✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      11.9s
+✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    14.5s
+  Execute                                                                                                 13.6s
   Record what the run did                                                                                  0.0s
-✓ Test                                                                                                    59.9s
+✓ Test                                                                                                    56.4s
 
 test passed
 
 Test summary
     4 passed
     0 failed
-  Workflow: 05dc2c23a84c45899e318715a6a41a54
+  Workflow: a7b16503e097437a8032ce0b7bf62185

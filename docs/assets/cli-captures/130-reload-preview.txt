@@ -1,18 +1,30 @@
 Load (dry run)
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.0s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-✓ Load (dry run)                                                                                           2.7s
+  Plan the run                                                                                             0.0s
+✓ Load (dry run)                                                                                           3.0s
 
-plan (reload) succeeded: Warehouse/Operations
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Warehouse/Operations/Parcel.StatusEvent
+Warehouse/Operations → Operations
+  Drop, data lost
+    1 table, emptied and reloaded from the start
+      Parcel.StatusEvent
 
-Plan
-    1 selected
+--reload empties every selected table and resets its load progress, so each loads again from the start of its source. The rows there now are lost.
+
+Totals
+  Drop, data lost      1
+
+8 objects left out (not selected).
+
+Run weaver load --reload without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.

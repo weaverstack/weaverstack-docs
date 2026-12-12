@@ -1,6 +1,7 @@
 Load
 
-  Read catalogue                                                                                           3.1s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -8,40 +9,45 @@ Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  39.5s
+  Wait for Spark session                                                                                  32.1s
 →   Load Lakehouse/Landing/Files/Parcel.Events
+→   Load Lakehouse/Landing/Files/Parcel.StatusFiles
 →   Load Warehouse/Operations/Parcel.LiveStatus
 →   Load Warehouse/Operations/Parcel.StatusEvent
-→   Load Lakehouse/Landing/Files/Parcel.StatusFiles
-✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.8s
+✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      3.0s
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~0 -0 !0)                                 2.9s
+✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~0 -0 !0)                                 3.0s
 →   Load Lakehouse/Landing/Tables/Parcel.LiveStatus
 ✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                 0.2s
-✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                     5.0s
-✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    5.0s
-✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     12.8s
+✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                     3.2s
+✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    5.2s
+✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     11.9s
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
 →   Refresh Lakehouse/Landing SQL endpoint
 ✓   Refresh Lakehouse/Landing SQL endpoint                                                                 0.8s
 →   Load Warehouse/Operations/Parcel.LakehouseCurrentStatus
-✓   Load Warehouse/Operations/Parcel.LakehouseCurrentStatus  (read 2, +2 ~0 -0 !0)                         2.0s
-✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.6s
-  Execute                                                                                                 21.3s
+✓   Load Warehouse/Operations/Parcel.LakehouseCurrentStatus  (read 2, +2 ~0 -0 !0)                         2.6s
+✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.2s
+  Execute                                                                                                 19.9s
   Record what the run did                                                                                  0.0s
-✓ Load                                                                                                    1m13s
+✓ Load                                                                                                    1m02s
 
 load succeeded: Lakehouse/Landing, Warehouse/Operations
 
 Load summary
     8 succeeded
     0 failed
-    0 blocked
   Rows
-    read                  12
+    read                  10
     inserted               2
     updated                0
     deleted                0
     rejected               0
+  Files
+    read                   2
+    inserted               0
+    updated                0
+    deleted                0
+    rejected               0
 
-  Workflow: 46cba535cdd3454fadece85ceefbaf3c
+  Workflow: 87692b946cc44b78b566a3ded345eff8

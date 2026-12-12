@@ -28,7 +28,7 @@ from Parcel.CurrentStatus;
 ```
 <!-- /initialise -->
 
-The first query is the expected result from the small carrier export; the second reads the installed Table. It does not repeat CurrentStatus's window calculation. Both return `Parcel ID`, `Status` and `Depot` in the same order. `Primary key` pairs diagnostic rows for a parcel; it does not change the comparison.
+The first query is the expected result from the small carrier export; the second reads the installed Table. It does not repeat CurrentStatus's window calculation. Both return `Parcel ID`, `Status` and `Depot` in the same order. `Primary key` pairs diagnostic rows for a parcel without changing what is compared; both queries must return it, and it must uniquely identify each row on both sides or the Test errors.
 
 ## Find unknown event statuses
 
@@ -64,28 +64,29 @@ weaver test Lakehouse/Landing
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           2.9s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  33.3s
+  Wait for Spark session                                                                                  38.5s
 →   Test Lakehouse/Landing/Parcel.CurrentStatusMatches
 →   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                       9.4s</span>
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    11.1s</span>
-  Execute                                                                                                 10.7s
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      11.7s</span>
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    14.4s</span>
+  Execute                                                                                                 12.6s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Test                                                                                                    54.2s</span>
+<span class="terminal-status-green">✓ Test                                                                                                    1m05s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    2 passed</span>
     0 failed
-  Workflow: 4294ea0d4ddb47b89c1a03bf2606bc64
+  Workflow: aad398f828a7466fa86ed6f57fb89d1e
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -108,12 +109,12 @@ File mode reads the deployed Tables but records no catalogue Test state. The ins
 
 ## Optional: diagnose one mismatch
 
-In the Test's expected query only, change P-1001's status from `In transit` to `Delivered`. Leave the Folder, Event and CurrentStatus unchanged. Check and Build the validation edit, then select that installed Test. `--name` is a whole-name regular expression, so `[.]` matches the literal dot:
+In the Test's expected query only, change P-1001's status from `In transit` to `Delivered`. Leave the Folder, Event and CurrentStatus unchanged. Check and Build the validation edit, then select that installed Test. `--name` takes the Test's name:
 
 ```bash
 weaver check
 weaver build --item Lakehouse/Landing
-weaver test Lakehouse/Landing --name 'Parcel[.]CurrentStatusMatches'
+weaver test Lakehouse/Landing --name Parcel.CurrentStatusMatches
 weaver health --item Lakehouse/Landing
 ```
 

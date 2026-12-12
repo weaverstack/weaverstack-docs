@@ -1,17 +1,17 @@
 {
   "independent_root": "Warehouse/Operations/Reference.Service",
   "expected_delivery_count": 1,
-  "no_match_patterns": ["Events", "Parcel[.]Missing", "["],
+  "no_match_patterns": ["Events", "Parcel.Missing", "["],
   "lakehouse_area_identity": {
-    "ambiguous": "Parcel[.]Events",
-    "table": "Tables/Parcel[.]Events",
-    "folder": "Files/Parcel[.]Events"
+    "ambiguous": "Parcel.Events",
+    "table": "Tables/Parcel.Events",
+    "folder": "Files/Parcel.Events"
   },
   "source_revision": "74b4d15ee65ed2740593af1f4d459771b801b132",
   "models": [],
   "reports": {},
   "live_service": "not run; requires separately authorised disposable workspace",
-  "seed": "Parcel[.]Events",
+  "seed": "Parcel.Events",
   "selection": {
     "plain": [
       "Parcel.Events"

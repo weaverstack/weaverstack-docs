@@ -1,6 +1,7 @@
 Test
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           4.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -9,13 +10,13 @@ Targets
   Build run graph                                                                                          0.0s
 →   Test SemanticModel/Parcel/Parcel.PositiveDeliveryCount
 ✓   Test SemanticModel/Parcel/Parcel.PositiveDeliveryCount                                                 0.5s
-  Execute                                                                                                  0.7s
-  Record what the run did                                                                                  0.7s
-✓ Test                                                                                                     4.0s
+  Execute                                                                                                  0.6s
+  Record what the run did                                                                                  0.9s
+✓ Test                                                                                                     6.0s
 
 test passed
 
 Test summary
     1 passed
     0 failed
-  Workflow: 49d590fc6481430fa5e513ee217a93c3
+  Workflow: 6be492a3158a47d2aaf6b9978f420b85

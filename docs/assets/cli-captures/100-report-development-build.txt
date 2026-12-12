@@ -7,12 +7,16 @@ Targets
 
 Build
 
+    Create SemanticModel/Parcel_Dev                                                                       20.4s
+    Create Report/Parcel_Report_Dev                                                                       20.4s
+  Create Power BI items                                                                                   40.8s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/Parcel_Dev                                                                       0.0s
     Resolve Report/Parcel_Report_Dev                                                                       0.0s
-  Read target inventories                                                                                  0.2s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
@@ -22,19 +26,19 @@ Install selection
     selected for build      1
 
 →   SemanticModel/Parcel_Dev · Deploy semantic definitions · 1 action
-✓   SemanticModel/Parcel_Dev · Deploy semantic definitions · 1 action                                     21.5s
+✓   SemanticModel/Parcel_Dev · Deploy semantic definitions · 1 action                                     20.8s
 →   SemanticModel/Parcel_Dev, Report/Parcel_Report_Dev · Verify deployed semantic definitions · 1 action
-✓   SemanticModel/Parcel_Dev, Report/Parcel_Report_Dev · Verify deployed semantic definitions · 1 action   20.5s
+✓   SemanticModel/Parcel_Dev, Report/Parcel_Report_Dev · Verify deployed semantic definitions · 1 action   20.3s
 →   Report/Parcel_Report_Dev · Deploy Report definitions · 1 action
-✓   Report/Parcel_Report_Dev · Deploy Report definitions · 1 action                                       20.4s
+✓   Report/Parcel_Report_Dev · Deploy Report definitions · 1 action                                       20.2s
 →   Report/Parcel_Report_Dev · Verify deployed Report definitions · 1 action
-✓   Report/Parcel_Report_Dev · Verify deployed Report definitions · 1 action                              21.2s
-  Install                                                                                                 1m23s
-✓ Build                                                                                                   1m23s
+✓   Report/Parcel_Report_Dev · Verify deployed Report definitions · 1 action                              20.9s
+  Install                                                                                                 1m22s
+✓ Build                                                                                                   2m03s
 
 Installation
     4 succeeded
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  d4da8e0cdf80545685fe83c06a61f3362febf0fdb2eb4bca4d3d7d46794c8e72
+  Bundle  f7345cfe19259f1f928996d8706d49675513a3b458671153b890f823bb739284

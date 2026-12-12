@@ -28,7 +28,7 @@ Separating installation from execution is what makes frozen Build bundles, repea
 
 Instead of rebuilding everything on every change, Build compares your declarations, catalogue records and physical Fabric inventory. Signatures pick out changed definitions, managed dependencies identify affected downstream objects inside the selected items, and unchanged objects stay in place. Load uses bookmarks and current health to run only outstanding data work.
 
-Development works the same way. Rather than copying and reloading all of production data on every branch, Mirror forks the installed catalogue and exposes unchanged source data through OneLake shortcuts and Warehouse views. Objects you change become local when Build installs them; everything else stays borrowed.
+Development works the same way. Rather than copying and reloading all of production data on every branch, Mirror forks the installed catalogue and exposes unchanged source data through OneLake shortcuts and Warehouse views. Objects you change, and the objects that read them, become local when Build installs them; everything else stays borrowed.
 
 Each command still has explicit reset behaviour where needed: `Incremental` has specific meanings for Tables and Folders, rebuilding a Table or Folder resets its current Load state and bookmark, `--reload` reconstructs selected Tables, and re-mirroring resets the destination boundary to a fresh source baseline.
 
@@ -52,12 +52,18 @@ That state remains queryable after every run, including partial or failed runs. 
 
 ## Failure is local
 
-In a large estate, one failed step should not wipe out unrelated work or hide what actually happened. Each operation handles failures according to its role: a fault-tolerant Load can continue independent branches after a node fails while recording downstream nodes as blocked; Test records each validation result on its own; Build stops later installation steps whose prerequisites failed. Completed work and its history stay visible in the catalogue.
+> **A large estate is not one atomic transaction. Fail the affected work, keep what depends on it from building on it, and preserve what completed.**
 
-Build, Load, Test and Workflow do not roll back earlier completed steps. Recovery starts from the installed, data and catalogue state left behind by running a new operation. See [Fault tolerance](../../estate/recovery/fault-tolerance.md) and [fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md).
+Failure policy is operation-specific. A fault-tolerant Load can continue independent selected work after one node fails, and each Table or Folder can declare `Fault tolerance` to choose whether a failure lets readers run on its last published state, leaves them out of the run, or stops the run. Health shows what a failure left behind it. Test records each validation outcome. Build stops later installation barriers when their prerequisites fail. Completed work and its evidence remain visible rather than being hidden behind an operation-wide success flag or an imaginary rollback.
+
+Build, Load, Test and Workflow have no operation-wide rollback. Recovery starts from the actual installed, data and catalogue state left behind; it is a new operation, not the continuation of a hidden transaction. [Fault tolerance](../../estate/recovery/fault-tolerance.md) explains the model, and [fault and outcome vocabulary](../../reference/operation-behaviour/fault-and-outcome-vocabulary.md) defines the exact outcomes and barriers.
 
 ## One project, many estates
 
 Logical item and document names stay constant across environments while workspace configuration supplies the target workspace, catalogue and physical item names. Environment names stay out of SQL and Python source. Each catalogue records the generation and bindings installed in that workspace, and Load and Test follow those recorded bindings.
 
 With Mirror, a development workspace can borrow data from another installed estate using the same logical names, materialising only the objects you modify. See [Logical and physical items](../../estate/environments/logical-and-physical-items.md), [Borrowed and local data](../../estate/mirror/borrowed-and-local-data.md), [The development cycle](../../estate/development-cycle.md) and [workspace configuration reference](../../reference/configuration-files/workspace-config.md).
+
+## Principles of Data Engineering
+
+Weaver implements the engineering practices documented in [Principles of Data Engineering](https://principlesofdataengineering.org/), an open companion book written from nearly a decade of running a large production data warehouse. The book covers the platform-independent reasoning behind change tracking, consumer bookmarks, load mechanics, dependency coupling and fault containment; this documentation covers how Weaver applies them in Microsoft Fabric.

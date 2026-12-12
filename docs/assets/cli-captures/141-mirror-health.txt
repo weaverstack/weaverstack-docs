@@ -1,15 +1,15 @@
 Health
 
-  Read catalogue                                                                                           3.4s
-  Read the mirrored catalogue                                                                              1.9s
-  Check installed items                                                                                    0.2s
-  Read installed objects                                                                                  17.1s
-✓ Health                                                                                                  22.6s
+  Read catalogue                                                                                           5.6s
+  Read the mirrored catalogue                                                                              2.8s
+  Check installed items                                                                                    0.1s
+  Read installed objects                                                                                   2.1s
+✓ Health                                                                                                  10.6s
 
 Weaver Health  Amber
 
 Load    Green
-  Last load activity   0h 1m ago
+  Last load activity   0h 0m ago
   15 succeeded
 
 Tests   Amber
@@ -20,14 +20,14 @@ Tests   Amber
           Warehouse/Operations/Parcel.StatusEvent has been loaded since this validation passed
 
 Build   Green
-  Installed estate consistent (67 objects)
+  Installed estate consistent (69 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.LakehouseCurrentStatus  6.6s
-  Warehouse/Operations/Parcel.Daily                   4.9s
-  Warehouse/Operations/Parcel.LiveStatus              2.5s
-  Warehouse/Operations/Parcel.StatusEvent             2.5s
-  Warehouse/Operations/Reference.Depot                2.2s
+  Warehouse/Operations/Parcel.RawEvents               3.6s
+  Warehouse/Operations/Parcel.LiveStatus              3.6s
+  Warehouse/Operations/Reference.Depot                3.6s
+  Warehouse/Operations/Parcel.LakehouseCurrentStatus  3.1s
+  Warehouse/Operations/Parcel.StatusEvent             2.1s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0

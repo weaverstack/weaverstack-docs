@@ -31,9 +31,10 @@ For Lakehouse and Warehouse validations, see [Test](weaver-documents/test.md), [
 | [Semantic models and Reports](power-bi/index.md) | Native project layout, TMDL policy/composition, annotations, DAX validations and compatibility modes. |
 | [Python API](python/index.md) | Public exports, call shapes and result types. |
 | [CLI](cli.md) | Commands, options and shared CLI behaviour. |
-| [Configuration files](configuration-files/index.md) | Workspace, workflow and Fabric Environment definitions. |
+| [Configuration files](configuration-files/index.md) | Workspace, workflow, build selection and Fabric Environment definitions. |
 | [Operation behaviour](operation-behaviour/index.md) | Selection, state changes, outcomes and failure rules. |
 | [Incremental loading](incremental-loading.md) | The return contract, the consumer bookmark and source change tracking. |
+| [Tracking changes](track-changes.md) | Row-signature change detection (`Comparison columns` / `Comparison exclusions`), `Track changes: true` ended rows, and changing settings in place. |
 | [Reading the catalogue](catalogue-tour.md) | The catalogue tables grouped by the question each answers. |
 | [Catalogue schema](catalogue-schema.md) | Public `_` tables, columns, types and keys. |
 | [Build bundle format](build-bundle-format.md) | Manifest, payload and destination-bound installation handoff. |

@@ -1,0 +1,30 @@
+Load (dry run)
+
+  Read catalogue                                                                                           4.9s
+
+Workspace  Parcel Development
+Catalogue  Warehouse/Catalogue
+Targets
+  Warehouse/Operations
+
+  Build run graph                                                                                          0.0s
+  Plan the run                                                                                             0.0s
+✓ Load (dry run)                                                                                           4.9s
+
+Load plan (dry run) — Workspace Parcel Development
+
+Warehouse/Operations → Operations
+  Load
+    3 tables
+      Parcel.RawEvents
+      Parcel.Events (after Parcel.RawEvents)
+      Reference.Depot
+
+Totals
+  Load      3
+
+6 objects left out (not selected).
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.

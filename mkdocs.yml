@@ -204,6 +204,7 @@ nav:
           - Overview: reference/configuration-files/index.md
           - Workspace configuration: reference/configuration-files/workspace-config.md
           - Workflow configuration: reference/configuration-files/workflow.md
+          - Build selection file: reference/configuration-files/build-selection.md
           - Fabric Environment definition: reference/configuration-files/fabric-environment.md
       - Operation behaviour:
           - Overview: reference/operation-behaviour/index.md
@@ -219,6 +220,7 @@ nav:
           - Session and runtime: reference/operation-behaviour/session-runtime.md
           - Fault and outcome vocabulary: reference/operation-behaviour/fault-and-outcome-vocabulary.md
       - Incremental loading: reference/incremental-loading.md
+      - Tracking changes: reference/track-changes.md
       - Reading the catalogue: reference/catalogue-tour.md
       - Catalogue schema: reference/catalogue-schema.md
       - Build bundle format: reference/build-bundle-format.md

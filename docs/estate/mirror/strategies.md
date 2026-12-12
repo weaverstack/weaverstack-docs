@@ -50,9 +50,9 @@ The result is a mixed estate. Load runs the locally materialised objects, while 
 
 ## Retain protected borrowed contents
 
-When a protected Table or Folder (`Prohibit rebuild: true`) changes or is affected by an upstream change, Build preserves its borrowed data instead of recreating it empty: Warehouse Tables copy via CTAS, Lakehouse Tables use a Delta shallow clone, and Folders use recursive copy, keeping the existing bookmark intact. Note that `Prohibit rebuild` still does not migrate incompatible physical schema changes in place.
+When a kept Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) changes or is affected by an upstream change, Build preserves its borrowed data instead of recreating it empty: Warehouse Tables copy via CTAS (with `_.[Reconcile keys]` restoring the source primary key), Lakehouse Delta Tables copy in full (owning their own data files), and Folders use recursive copy, keeping the existing bookmark intact. Incompatible declared shape or key changes are refused before work starts, while switching `Track changes` on is applied in place.
 
-Review the Build preview before running: Weaver removes the destination wrapper view or shortcut before copying, and a failed copy or clone can leave partial local state with no automatic rollback. Delta shallow clones depend on retained source files, and Folder copy is not an atomic snapshot if the source is changing at the same time. The source itself is never emptied. See [Protecting data](../../lakehouse/protecting-data.md) for when to keep data outside Weaver ownership altogether.
+Review the Build preview before running: Weaver removes the destination wrapper view or shortcut before copying, and a failed copy can leave partial local state with no automatic rollback. A Lakehouse table copy starts a fresh Delta history at the copy, and Folder copy is not an atomic snapshot if the source is changing at the same time. The source itself is never emptied. See [Protecting data](../../lakehouse/protecting-data.md) for when to keep data outside Weaver ownership altogether.
 
 ## Re-mirroring resets the baseline { #treat-re-mirroring-as-a-reset }
 

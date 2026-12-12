@@ -1,7 +1,8 @@
 Load
 
-  Resolve semantic models                                                                                  0.5s
+  Resolve semantic models                                                                                  0.4s
   Read catalogue                                                                                           0.0s
+
 Workspace  Parcel Production
 Catalogue  none
 Targets
@@ -9,13 +10,12 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load SemanticModel/Parcel
-✓   Load SemanticModel/Parcel                                                                              7.7s
-  Execute                                                                                                  7.7s
-✓ Load                                                                                                     8.2s
+✓   Load SemanticModel/Parcel                                                                              5.0s
+  Execute                                                                                                  5.0s
+✓ Load                                                                                                     5.3s
 
 load succeeded: SemanticModel/Parcel
 
 Load summary
     1 succeeded
     0 failed
-    0 blocked

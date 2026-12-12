@@ -14,10 +14,11 @@ Health reads:
 
 - catalogue installations, Registry certification, Table, Folder and Test dictionaries, dependencies, Shortcuts and mirror records;
 - current LoadStatus and TestStatus;
-- only LoadStatistic rows matching the workflow and logical identity in current LoadStatus; and
+- only LoadStatistic rows matching the workflow and logical identity in current LoadStatus;
+- only the Log rows behind a current LoadStatus or TestStatus row (same task, workflow, schema and object) whose result is not Succeeded, Skipped or Pending, for [finding detail](#finding-detail); and
 - by default, physical inventory for selected targets.
 
-Older Log and LoadStatistic rows remain history but are not the current Health activity window. A partial run may leave current objects correlated with different workflows; blocked work can have current status without a LoadStatistic row.
+Older Log and LoadStatistic rows remain history but are not the current Health activity window. A partial run may leave current objects correlated with different workflows; pending work can have current status without a LoadStatistic row.
 
 For borrowed objects, current Load state and matching statistics come from the configured source catalogue. The destination catalogue still supplies topology, validation and Build evidence. The configured source may be in another workspace. If borrowed objects exist but no source catalogue can be resolved, Health fails rather than using copied state as current.
 
@@ -36,8 +37,10 @@ The severity order is **Green**, **Amber**, **Red**. A section with no findings 
 Installed Tables, Folders and registered semantic-model refresh roots are Load subjects. Views and generated runtime artefacts are not, although a View's Build-established time can affect descendants.
 
 - **Green:** the current installed generation was processed successfully, is not older than `as_of`, and is not behind a managed ancestor.
-- **Amber:** no load has processed the object since Build; the latest result contains tolerated rejects or another non-failure state; the last clean completion is older than `as_of`; or a managed ancestor has not been processed in its current generation or was established later.
+- **Amber:** no load has processed the object since Build; the latest result contains tolerated rejects or another non-failure state; the last clean completion is older than `as_of`; a managed ancestor's latest load failed, errored or was blocked, or has not run in its current generation (`load_ancestor_unestablished`); or a managed ancestor was established later.
 - **Red:** the current result is failed, errored or blocked.
+
+A Load run records nothing for a load it [pruned](load.md#fault-tolerance) beneath a failure, so that load keeps its last real outcome. Health reads the pruned chain from ancestry: each load beneath the failed one is Amber `load_ancestor_unestablished`, and its `detail.caused_by` names the failed ancestor. A load that ran on a failed load's last published state reads the same way.
 
 Load times are not compared between members of a dependency cycle, because each reads what another last loaded. A member's own failed, Pending or overdue state is still reported, and a member that has processed nothing makes the others Amber.
 
@@ -60,7 +63,8 @@ Build health checks installed-state consistency, not unbuilt project source. Red
 - a declared Table or Folder without matching Registry certification;
 - a validation declaration without its installed executable/semantic validation definition;
 - an unresolved installed dependency;
-- more than one logical installation claiming one physical address; and
+- more than one logical installation claiming one physical address;
+- an installation whose recorded Fabric item can no longer be verified (`installation_inconsistent`); and
 - when inventory is enabled, a certified object absent from its expected local or borrowed physical form.
 
 Objects that read one another form a dependency cycle. Each cycle with a selected member is a Green `dependency_cycle` finding naming its members; it does not change the section's colour. Build has no Amber classification: the contradictions above are Red.
@@ -73,13 +77,147 @@ The cutoff applies to Load age only. It does not replace dependency freshness: a
 
 ## Report and exit behaviour
 
-The report contains Load, Tests and Build sections, subject and outcome counts, non-Green findings and any `dependency_cycle` finding, selected targets, `generated_at`, `as_of`, current Load workflow/timing summary and matching Load activity where available. A finding includes a condition code and may include logical identity, physical target, runtime outcome, workflow, times and failure count.
+The report contains Load, Tests and Build sections, subject and outcome counts, non-Green findings and any `dependency_cycle` finding, selected targets, `generated_at`, `as_of`, current Load workflow/timing summary and matching Load activity where available. A finding includes a condition code and may include logical identity, physical target, runtime outcome, workflow, times, failure count and a [detail](#finding-detail).
 
 The Python operation returns `HealthReport`; `is_healthy` is true only for Green. The CLI exits `0` only for Green. Amber, Red and command errors exit `1`. Human output conveys status without requiring terminal colour.
 
-`--json` emits the report with a `format_version` field (currently `2`); fields and ordering may evolve across versions.
+`--json` emits the report with a `format_version` field (currently `3`); fields and ordering may evolve across versions.
 
-Health is read-only and never modifies catalogue state or triggers retries.
+### Finding detail
+
+Each finding has a nullable `detail`: the evidence the catalogue already holds about why the finding was raised. It is null when the catalogue records nothing to add. Health adds no catalogue write to produce it. For borrowed objects the Log rows come from the source catalogue, as current Load state does.
+
+| Field | Holds | Read from |
+| --- | --- | --- |
+| `error` | null, or `type` (the exception class leading the error text, when there is one), `code` (the run's error message code), `message` (the error's first line) and `trace` (the non-blank lines after it, at most 20 lines and 2,048 characters) | The `_.Log` row named by the subject's current `_.LoadStatus` or `_.TestStatus`: its recorded `error_message`, else its `Message`; the code from its recorded messages. Present for a load that failed, raised an error or completed with rejects, and for a validation that raised an error. |
+| `rule` | null, or `kind`, `description` and `primary_key` of a Test or Assumption | `_.TestDictionary` |
+| `counts` | non-zero `failure_count`, `missing_count`, `unexpected_count`, `violation_count` and `rows_rejected` | `_.TestStatus` `Failure count`, overlaid by the counts the `_.Log` row records |
+| `caused_by` | `object_id` and `status` of the upstream object whose state left this one without data | Health's own ancestry over current Load state, for blocked loads and validations and for `load_ancestor_unestablished`, including a load a run pruned |
+| `messages` | up to 5 recorded warnings and errors, each `severity`, `code` and `message`, for example a stability or reject warning the load recorded | the `_.Log` row's recorded messages; errors already given as `error` are left out |
+| `truncated` | `true` when the size cap removed something | |
+
+The catalogue records no traceback and no failing rows, so `trace` holds only the lines the run recorded after the error's first line, and a detail never contains sample rows.
+
+Each text in a detail is the text `_.Log` recorded, unchanged: paths, GUIDs and error codes come through as the run wrote them. Anyone who can run Health can already read that table. Each text is capped at 500 characters. A whole detail is capped at 4,096 characters of JSON: Health drops `trace` first, then messages from the last, then shortens the error's first line and the rule's description, and sets `truncated`.
+
+Human output adds one short line under a finding when its detail has something the message does not already say: the error's first line, else the counts, else the first cause, else the first recorded message.
+
+This report follows the [fault-tolerant run](../../estate/recovery/fault-tolerance.md#what-a-run-reports) in which `Exercise.Reading` and `Exercise.DuplicateKey` refused their loads, and two later runs without fault tolerance in which `Exercise.SmallReject` and `Exercise.DuplicateKey` refused their loads. Each Red load carries the error its last run recorded. The two loads pruned beneath `Exercise.Reading` keep their earlier successful loads, so they are Amber and name the failed ancestor. The two readers no load has processed since Build are Amber too. The loads that published with tolerated rejects say how much they left out. The rows that follow, for objects borrowed from the mirrored catalogue, and the Tests and Build sections are omitted:
+
+<!-- cli-capture: {"id": "206-health-detail", "title": "Health · recorded reasons and the failed ancestor"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Health · recorded reasons and the failed ancestor">
+<figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Health
+
+  Read catalogue                                                          18.9s
+  Read the mirrored catalogue                                             17.6s
+  Check installed items                                                    0.1s
+  Read installed objects                                                   6.2s
+<span class="terminal-status-green">✓ Health                                                                  43.0s</span>
+
+<span class="terminal-status-red">Weaver Health  Red</span>
+
+<span class="terminal-status-red">Load    Red</span>
+  Last load activity   0h 7m ago
+<span class="terminal-status-red">  3 failed · 2 pending · 2 rejected · 2 skipped · 480 succeeded</span>
+<span class="terminal-status-red">  Red    Lakehouse/Landing/Tables/Exercise.Reading</span>
+<span class="terminal-status-red">          the last load failed</span>
+          20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified
+<span class="terminal-status-red">  Red    Warehouse/Operations/Exercise.DuplicateKey</span>
+<span class="terminal-status-red">          the last load failed</span>
+          10 of 110 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+<span class="terminal-status-red">  Red    Warehouse/Operations/Exercise.SmallReject</span>
+<span class="terminal-status-red">          the last load failed</span>
+          1 of 101 rows were rejected; without fault tolerance any reject refuses the load, so the target was not modified
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Tables/Exercise.ReadingDaily</span>
+<span class="terminal-status-red">          the last load of Lakehouse/Landing/Tables/Exercise.Reading failed</span>
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.DailyReadingSummary</span>
+<span class="terminal-status-red">          the last load of Lakehouse/Landing/Tables/Exercise.Reading failed</span>
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.DuplicateKeyReader</span>
+          no load has processed this object since it was built
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.WithinGroupReader</span>
+          no load has processed this object since it was built
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Files/Exercise.LandingCsv</span>
+          the last load completed with rejected rows
+          1 of 21 staged files were rejected and left out; the rest were loaded
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Tables/Exercise.ReadingSmall</span>
+          the last load completed with rejected rows
+          1 of 201 rows were rejected and left out; the rest were loaded
+<span class="terminal-status-amber">  Amber  Lakehouse/Landing/Tables/Exercise.ReadingDaily</span>
+          Lakehouse/Landing/Files/Exercise.LandingCsv has been established since this object was loaded
+<span class="terminal-status-amber">  Amber  Warehouse/Operations/Exercise.DailyReadingSummary</span>
+          Lakehouse/Landing/Files/Exercise.LandingCsv has been established since this object was loaded
+[404 lines omitted]
+</code></pre>
+</figure>
+<!-- /cli-capture -->
+
+In `--json`, the refused load's finding carries the recorded error and its rejected-row count:
+
+```json
+{
+  "area": "load",
+  "code": "load_failed",
+  "severity": "red",
+  "status": "failed",
+  "message": "the last load failed",
+  "object_id": "Lakehouse/Landing/Tables/Exercise.Reading",
+  "target": "Lakehouse/Landing",
+  "workflow_id": "[workflow-id]",
+  "started_at": "2026-12-03T14:14:12.671694+00:00",
+  "completed_at": "2026-12-03T14:14:43.901313+00:00",
+  "failure_count": null,
+  "detail": {
+    "error": {
+      "type": null,
+      "code": "primitive_failure",
+      "message": "20 of 220 rows were rejected, 9.1%, over the 5% reject threshold; the target was not modified",
+      "trace": null
+    },
+    "rule": null,
+    "counts": {
+      "rows_rejected": 20
+    },
+    "caused_by": [],
+    "messages": [],
+    "truncated": false
+  }
+}
+```
+
+and the first load pruned beneath it names it in `caused_by`:
+
+```json
+{
+  "area": "load",
+  "code": "load_ancestor_unestablished",
+  "severity": "amber",
+  "status": "succeeded",
+  "message": "the last load of Lakehouse/Landing/Tables/Exercise.Reading failed",
+  "object_id": "Lakehouse/Landing/Tables/Exercise.ReadingDaily",
+  "target": "Lakehouse/Landing",
+  "workflow_id": "[workflow-id]",
+  "started_at": "2026-12-03T13:12:35.183411+00:00",
+  "completed_at": "2026-12-03T13:12:48.387276+00:00",
+  "failure_count": null,
+  "detail": {
+    "error": null,
+    "rule": null,
+    "counts": {},
+    "caused_by": [
+      {
+        "object_id": "Lakehouse/Landing/Tables/Exercise.Reading",
+        "status": "failed"
+      }
+    ],
+    "messages": [],
+    "truncated": false
+  }
+}
+```
+
+Health never writes current state or history. It reports partial state left by other operations; rerunning Health only rereads that state and does not repair, retry or roll it back.
 
 ## Remote mirrored catalogues
 
@@ -106,7 +244,9 @@ Repeating `--catalogue` (Python `catalogue=[...]`) with more than one value read
 
 Without `--item`, every catalogue is reported with its whole installed estate. With `--item`, only catalogues with a named item, and any catalogue that could not be read, are reported; the others are read for their graph and load state and are not inventoried.
 
-**Assessment.** Each reported catalogue is assessed as one catalogue is, with managed ancestry through the others: a foreign ancestor that failed, has not processed, or was established after the reader makes the reader Amber. Load times are not compared between members of a cycle, whichever catalogues hold them. A mirrored catalogue's load state comes from its configured source. See [remote mirrored catalogues](#remote-mirrored-catalogues) for the working-configuration requirement.
+**Assessment.** Each reported catalogue is assessed as one catalogue is, with managed ancestry through the others: a foreign ancestor that failed, has not processed, or was established after the reader makes the reader Amber. A Load run records nothing for a load it [pruned](load.md#fault-tolerance) beneath a failure, so that load keeps its last real outcome. Health reads the pruned chain from ancestry: each load beneath the failed one is Amber `load_ancestor_unestablished`, and its `detail.caused_by` names the failed ancestor. A load that ran on a failed load's last published state reads the same way.
+
+Load times are not compared between members of a cycle, whichever catalogues hold them. A mirrored catalogue's load state comes from its configured source. See [remote mirrored catalogues](#remote-mirrored-catalogues) for the working-configuration requirement.
 
 **Failures.** A catalogue that cannot be read, interpreted or assessed, or whose selected targets cannot be inventoried, keeps its place with the error and no report. It counts as Amber. An object that reads into a catalogue that could not be read, or whose load state could not be interpreted, has an Amber `load_ancestor_unobserved` finding: whether it is current is unverified. These are not command errors.
 

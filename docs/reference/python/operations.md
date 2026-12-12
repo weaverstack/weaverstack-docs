@@ -7,7 +7,7 @@ A Session fixes the Fabric workspace. Operation arguments may supply a catalogue
 ## Lifecycle calls
 
 - `initialise` validates and creates a project and its requested Fabric items. Environment publication is optional.
-- `build` reads project source and normally deploys it. `dry_run=True` returns the canonical read-only preview with no retained bundle; `bundle_only=True` retains a destination-bound bundle without installation. They cannot be combined. Build sources and Power BI items in separate calls.
+- `build` reads project source and normally deploys it. `dry_run=True` returns the canonical read-only preview with no retained bundle, whose `preview.summary()` is the CLI's dry-run text; `bundle_only=True` retains a destination-bound bundle without installation. They cannot be combined. `rebuild=`, `no_rebuild=`, `no_impact=` and `build_selection=` override per-object Build selection for that call, and `confirm=` accepts a callback when `rebuild` overrides `Prohibit rebuild` on a Table or Folder. Without `confirm=` the Build proceeds, a false return cancels it, and a dry run never asks. Build sources and Power BI items in separate calls.
 - `load` runs installed Table/Folder work and semantic-model refresh. `items` is a hard boundary; `names` is whole-name case-insensitive regex selection. Optional `ancestors`/`descendants` expand the original seeds separately within that boundary. Without a catalogue only explicit semantic-model refresh is available.
 - `test` runs installed validations or source/file validations with `files=` or no catalogue. `names=` filters by repeated whole-name regex; `stale=True` runs only installed validations Health does not call Green; `source=` supplies project context. It returns the completed report even for findings or invalid validations; inspect `succeeded` and `status`.
 - `health` reads catalogue and physical state. `inventories=False` omits physical inventory reads.
@@ -17,13 +17,15 @@ The operation model and state transitions are in [How Weaver works](../../gettin
 
 ## Plan before changing state
 
-`plan_mirror` resolves source, destination and item selection without reading Fabric. `check_mirror` checks that plan against the source catalogue without changing Fabric. `mirror` executes a checked plan, emptying destination targets before copying or rebinding state.
+`plan_mirror` resolves source, destination and item selection without reading Fabric. `check_mirror` checks that plan against the source catalogue without changing Fabric. `check_mirror(plan, read_rows=False)` leaves the rows of a source catalogue in another workspace unread, so the plan can be previewed but not mirrored. `mirror` executes a checked plan, emptying destination targets before copying or rebinding state; `dry_run=True` stops after checking and returns a preview whose `summary()` shows what each destination would lose and borrow.
 
 `plan_wipe` settles target order and catalogue disposition. It reads the catalogue when no targets are named and estate discovery is required. `wipe` executes the settled plan; `dry_run=True` reports the work without emptying targets.
 
 `plan_unbind` reads installed claims and physical presence; `unbind` removes those claims without changing physical items. It requires explicit physical targets and a catalogue.
 
-Build, Load and Test accept positive integer `concurrency=` as a total invocation cap, in addition to configured resource limits. `load(ignore_stability_threshold=True)` waives only declared delete/update thresholds for that call, not key checks, failure policy or selection.
+Build, Load and Test accept positive integer `concurrency=` as a total invocation cap, in addition to configured resource limits. `load(ignore_stability_threshold=True)` waives only declared delete/update thresholds for that call, not the reject threshold, key checks, failure policy or selection. `load(fault_tolerant=True)` lets each Table's and Folder's `Fault tolerance` decide what its failure does; see [fault tolerance](../operation-behaviour/load.md#fault-tolerance).
+
+Every operation that takes `dry_run=True` returns the text the CLI prints for `--dry-run` from its result's `summary()`, or from `preview.summary()` for Build; see [dry runs](../cli.md#dry-runs).
 
 Keep a reviewed plan object when approval and execution happen in separate code paths. Passing a settled wipe plan together with new planning arguments is rejected.
 
@@ -34,13 +36,13 @@ Keep a reviewed plan object when approval and execution happen in separate code 
 ### `weaver.build`
 
 ```python
-weaver.build(source=None, *, items: str | Sequence[str] | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, data_sources=None, bind_data_sources: bool=False, dry_run: bool=False, bundle_only: bool=False, bundle_path: str | Path | None=None, concurrency: int | None=None, session=None) -> BuildResult
+weaver.build(source=None, *, items: str | Sequence[str] | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, data_sources=None, bind_data_sources: bool=False, dry_run: bool=False, bundle_only: bool=False, bundle_path: str | Path | None=None, concurrency: int | None=None, rebuild: str | Sequence[str] | None=None, no_rebuild: str | Sequence[str] | None=None, no_impact: str | Sequence[str] | None=None, build_selection=None, confirm=None, session=None) -> BuildResult
 ```
 
 ### `weaver.check_mirror`
 
 ```python
-weaver.check_mirror(plan: MirrorPlan, *, session=None) -> ResolvedMirror
+weaver.check_mirror(plan: MirrorPlan, *, session=None, read_rows: bool=True) -> ResolvedMirror
 ```
 
 ### `weaver.deploy_catalogue_dashboard`
@@ -82,7 +84,7 @@ weaver.load(items: str | Sequence[str] | None=None, *, names: str | Sequence[str
 ### `weaver.mirror`
 
 ```python
-weaver.mirror(items: str | Sequence[str] | None=None, *, no_item: bool=False, plan: MirrorPlan | ResolvedMirror | None=None, workspace: str | None=None, catalogue: str | None=None, mirror: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, session=None) -> MirrorResult
+weaver.mirror(items: str | Sequence[str] | None=None, *, no_item: bool=False, plan: MirrorPlan | ResolvedMirror | None=None, workspace: str | None=None, catalogue: str | None=None, mirror: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, dry_run: bool=False, session=None) -> MirrorResult | MirrorPreview
 ```
 
 ### `weaver.plan_mirror`
@@ -94,7 +96,7 @@ weaver.plan_mirror(items: str | Sequence[str] | None=None, *, no_item: bool=Fals
 ### `weaver.plan_unbind`
 
 ```python
-weaver.plan_unbind(targets: str | Iterable[str], *, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, session=None) -> UnbindPlan
+weaver.plan_unbind(targets: str | Iterable[str], *, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, prune_log: bool=False, session=None) -> UnbindPlan
 ```
 
 ### `weaver.plan_wipe`
@@ -112,7 +114,7 @@ weaver.test(items: str | Sequence[str] | None=None, *, names: str | Sequence[str
 ### `weaver.unbind`
 
 ```python
-weaver.unbind(targets: str | Iterable[str]=(), *, plan: UnbindPlan | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, dry_run: bool=False, session=None) -> UnbindResult
+weaver.unbind(targets: str | Iterable[str]=(), *, plan: UnbindPlan | None=None, workspace: str | None=None, catalogue: str | None=None, environment: str | None=None, workspace_config: str | Path | None=None, prune_log: bool=False, dry_run: bool=False, session=None) -> UnbindResult
 ```
 
 ### `weaver.wipe`

@@ -1,13 +1,14 @@
 Load (dry run)
 
-  Read catalogue                                                                                           7.4s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-✗ Execute                                                                                                  0.0s
-✗ Load (dry run)                                                                                           7.4s
+✗ Plan the run                                                                                             0.0s
+✗ Load (dry run)                                                                                           3.3s
 
-error: no installed loadable object in the requested items matches 'Tables/Parcel[.]DoesNotExist'. Installed: Files/Parcel.Events, Files/Parcel.StatusFiles, Tables/Parcel.CurrentStatus, Tables/Parcel.Event, Tables/Parcel.LiveStatus
+error: no installed loadable object in the requested items matches 'Tables/Parcel.DoesNotExist'. Installed: Files/Parcel.Events, Files/Parcel.StatusFiles, Tables/Parcel.CurrentStatus, Tables/Parcel.Event, Tables/Parcel.LiveStatus

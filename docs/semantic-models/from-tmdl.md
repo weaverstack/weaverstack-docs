@@ -59,31 +59,32 @@ Targets
 
 Build
 
-    Create SemanticModel/ParcelSummary                                                                    20.6s
-  Create Power BI items                                                                                   20.6s
+    Create SemanticModel/ParcelSummary                                                                    20.4s
+  Create Power BI items                                                                                   20.4s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/ParcelSummary                                                                    0.0s
-  Read target inventories                                                                                  0.2s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/ParcelSummary
     changed                 1
     selected for build      1
 
 →   SemanticModel/ParcelSummary · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/ParcelSummary · Deploy semantic definitions · 1 action                                  21.0s</span>
+<span class="terminal-status-green">✓   SemanticModel/ParcelSummary · Deploy semantic definitions · 1 action                                  21.1s</span>
 →   SemanticModel/ParcelSummary · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/ParcelSummary · Verify deployed semantic definitions · 1 action                         20.5s</span>
-  Install                                                                                                 41.5s
-<span class="terminal-status-green">✓ Build                                                                                                   1m02s</span>
+<span class="terminal-status-green">✓   SemanticModel/ParcelSummary · Verify deployed semantic definitions · 1 action                         20.3s</span>
+  Install                                                                                                 41.4s
+<span class="terminal-status-green">✓ Build                                                                                                   1m01s</span>
 
 Installation
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  adfdbe93e8e0f0fafa41c2439baf189510670bd6c74ac0ae45008dd9eda4afb1
+  Bundle  022c8b5f73ad231fe046a302857095a1290b36e5ed37a599e7f8c2bf41cf1694
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -94,7 +95,7 @@ If the project has a [shared policy](shared-policy.md), it applies here too: Par
 
 ## 3. Generate a table from a managed source { #3-generate-from-a-managed-source-only-when-needed }
 
-A table without its own partition can take its columns and partition from a managed Lakehouse or Warehouse source. This requires a catalogue, a built and loaded Lakehouse or Warehouse source, and the permissions and connections needed for the model's storage mode.
+A table without its own partition can take its columns and partition from a managed Lakehouse or Warehouse source. The source Lakehouse or Warehouse must already be built (and loaded if you want data), and you need the permissions and connections the model's storage mode requires. Without a catalogue, the source item must also be a configured target.
 
 This example uses the Warehouse source from [Managed sources](managed-sources.md) (complete that page first if you are starting here) and defines a separate model so `ParcelSummary` stays untouched. Create `PowerBI/Parcel/ParcelSourceSummary.tmdl`:
 

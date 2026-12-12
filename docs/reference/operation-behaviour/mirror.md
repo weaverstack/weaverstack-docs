@@ -41,7 +41,9 @@ The public operation has three stages:
 2. `check_mirror()` verifies the source, resolves source installations and final destinations, and checks borrowed relations, deployed work and recreatable Shortcuts without mutation.
 3. `mirror()` executes the settled plan. An unresolved `MirrorPlan` is checked first; a `ResolvedMirror` is executed as supplied.
 
-The CLI completes both planning and checking, displays the source, destination and selected mappings, then asks about that settled plan. Mirror has no dry-run mode.
+The CLI completes both planning and checking, displays the settled plan in the [shared dry-run frame](../cli.md#dry-runs), then asks about it. The plan shows each destination emptied first, what it borrows from the source as Shortcuts or Views, and the catalogue copied without its load and test history.
+
+`--dry-run` / `mirror(..., dry_run=True)` stops after `check_mirror()` and returns that plan without mutation. It reads only what checking reads, needs no confirmation and no Spark, and the CLI prints it; `--json` writes the plan's mapping.
 
 An interactive CLI run requires confirmation unless `--yes` is present. JSON mode, a non-interactive run, or a run without a prompt requires `--yes`; otherwise nothing is changed. `--non-interactive` disables prompts and browser sign-in but does not authorise destruction.
 
@@ -68,7 +70,7 @@ Each selected destination target is emptied before its borrowed forms are create
 
 `_.Mirror` records each borrowed relation's source, including its workspace, and its physical form. All selected item bindings are published together after required borrowed forms, deployed work and readiness checks succeed. Copied code is local because execution is dispatched from the destination; it does not make borrowed data locally owned or loadable there.
 
-A later Build compares project source with copied Registry certification and destination inventory. An unchanged borrowed object keeps its borrowed form and `_.Mirror` row. A changed or affected selected object has its recorded borrowed form removed and is installed locally. After the physical work, Build sets its `_.Mirror` row's `Row delete datetime`; the row stays as the record of the catalogue mirrored. Catalogue reads take only live rows, so the object is then local. The estate can therefore contain borrowed and local objects together. Edited protected borrowed Tables and Folders materialise locally while keeping their data and bookmarks: Warehouse CTAS, Folder copy and Delta shallow clone leave the source unchanged, though a shallow clone still depends initially on source data files and retention. Failed materialisation blocks certification, and ordinary unprotected objects follow standard replacement and reset rules.
+A later Build compares project source with copied Registry certification and destination inventory. An unchanged borrowed object keeps its borrowed form and `_.Mirror` row. A changed or affected selected object has its recorded borrowed form removed and is installed locally. After the physical work, Build sets its `_.Mirror` row's `Row delete datetime`; the row stays as the record of the catalogue mirrored. Catalogue reads take only live rows, so the object is then local. The estate can therefore contain borrowed and local objects together. Touched borrowed Tables and Folders whose data Build keeps (`Prohibit rebuild` or `--no-rebuild`) materialise locally while keeping their data and bookmarks: Warehouse Tables copy via CTAS (clustered as `_.KeyDictionary` says, then `_.[Reconcile keys]` restores the source primary key), Lakehouse Delta Tables copy in full (owning their own data files, with Delta history starting at the copy), and Lakehouse Folders copy files recursively. The source stays unchanged, failed materialisation blocks certification, and rebuilt objects (`--rebuild` or unprotected changes) build fresh and empty without copying.
 
 ## Failure, partial effects and re-mirroring
 

@@ -35,8 +35,9 @@ weaver catalogue-dashboard --name "Catalogue Dashboard" --workspace-config works
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Catalogue Dashboard
 
-  Check the source catalogue                                                                               1.8s
-  Resolve the Dashboard&#x27;s items                                                                           21.3s
+  Check the catalogues                                                                                     2.6s
+  Resolve the Dashboard&#x27;s items                                                                            0.2s
+
 Workspace  Parcel Development
 Catalogue  none
 Targets
@@ -46,12 +47,16 @@ Targets
 
 Build
 
-    Resolve semantic data sources                                                                          0.3s
+      Create SemanticModel/Catalogue Dashboard                                                            20.4s
+      Create Report/Catalogue Dashboard                                                                   20.4s
+    Create Power BI items                                                                                 40.8s
+    Resolve semantic data sources                                                                          0.0s
       Resolve SemanticModel/Catalogue Dashboard                                                            0.0s
       Resolve Report/Catalogue Dashboard                                                                   0.0s
-    Read target inventories                                                                                0.2s
-    Read semantic sources                                                                                  5.1s
-    Prepare bundle                                                                                         0.4s
+    Read target inventories                                                                                0.1s
+    Read semantic sources                                                                                  0.0s
+    Prepare bundle                                                                                         0.1s
+
 Install selection
   SemanticModel/Catalogue Dashboard
     changed                 1
@@ -61,23 +66,24 @@ Install selection
     selected for build      1
 
 →     SemanticModel/Catalogue Dashboard · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard · Deploy semantic definitions · 1 action                          22.6s</span>
+<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard · Deploy semantic definitions · 1 action                          22.0s</span>
 →     SemanticModel/Catalogue Dashboard, Report/Catalogue Dashboard · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard, Report/Catalogue Dashboard · Verify deployed semantic definitions · 1 action   20.6s</span>
+<span class="terminal-status-green">✓     SemanticModel/Catalogue Dashboard, Report/Catalogue Dashboard · Verify deployed semantic definitions · 1 action   20.5s</span>
 →     Report/Catalogue Dashboard · Deploy Report definitions · 1 action
-<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Deploy Report definitions · 1 action                                   20.4s</span>
+<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Deploy Report definitions · 1 action                                   20.3s</span>
 →     Report/Catalogue Dashboard · Verify deployed Report definitions · 1 action
-<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Verify deployed Report definitions · 1 action                          20.9s</span>
-    Install                                                                                               1m24s
-<span class="terminal-status-green">✓ Build                                                                                                   1m30s</span>
+<span class="terminal-status-green">✓     Report/Catalogue Dashboard · Verify deployed Report definitions · 1 action                          20.8s</span>
+    Install                                                                                               1m23s
+<span class="terminal-status-green">✓ Build                                                                                                   2m04s</span>
 
-  Refresh the Dashboard model                                                                             13.6s
-<span class="terminal-status-green">✓ Catalogue Dashboard                                                                                     2m08s</span>
+  Refresh the Dashboard model                                                                              9.2s
+<span class="terminal-status-green">✓ Catalogue Dashboard                                                                                     2m17s</span>
 
 Catalogue Dashboard  Catalogue Dashboard  in Parcel Development
-  Reads  Parcel Development/Warehouse/Catalogue  (21 tables)
-  SemanticModel Catalogue Dashboard  updated
-  Report        Catalogue Dashboard  updated
+  Reads  22 tables of each catalogue over Direct Lake
+    Parcel Development/Warehouse/Catalogue
+  SemanticModel Catalogue Dashboard  created
+  Report        Catalogue Dashboard  created
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -91,7 +97,7 @@ catalogue_dashboard: Catalogue Dashboard
 ```
 
 - A name that `targets:` deploys a model or Report to is refused, and so is an existing model or Report of that name that is not a Catalogue Dashboard.
-- `--dry-run` reads the catalogues and resolves the Dashboard's items, and changes nothing.
+- `--dry-run` reads the catalogues, says whether the model and Report would be created or updated, and changes nothing. In Import mode it also warns when an update would clear the model's imported data.
 - Run the command again after upgrading Weaver. It replaces the model and Report definitions, so save your own changes under another name.
 - To remove the Dashboard, delete its SemanticModel and Report in Fabric.
 
@@ -144,19 +150,59 @@ The Workspaces and Semantic model pages offer the first three fields. Without a 
 
 The lists in the Filters pane are written when the Dashboard is deployed, so an item or object installed since then is not in them and cannot be selected. A new item shows only while nothing is selected; a new object in a listed item shows while no Object type or Object name is selected. Deploy again to add them to the lists.
 
-One Power BI measure returns a page, and a measure's text is limited to about 2 million characters. A page whose data exceeds that says so, with its size, and asks you to narrow the selection in the Filters pane. [Exported pages](#export-static-pages) carry no such limit.
+One Power BI measure returns a page, and a measure's text is limited to about 2 million characters. Each data section has a hidden size measure that sums row lengths without joining them, so a page whose data exceeds the measure budget reports its size and asks you to narrow the selection in the Filters pane rather than failing in DAX. [Exported pages](#export-static-pages) carry no such limit.
 
 ## Export static pages
 
 `weaver catalogue-dashboard export` writes the deployed Dashboard's pages as static HTML snapshots of the model's data at export. Downloaded local files open in a browser without a running Fabric capacity or the HTML Content visual:
 
 ```bash
-weaver catalogue-dashboard export --path dashboard-pages --workspace-config workspace-development.yml
+weaver catalogue-dashboard export --name "Catalogue Dashboard" --path dashboard-pages --workspace-config workspace-development.yml
 ```
 
 The folder receives one file per page, named by the page, and `index.html`, the Workspaces page. A bar of links at the top of each page opens the others. The data is the deployed model's as it is when you export, with no Filters pane selection. Each page is joined outside Power BI, so it is not limited to the 2 million characters one measure returns. `--name` defaults to `catalogue_dashboard:`.
 
-`--path` is a writable local folder or a OneLake `abfss://` location where the running identity can write. The export runs from a desktop or in a Fabric notebook, so a scheduled notebook can keep an up-to-date snapshot in a Lakehouse:
+Exporting a Dashboard over two catalogues wrote these pages. When a section exceeds one DAX text value, export reads it row by row without requiring redeployment, and refuses rather than truncates if a part exceeds Power BI's query row limit:
+
+<!-- cli-capture: {"id": "212-dashboard-export", "title": "Catalogue Dashboard export · eight pages"} -->
+<p class="terminal-intro">The command returned:</p>
+<figure class="weaver-terminal" aria-label="Catalogue Dashboard export · eight pages">
+<figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
+<pre tabindex="0" aria-label="Terminal output"><code>Export the Catalogue Dashboard
+
+  Find the Dashboard model                                                                                 2.5s
+  Read the page data                                                                                       0.6s
+  Read the page data                                                                                       1.4s
+  Read the page data                                                                                       0.5s
+  Read the page data                                                                                       0.7s
+  Read the page data                                                                                       0.3s
+  Read the page data                                                                                       2.0s
+  Read the page data                                                                                       0.6s
+  Read the page data                                                                                       0.3s
+  Read the page data                                                                                       2.6s
+  Read the page data                                                                                       0.4s
+  Read the page data                                                                                       0.4s
+  Read the page data                                                                                       1.0s
+  Read the page data                                                                                       0.4s
+  Write the pages                                                                                          0.0s
+<span class="terminal-status-green">✓ Export the Catalogue Dashboard                                                                          13.7s</span>
+
+Catalogue Dashboard  Catalogue Dashboard  in Parcel Development
+  Exported to dashboard-pages
+    workspaces.html     Workspaces  298,160 characters
+    overview.html       Items  307,648 characters
+    health.html         Health  307,647 characters
+    orchestration.html  Orchestration  307,630 characters
+    performance.html    Performance  329,994 characters
+    gantt.html          Gantt  313,129 characters
+    entities.html       Entity dictionary  338,391 characters
+    semantic.html       Semantic model  305,625 characters
+  Open dashboard-pages/index.html
+</code></pre>
+</figure>
+<!-- /cli-capture -->
+
+`--path` is a writable local folder or a OneLake `abfss://` location where the running identity can write. A file retained only in a Lakehouse still requires access to that storage; exporting it does not make an unavailable Lakehouse accessible. The export runs from a desktop or in a Fabric notebook, so a scheduled notebook can keep a copy in a Lakehouse:
 
 ```python
 import weaver
@@ -235,6 +281,7 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 - Search for an object and press Enter to select it. Shift adds to the selection.
 - A term containing `*` adds every match: `Parcel.*` selects every object in the `Parcel` schema. Terms combine.
 - **Up** and **Down** set how many dependency levels to show either side of the selection. `‹‹ N` and `N ››` markers expand the neighbours not shown.
+- Hover a node for its name, kind and item, what it reads and what reads it, up to three names a line and then `and N more`. Tests and Assumptions are left out of those lines, and an object with neither says `No recorded lineage`.
 - Drag nodes, zoom, and use ⤢ to fill the page. The side panel shows the selected object's last load, readiness, findings, validations, and what it reads and is read by.
 
 <div class="dashboard-demo"><iframe src="../../assets/catalogue-dashboard/orchestration.html" title="Catalogue Dashboard demo: Orchestration" loading="lazy"></iframe></div>
@@ -244,7 +291,9 @@ The installed dependency graph across Lakehouses, Warehouses and semantic models
 
 Shows whether runs finished on time. Each workflow is one vertical bar in a column for its day, from the time it started at the bottom to the time it finished at the top, with the time of day up the side in the page's time zone. The bar is drawn in blue for the Load part and violet for the Test part, and outlined in red when a record failed. Runs that overlap are never added together. Set a deadline, an hour of that zone, to see which runs ended after it.
 
-Choose a window of 24 hours, 7 days or 30 days, a task and the items. Select a run, in the chart or its table, to list its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
+Choose a window of 24 hours, 7 days or 30 days, a task and the items. The **Workflow** selector lists every run in that window under the chosen task and items, newest first, each with its start, elapsed time, records, failures and short ID; the first is labelled `Latest`. Choosing it follows whichever run is latest. Choosing another keeps that run while the window, task and items still include it, and otherwise returns to the latest. Selecting a run's bar in the chart or its row in the table chooses the same run. The page remembers its choice separately from the Gantt's, because the Gantt offers only the 12 latest workflows.
+
+The chosen run lists its longest object records, Loads first and then Tests. Select an object in that list to see that load's own row counts, read, inserted, updated, deleted and rejected, with the same object's loads in the runs around it, one row each. A Test shows its result and message with the executions around it. Counts are never added across loads.
 
 The Loads and Tests tables give each object's number of loads or executions over the window. Select one to see its latest loads or executions one by one. The largest loads of the last 7 days are listed each by its own counts.
 

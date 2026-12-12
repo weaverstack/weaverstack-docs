@@ -1,26 +1,32 @@
 
 Load (dry run)
 
-[2m⋯[0m Load (dry run)                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    1.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    2.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    3.0s[0m                                                                                                                [0m Read catalogue                                                                                       [2m    3.2s[0m
-[2m⋯[0m Load (dry run)                                                                                       [2m    3.2s[0m                                                                                                               Workspace  Parcel Development
+[2m⋯[0m Load (dry run)                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    0.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    1.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    2.0s[0m                                                                                                               [2m⋯[0m Read catalogue                                                                                       [2m    3.0s[0m                                                                                                                [0m Read catalogue                                                                                       [2m    3.8s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    3.8s[0m                                                                                                               
+Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
-[2m⋯[0m Load (dry run)                                                                                       [2m    3.2s[0m                                                                                                               [2m⋯[0m Build run graph                                                                                      [2m    0.0s[0m                                                                                                                [0m Build run graph                                                                                      [2m    0.0s[0m
-[2m⋯[0m Load (dry run)                                                                                       [2m    3.2s[0m                                                                                                               [2m⋯[0m Execute                                                                                              [2m    0.0s[0m                                                                                                                [0m Execute                                                                                              [2m    0.0s[0m
-[2m⋯[0m Load (dry run)                                                                                       [2m    3.2s[0m                                                                                                               [32m✓[0m Load (dry run)                                                                                       [2m    3.2s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    3.8s[0m                                                                                                               [2m⋯[0m Build run graph                                                                                      [2m    0.0s[0m                                                                                                                [0m Build run graph                                                                                      [2m    0.0s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    3.8s[0m                                                                                                               [2m⋯[0m Plan the run                                                                                         [2m    0.0s[0m                                                                                                                [0m Plan the run                                                                                         [2m    0.0s[0m
+[2m⋯[0m Load (dry run)                                                                                       [2m    3.8s[0m                                                                                                               [32m✓[0m Load (dry run)                                                                                       [2m    3.8s[0m
 
-plan [32msucceeded[0m: Lakehouse/Landing
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Lakehouse/Landing/Files/Parcel.Events
-    validated                load:Lakehouse/Landing/Files/Parcel.StatusFiles
-    validated                load:Lakehouse/Landing/Tables/Parcel.Event
-                             [2mafter load:Lakehouse/Landing/Files/Parcel.Events[0m
-    validated                load:Lakehouse/Landing/Tables/Parcel.CurrentStatus
-                             [2mafter load:Lakehouse/Landing/Tables/Parcel.Event[0m
-    validated                load:Lakehouse/Landing/Tables/Parcel.LiveStatus
-                             [2mafter load:Lakehouse/Landing/Files/Parcel.StatusFiles[0m
+Lakehouse/Landing → Landing
+  Load
+    2 folders
+      Parcel.Events
+      Parcel.StatusFiles
+    3 tables
+      Parcel.Event (after Parcel.Events)
+      Parcel.CurrentStatus (after Parcel.Event)
+      Parcel.LiveStatus (after Parcel.StatusFiles)
 
-Plan
-    5 selected
+Totals
+  Load      5
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.

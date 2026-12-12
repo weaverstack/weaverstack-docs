@@ -6,7 +6,7 @@ If you are new to Weaver, work through [The development cycle](../development-cy
 
 ## Prepare existing destinations in the same workspace
 
-This first example keeps source and destination in one workspace; [mirror from another workspace](#mirror-from-another-workspace) covers a separate development workspace. It starts from the [connected Landing and Operations project](../connected-items/index.md) (`Catalogue`, `Operations` and `Landing`). Mirror requires existing empty destination Warehouses for the catalogue and Operations — it does not create Fabric items.
+This first example keeps source and destination in one workspace; [mirror from another workspace](#mirror-from-another-workspace) covers a separate development workspace. It starts from the [connected Landing and Operations project](../connected-items/index.md) (`Catalogue`, `Operations` and `Landing`). Mirror requires existing destination Warehouses for the catalogue and Operations, which it empties before rebuilding them — it does not create Fabric items.
 
 1. In the Fabric portal, create two Warehouses in `Parcel Development`: `CatalogueDev` and `OperationsDev`.
 2. Add a separate configuration beside the project without modifying `workspace-development.yml`:
@@ -22,7 +22,13 @@ targets:
 
 `mirror` names the source catalogue; `catalogue` and `targets` name the destinations. The source physical item (`Operations`) comes from the source catalogue's recorded binding rather than this file, and only items listed under `targets` are rebound to development copies.
 
-In the terminal, Weaver prints the source catalogue, destination catalogue and target mappings and asks for confirmation before emptying the destinations (Mirror has no `--dry-run` mode). In a Notebook, inspect the plan in the first cell before executing the second.
+Preview the mirror first. The dry run checks the source catalogue and shows what each destination loses, what it borrows from the source and what is kept, without changing anything:
+
+```bash
+weaver mirror --dry-run --workspace-config workspace-mirror.yml
+```
+
+In the Terminal, Weaver shows the same plan again and asks once before emptying the destinations. Compare the plan with the names above; answer `y` only if they match. Declining changes nothing. In a Notebook, review `weaver.mirror(..., dry_run=True).summary()` before running the mirror.
 
 Run Mirror:
 
@@ -34,43 +40,57 @@ weaver mirror --workspace-config workspace-mirror.yml
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Mirror · fork the catalogue into development">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Mirror
+<pre tabindex="0" aria-label="Terminal output"><code>Mirror plan — Workspace Parcel Development
 
-Workspace              Parcel Development
-Source catalogue       Warehouse/Catalogue
-Destination catalogue  Warehouse/CatalogueDev
-Targets
-  Warehouse/Operations → Warehouse/OperationsDev
+Warehouse/CatalogueDev (catalogue)
+  Drop, data lost
+    everything in it, emptied first, with its load and test history
+  Create
+    every item&#x27;s rows, copied from Warehouse/Catalogue, with their load progress, load and test status
+  Keep
+    Warehouse/Catalogue, only read; its load and test history is not copied
+
+Warehouse/Operations → OperationsDev
+  Drop, data lost
+    everything in OperationsDev, emptied first
+  Create
+    its procedures and functions, copied from Operations
+  Borrow from the source
+    1 view, as views over Operations
+    9 tables, as views over Operations
+    9 shortcuts, to other items, recreated
+  Keep
+    Warehouse/Operations, which is only read
 
 Empty these targets? This cannot be undone. [y/N] y
 
 Mirror
 
-  Planning the mirror                                                                                      1.8s
+  Planning the mirror                                                                                      5.0s
 →   Wipe Warehouse/CatalogueDev · 1 action
 →   Wipe Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 0.7s</span>
-→   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                0.7s</span>
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action                                        0.0s</span>
-→   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions
+<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                0.4s</span>
 →   Reconstruct Warehouse/OperationsDev · 2 actions
 →   Recreate views over other items in Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.2s</span>
-<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.4s</span>
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      6.9s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 0.7s</span>
+→   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action
+<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.3s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action                                        0.0s</span>
+→   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions
+<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.5s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      4.2s</span>
 →   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          4.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          4.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.7s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.6s</span>
 →   Recreate catalogue views in Warehouse/OperationsDev · 1 action
 <span class="terminal-status-green">✓   Recreate catalogue views in Warehouse/OperationsDev · 1 action                                         0.1s</span>
 →   Copy procedures and functions into Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.3s</span>
+<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.4s</span>
 →   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                            7.8s</span>
-  Mirroring                                                                                               20.9s
-<span class="terminal-status-green">✓ Mirror                                                                                                  24.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                           10.3s</span>
+  Mirroring                                                                                               20.3s
+<span class="terminal-status-green">✓ Mirror                                                                                                  26.6s</span>
 
 Mirror complete
   Catalogue  Warehouse/Catalogue → Warehouse/CatalogueDev
@@ -94,16 +114,16 @@ weaver health --workspace-config workspace-mirror.yml
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           3.4s
-  Read the mirrored catalogue                                                                              1.9s
-  Check installed items                                                                                    0.2s
-  Read installed objects                                                                                  17.1s
-<span class="terminal-status-green">✓ Health                                                                                                  22.6s</span>
+  Read catalogue                                                                                           5.6s
+  Read the mirrored catalogue                                                                              2.8s
+  Check installed items                                                                                    0.1s
+  Read installed objects                                                                                   2.1s
+<span class="terminal-status-green">✓ Health                                                                                                  10.6s</span>
 
 <span class="terminal-status-amber">Weaver Health  Amber</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 1m ago
+  Last load activity   0h 0m ago
 <span class="terminal-status-green">  15 succeeded</span>
 
 <span class="terminal-status-amber">Tests   Amber</span>
@@ -114,14 +134,14 @@ weaver health --workspace-config workspace-mirror.yml
 <span class="terminal-status-green">          Warehouse/Operations/Parcel.StatusEvent has been loaded since this validation passed</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (67 objects)
+  Installed estate consistent (69 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.LakehouseCurrentStatus  6.6s
-  Warehouse/Operations/Parcel.Daily                   4.9s
-  Warehouse/Operations/Parcel.LiveStatus              2.5s
-  Warehouse/Operations/Parcel.StatusEvent             2.5s
-  Warehouse/Operations/Reference.Depot                2.2s
+  Warehouse/Operations/Parcel.RawEvents               3.6s
+  Warehouse/Operations/Parcel.LiveStatus              3.6s
+  Warehouse/Operations/Reference.Depot                3.6s
+  Warehouse/Operations/Parcel.LakehouseCurrentStatus  3.1s
+  Warehouse/Operations/Parcel.StatusEvent             2.1s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0
@@ -171,7 +191,7 @@ Build compares your project against the copied catalogue declarations: the edite
 
 Borrowed Warehouse Tables and Views appear as local Views; borrowed Lakehouse Tables and Folders use shortcuts (with local wrapper Views for source Views). Health reads borrowed Load state from the source catalogue and local state from development.
 
-When a protected borrowed Table or Folder (`Prohibit rebuild: true`) changes or is affected, Build preserves its contents via Warehouse CTAS, Delta shallow clone or recursive Folder copy, keeping its bookmark intact. Note that Delta shallow clones still depend on source file retention, Folder copies are not atomic snapshots while the source changes, and `Prohibit rebuild` applies only to Build — not Wipe or re-mirroring (see [Protecting data](../../lakehouse/protecting-data.md)).
+When a kept borrowed Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) changes or is affected, Build preserves its contents by copying from the source — Warehouse CTAS (with its primary key restored by `_.[Reconcile keys]`), full Lakehouse Delta table copy, or recursive Folder copy — keeping its bookmark intact. Lakehouse table copies own their own files with history starting at the copy. Note that Folder copies are not atomic snapshots while the source changes, and `Prohibit rebuild` applies only to Build (unless overridden with `--rebuild`), not Wipe or re-mirroring (see [Protecting data](../../lakehouse/protecting-data.md)).
 
 ## Mirror from another workspace
 

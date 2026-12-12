@@ -78,9 +78,9 @@ weaver initialise \
 
 ## Execution
 
-Initialisation creates missing Fabric items and writes the project files. Existing items, edited source files and physical bindings are preserved. Rerunning with another item extends the configuration; omitting an existing item does not remove it. New file or identity collisions are refused before project writes or item creation. An unchanged selection is idempotent. `--example Parcel` or `--example Sales` adds the named example for the selected items; omitting the option adds no example content. `--publish-environment` publishes the Environment after setup.
+Initialisation creates missing Lakehouses, Warehouses, the catalogue Warehouse and the Environment, and writes the project files. A semantic model or Report is added to the project, and the first Build creates it in Fabric. Existing items, edited source files and physical bindings are preserved. Rerunning with another item extends the configuration; omitting an existing item does not remove it. New file or identity collisions are refused before project writes or item creation. An unchanged selection is idempotent. `--example Parcel` or `--example Sales` adds the named example for the selected items; omitting the option adds no example content. `--publish-environment` publishes the Environment after setup.
 
-`--dry-run` resolves the requested setup and reports planned items and files without creating or writing them.
+`--dry-run` resolves the requested setup and reports planned items and files without creating or writing them. With `--publish-environment` it says the Environment would be published.
 
 ## Interaction
 
@@ -90,7 +90,9 @@ The wizard offers None, Parcel or Sales and reviews all choices before making ch
 
 ## Output and exit behaviour
 
-Human output lists each item as existing or created, states Environment publication status, and gives the next lifecycle commands. A dry run lists planned changes and says that nothing changed.
+Human output lists each item as existing or created, states Environment publication status, and gives the next lifecycle commands. A dry run uses the [shared dry-run frame](../cli.md#dry-runs), with Fabric items and project files as its two groups. Files already in the folder are counted as kept. A note says whether the Environment would be published.
+
+`weaver.initialise(dry_run=True)` returns a report whose `summary()` is the same text.
 
 `--json` emits the current initialisation report as one JSON document. Its fields are not presented here as a compatibility contract.
 

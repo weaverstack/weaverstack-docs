@@ -3,23 +3,69 @@
  * Brand values follow weaverstack.dev/assets/site.css; the mark uses the approved PNG artwork.
  * Overrides stay under Material's classes so reference-page structure remains intact.
  */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+}
+
 :root {
-  --weaver-paper: #f7f7f6;
-  --weaver-paper-deep: #ececea;
+  --weaver-paper: #ffffff;
+  --weaver-paper-deep: #f6f8fa;
   --weaver-surface: #ffffff;
-  --weaver-ink: #0c1520;
-  --weaver-ink-soft: #232e3a;
-  --weaver-muted: #4b5661;
+  --weaver-ink: #0f172a;
+  --weaver-ink-soft: #334155;
+  --weaver-muted: #64748b;
   --weaver-blue: #1d44d4;
-  --weaver-blue-dark: #112a76;
-  --weaver-blue-soft: #e2e8ff;
-  --weaver-line: rgba(12, 21, 32, 0.2);
-  --weaver-line-strong: rgba(12, 21, 32, 0.42);
-  --weaver-code: #101c2c;
-  --weaver-code-text: #dfe7f7;
+  --weaver-blue-dark: #1633a6;
+  --weaver-blue-soft: #eef2ff;
+  --weaver-line: #e2e8f0;
+  --weaver-line-strong: #cbd5e1;
+  --weaver-code: #0f172a;
+  --weaver-code-text: #e2e8f0;
+  --weaver-inline-code-bg: #f1f5f9;
+  --weaver-inline-code-border: #e2e8f0;
+  --weaver-admonition-head: #f8fafc;
   --weaver-focus: rgba(29, 68, 212, 0.55);
-  --weaver-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --weaver-mono: "SFMono-Regular", "Cascadia Code", "Liberation Mono", Menlo, monospace;
+  --weaver-sans: "IBM Plex Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --weaver-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 [data-md-color-scheme="default"] {
@@ -60,10 +106,13 @@
   --weaver-blue: #8fb0ff;
   --weaver-blue-dark: #b9ccff;
   --weaver-blue-soft: #1b315e;
-  --weaver-line: rgba(247, 247, 246, 0.18);
-  --weaver-line-strong: rgba(247, 247, 246, 0.36);
-  --weaver-code: #080f18;
+  --weaver-line: rgba(247, 247, 246, 0.13);
+  --weaver-line-strong: rgba(247, 247, 246, 0.26);
+  --weaver-code: #0b121c;
   --weaver-code-text: #e5ecfa;
+  --weaver-inline-code-bg: rgba(247, 247, 246, 0.08);
+  --weaver-inline-code-border: rgba(247, 247, 246, 0.12);
+  --weaver-admonition-head: rgba(143, 176, 255, 0.08);
   --weaver-focus: rgba(143, 176, 255, 0.7);
   --md-default-fg-color: var(--weaver-ink);
   --md-default-fg-color--light: var(--weaver-ink-soft);
@@ -308,15 +357,16 @@ input {
 .md-typeset h3,
 .md-typeset h4 {
   color: var(--weaver-ink);
-  font-weight: 680;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
 }
 
 .md-typeset h1 {
   margin-bottom: 1.1rem;
-  font-size: 2rem;
-  letter-spacing: -0.035em;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.028em;
 }
 
 .md-typeset h2 {
@@ -406,8 +456,9 @@ input {
 }
 
 .md-typeset :not(pre) > code {
-  color: var(--weaver-blue-dark);
-  background: var(--weaver-blue-soft);
+  color: var(--weaver-ink);
+  background: var(--weaver-inline-code-bg);
+  border: 1px solid var(--weaver-inline-code-border);
   box-shadow: none;
   word-break: break-word;
 }
@@ -417,6 +468,8 @@ input {
   background: var(--weaver-code);
   font-size: 0.69rem;
   line-height: 1.68;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -479,7 +532,7 @@ input {
 .md-typeset .highlight,
 .md-typeset .highlighttable {
   border: 1px solid var(--weaver-line);
-  border-radius: 0.55rem;
+  border-radius: 0.45rem;
   background: var(--weaver-code);
   box-shadow: none;
   overflow: hidden;
@@ -487,7 +540,12 @@ input {
 
 .md-typeset .highlighttable .linenos {
   color: #9fb0c8;
-  background: #0b1624;
+  background: #0d141e;
+}
+
+.md-typeset .highlighttable .linenos a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .md-clipboard,
@@ -509,15 +567,15 @@ input {
   background: var(--weaver-surface);
   border: 1px solid var(--weaver-line);
   border-left: 3px solid var(--weaver-blue);
-  border-radius: 0 0.45rem 0.45rem 0;
+  border-radius: 0.4rem;
   box-shadow: none;
 }
 
 .md-typeset .admonition-title,
 .md-typeset summary {
   color: var(--weaver-ink);
-  background: color-mix(in srgb, var(--weaver-blue-soft) 62%, var(--weaver-surface));
-  font-weight: 680;
+  background: var(--weaver-admonition-head);
+  font-weight: 650;
 }
 
 .md-typeset .admonition-title::before,
@@ -679,8 +737,8 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
-  border: 1px solid var(--weaver-line-strong);
-  border-radius: 0.65rem;
+  border: 1px solid var(--weaver-line);
+  border-radius: 0.45rem;
   color: var(--weaver-code-text);
   background: var(--weaver-code);
   text-align: left;
@@ -694,8 +752,8 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
   justify-content: space-between;
   gap: 0.4rem 1rem;
   margin: 0;
-  padding: 0.65rem 0.9rem;
-  border-bottom: 1px solid rgba(223, 231, 247, 0.18);
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(223, 231, 247, 0.12);
   color: var(--weaver-code-text);
   font: 600 0.7rem/1.5 var(--weaver-mono);
 }
@@ -728,6 +786,7 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
   color: inherit;
   font: inherit;
   white-space: pre;
+  overflow-wrap: normal;
 }
 .md-typeset .weaver-terminal pre:focus-visible {
   outline: 2px solid #9dccff;
@@ -745,8 +804,8 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
   min-width: 0;
   margin: 1.25rem 0;
   overflow: hidden;
-  border: 1px solid var(--weaver-line-strong);
-  border-radius: 0.65rem;
+  border: 1px solid var(--weaver-line);
+  border-radius: 0.45rem;
   color: var(--weaver-code-text);
   background: var(--weaver-code);
 }
@@ -756,8 +815,8 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
 .md-typeset .language-bash.highlight::before {
   content: "Terminal";
   display: block;
-  padding: 0.65rem 0.9rem;
-  border-bottom: 1px solid rgba(223, 231, 247, 0.18);
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(223, 231, 247, 0.12);
   color: var(--weaver-code-text);
   font: 600 0.7rem/1.5 var(--weaver-mono);
 }
@@ -823,11 +882,10 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
 .md-typeset .project-overview-files,
 .md-typeset .project-overview-dag { min-width: 0; }
 .md-typeset .project-overview .project-overview-label {
-  margin: 0 0 0.7rem;
-  padding: 0.4rem 0 0;
-  border-top: 2px solid var(--weaver-blue);
-  color: var(--weaver-blue-dark);
-  font: 600 0.75rem/1.4 var(--weaver-sans);
+  margin: 0 0 0.65rem;
+  padding: 0;
+  color: var(--weaver-muted);
+  font: 600 0.74rem/1.4 var(--weaver-sans);
   text-align: left;
   max-width: none;
 }
@@ -855,17 +913,17 @@ html .md-footer-meta.md-typeset .md-copyright a:hover {
 .md-typeset .project-diagram-scroll { overflow-x: auto; scrollbar-color: var(--weaver-line-strong) transparent; }
 .parcel-diagram { display: block; width: 100%; min-width: 700px; height: auto; font-family: var(--pv-sans); }
 .parcel-diagram .parcel-band rect { fill: var(--pv-band); stroke: var(--pv-line); stroke-width: 1; }
-.parcel-diagram .band-1 rect, .parcel-diagram .band-3 rect { fill: var(--pv-paper); }
-.parcel-diagram .parcel-band-title { fill: var(--pv-ink); font-size: 19px; font-weight: 650; }
+.parcel-diagram .band-1 rect, .parcel-diagram .band-3 rect { fill: var(--weaver-paper-deep); }
+.parcel-diagram .parcel-band-title { fill: var(--pv-ink); font-size: 19px; font-weight: 600; }
 .parcel-diagram .parcel-band-sub { fill: var(--pv-muted); font-size: 15px; }
-.parcel-diagram .parcel-node rect { fill: var(--pv-surface); stroke: var(--pv-blue); stroke-width: 1.2; }
-.parcel-diagram .parcel-file rect { fill: var(--pv-green-soft); stroke: var(--pv-green); }
-.parcel-diagram .parcel-shortcut rect { fill: var(--pv-amber-soft); stroke: var(--pv-amber); }
-.parcel-diagram .parcel-model rect, .parcel-diagram .parcel-report rect { fill: var(--pv-blue-soft); }
+.parcel-diagram .parcel-node rect { fill: var(--pv-surface); stroke: var(--weaver-ink-soft); stroke-width: 1.2; }
+.parcel-diagram .parcel-file rect { fill: var(--weaver-paper-deep); stroke: var(--weaver-muted); }
+.parcel-diagram .parcel-shortcut rect { fill: var(--weaver-paper-deep); stroke: var(--weaver-muted); stroke-dasharray: 4 3; }
+.parcel-diagram .parcel-model rect, .parcel-diagram .parcel-report rect { fill: var(--pv-blue-soft); stroke: var(--pv-blue); }
 .parcel-diagram .parcel-node-title { fill: var(--pv-ink); text-anchor: middle; font-weight: 600; }
-.parcel-diagram .parcel-node-sub { fill: var(--pv-muted); text-anchor: middle; font-size: 17px; }
-.parcel-diagram .parcel-edge { fill: none; stroke: var(--pv-blue); stroke-width: 1.5; }
-.parcel-diagram .parcel-binding { stroke-dasharray: 4 3; }
+.parcel-diagram .parcel-node-sub { fill: var(--pv-muted); text-anchor: middle; font-size: 16px; }
+.parcel-diagram .parcel-edge { fill: none; stroke: var(--weaver-muted); stroke-width: 1.4; }
+.parcel-diagram .parcel-binding { stroke-dasharray: 4 3; stroke: var(--pv-blue); }
 .parcel-diagram .parcel-binding-label { fill: var(--pv-muted); text-anchor: middle; font-size: 12px; }
 @media (min-width: 76em) {
   .md-typeset .parcel-diagram { min-width: 0; }

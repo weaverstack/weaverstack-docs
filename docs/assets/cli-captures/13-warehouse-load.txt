@@ -1,6 +1,7 @@
 Load
 
-  Read catalogue                                                                                           3.5s
+  Read catalogue                                                                                           5.7s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -8,17 +9,16 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.StatusEvent
-✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    4.9s
-  Execute                                                                                                  5.0s
+✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    5.4s
+  Execute                                                                                                  5.5s
   Record what the run did                                                                                  0.7s
-✓ Load                                                                                                     9.2s
+✓ Load                                                                                                    12.0s
 
 load succeeded: Warehouse/Operations
 
 Load summary
     1 succeeded
     0 failed
-    0 blocked
   Rows
     read                   3
     inserted               3
@@ -26,4 +26,4 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 117a9e4b54d34e759857595f1a0ac3a8
+  Workflow: a7447f99bf3142d299c28be1d5012345

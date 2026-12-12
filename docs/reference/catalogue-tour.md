@@ -35,7 +35,7 @@ Build reconciles these tables for the logical items it installs.
 | `_.TableDictionary` | The installed declarations for Tables and Views, including their descriptive, key and load metadata. | You need to understand what an installed Table or View is meant to represent or how it loads. |
 | `_.FolderDictionary` | The installed declarations for managed Folders and the file scope each declaration owns. | You need to understand a Folder's purpose or managed file boundary. |
 | `_.ColumnDictionary` | Authored column descriptions and Weaver-managed surrogate columns. It is not a physical column inventory. | You need installed column documentation or need to identify a managed identity column. |
-| `_.KeyDictionary` | Declared primary and unique keys as logical metadata. | You need to understand how rows are identified; the rows do not imply physical indexes or constraints. |
+| `_.KeyDictionary` | Declared primary and unique keys, and each Table's `Cluster by` columns. | You need to understand how rows are identified and how a Table is clustered. |
 | `_.ForeignKeyDictionary` | Declared relationships between column sets, including cross-item relationships. | You need to trace relationship metadata; the rows do not imply database constraints. |
 | `_.TestDictionary` | Which Tests and Assumptions Build installed and the descriptive metadata for each. | You need to inventory validations or distinguish their kinds. |
 | `_.Dependency` | Authored dependency references and the logical objects to which Weaver resolved them. | You need to explain Build impact or Load and Test ordering. |
@@ -46,6 +46,7 @@ Build reconciles these tables for the logical items it installs.
 | `_.SemanticModelMeasure` | Native measure expressions and formatting. | You need the recorded measure definition. |
 | `_.SemanticModelRelationship` | Native relationship endpoints and behaviour. | You need the recorded relationship metadata. |
 | `_.SemanticModelTest` | DAX validation queries and their supported Expected-source metadata. | You need installed semantic validation work. |
+| `_.LineageNode` / `_.LineageEdge` | Build's per-item projection of the installed dependency graph, keyed so reports can draw lineage without resolving references. | You need lineage for a report or dashboard. |
 
 Models and Reports also have Installation and Registry rows when a catalogue is used. Linked Reports carry their model dependency; a Report has no data refresh or Test step of its own. Source edges describe resolved managed and registered lineage, not every unmanaged external connection.
 
@@ -72,7 +73,7 @@ History remains after an object is rebuilt.
 | `_.Log` | A history of settled Weaver work, correlated by workflow. | You need to reconstruct a run or investigate a failed or blocked unit of work. |
 | `_.LoadStatistic` | The row counts and timing recorded for each Load. | You need to understand what a Load moved or compare activity across runs. |
 
-`_.LoadStatus` gives the current outcome. `_.LoadStatistic` gives the activity for a particular Load. A blocked Load can have current status without a load statistic because no data work ran.
+`_.LoadStatus` gives the current outcome. `_.LoadStatistic` gives the activity for a particular Load. A load pruned beneath a failure records nothing: its current status stays its last real outcome, with no new Log row or load statistic.
 
 ## Mirrored and borrowed state
 

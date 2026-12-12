@@ -1,0 +1,15 @@
+
+Execute
+
+[2m⋯[0m Execute                                                                                              [2m    0.0s[0m                                                                                                               [2m⋯[0m Execute                                                                                              [2m    1.0s[0m                                                                                                               [2m⋯[0m Execute                                                                                              [2m    2.0s[0m                                                                                                               [32m✓[0m Execute                                                                                              [2m    2.4s[0m
+
+Table         Rows
+------------  ----
+Installation  3
+Mirror        0
+LoadStatus    6
+TestStatus    2
+Bookmark      6
+Log           3
+[2m(6 rows)[0m
+[2mtsql on CatalogueDev in 2.4s[0m

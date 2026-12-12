@@ -69,24 +69,25 @@ Build
   Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
     selected for build      1
 
 →   SemanticModel/Parcel · Deploy semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         20.8s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         21.1s</span>
 →   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action
-<span class="terminal-status-green">✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.5s</span>
+<span class="terminal-status-green">✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.3s</span>
   Install                                                                                                 41.4s
-<span class="terminal-status-green">✓ Build                                                                                                   41.7s</span>
+<span class="terminal-status-green">✓ Build                                                                                                   41.5s</span>
 
 Installation
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  c12834f2415a23a6f9563e52fdd349f315874111a1413c36013ad132145c572e
+  Bundle  b342ef06ce7697b381eb214085a49ae0ee2f2801b4d2a6ad3ce47762427e927a
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -136,7 +137,7 @@ Build
   Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
 <span class="terminal-status-red">✗ Prepare bundle                                                                                           0.0s</span>
-<span class="terminal-status-red">✗ Build                                                                                                    0.3s</span>
+<span class="terminal-status-red">✗ Build                                                                                                    0.1s</span>
 
 <span class="terminal-status-red">error: PowerBI/Parcel/Parcel.tmdl:6: Parcel.DisplayFolder: requires a non-empty display folder</span>
 </code></pre>

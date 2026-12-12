@@ -55,17 +55,17 @@ This runs the definitions last installed by Build (run Build first if your fix c
 After correcting the cause, preview a seed and its downstream work:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --descendants --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --descendants --dry-run --workspace-config workspace-development.yml
 ```
 
-Drop `--dry-run` once the selection looks right. `--name` takes a full-name regular expression (hence `[.]` for the literal dot). Expansion stays within the named items and does not pull in unselected sibling prerequisites. See [Run part of an estate](../selective-runs/index.md) for examples in both directions.
+Drop `--dry-run` once the selection looks right. `--name` takes the object's name; it is matched as a whole-name regular expression. Expansion stays within the named items and does not pull in unselected sibling prerequisites. See [Run part of an estate](../selective-runs/index.md) for examples in both directions.
 
 ## Reconstruct a Table
 
 Reload **empties each reached selected Table and resets its bookmark/progress before loading it**. Use it only when reconstruction from empty is intended:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --dry-run --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --reload --dry-run --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "130-reload-preview", "title": "Reload preview · one Table"} -->
@@ -74,22 +74,34 @@ weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --dry-ru
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.0s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           2.7s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.0s</span>
 
-<span class="terminal-status-green">plan (reload) succeeded: Warehouse/Operations</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Warehouse/Operations/Parcel.StatusEvent
+Warehouse/Operations → Operations
+  Drop, data lost
+    1 table, emptied and reloaded from the start
+      Parcel.StatusEvent
 
-Plan
-    1 selected
+--reload empties every selected table and resets its load progress, so each loads again from the start of its source. The rows there now are lost.
+
+Totals
+  Drop, data lost      1
+
+8 objects left out (not selected).
+
+Run weaver load --reload without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -97,7 +109,7 @@ Plan
 The preview names exactly the Tables that will be emptied. Then run it:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --reload --workspace-config workspace-development.yml
 ```
 
 <!-- cli-capture: {"id": "131-reload", "title": "Reload · reconstruct StatusEvent from empty"} -->
@@ -106,7 +118,8 @@ weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --reload --worksp
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.8s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -114,17 +127,16 @@ Targets
 
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    2.5s</span>
-  Execute                                                                                                  3.2s
-  Record what the run did                                                                                  0.4s
-<span class="terminal-status-green">✓ Load                                                                                                     6.3s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +3 ~0 -0 !0)                                    3.2s</span>
+  Execute                                                                                                  3.9s
+  Record what the run did                                                                                  1.0s
+<span class="terminal-status-green">✓ Load                                                                                                     8.8s</span>
 
 <span class="terminal-status-green">load (reload) succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    1 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   3
     inserted               3
@@ -132,7 +144,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: e0d44df3ceb54cb48ac6f0446ab371f7
+  Workflow: a53ad0d83dfc4909acfd1f2cc98b3039
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -143,7 +155,7 @@ Plain named Reload runs only the matched Tables; adding `--ancestors` or `--desc
 
 ## Continue partial work only when its output is usable
 
-`--fault-tolerant` lets independent branches continue after a failure and lets a Table or Folder publish valid rows or files while setting rejected ones aside. Downstream nodes can still run after an upstream execution failure (reading whatever data is currently in the upstream table), whereas unresolved or invalid upstream nodes still block their descendants. Loads with rejects do not advance the bookmark, so review the run report before using partial output.
+`--fault-tolerant` lets independent work continue and can publish valid rows/files alongside retained rejects, up to each object's reject threshold. It does not turn failures into success. By default a descendant runs after an upstream load fails and reads what that load last published; a Table or Folder that declares `Fault tolerance: block` keeps everything beneath it out of the run instead, and unresolved upstream work always does. Review node outcomes before using partial output. Rejecting loads do not establish a clean bookmark boundary.
 
 ```bash
 weaver load Warehouse/Operations --stale --fault-tolerant --workspace-config workspace-development.yml
@@ -152,10 +164,10 @@ weaver load Warehouse/Operations --stale --fault-tolerant --workspace-config wor
 Stability-threshold breaches still refuse the load even with `--fault-tolerant`. When a large update or delete is intentional, waive the percentage caps for that single run with `--ignore-stability-threshold`:
 
 ```bash
-weaver load Warehouse/Operations --name 'Parcel[.]StatusEvent' --ignore-stability-threshold --workspace-config workspace-development.yml
+weaver load Warehouse/Operations --name Parcel.StatusEvent --ignore-stability-threshold --workspace-config workspace-development.yml
 ```
 
-Null and unique-key checks still apply even with `--ignore-stability-threshold` and `--fault-tolerant`. See [Partial failures, rejected data and stability thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#outcomes-and-failure-policy) for the full rules.
+This flag does not waive the reject threshold or null and unique-key checks, change definitions or reset bookmarks. An incremental merge violating an existing unique key is fatal even with fault tolerance. See [rejected data and thresholds](partial-failures.md) and [Load failure policy](../../reference/operation-behaviour/load.md#fault-tolerance) before choosing continuation.
 
 ## Rerun validation
 
@@ -187,9 +199,10 @@ These commands assume the Parcel model and Report are in the project and configu
 
 ## Refresh a mirrored baseline
 
-Re-mirror **empties and reconstructs the destination catalogue and every selected destination target**, replacing local materialisations in that boundary. The source items remain untouched. Use it only to replace a mirrored development estate with a fresh source baseline. Run it with the mirror configuration from [Develop using Mirror](../mirror/index.md), not the estate's own configuration:
+Re-mirror **empties and reconstructs the destination catalogue and every selected destination target**, replacing local materialisations in that boundary. The source items remain untouched. Use it only to replace a mirrored development estate with a fresh source baseline. Run it with the mirror configuration from [Develop using Mirror](../mirror/index.md), not the estate's own configuration. Preview what each destination loses and borrows first; the dry run checks the source and changes nothing:
 
 ```bash
+weaver mirror --dry-run --workspace-config workspace-mirror.yml
 weaver mirror --workspace-config workspace-mirror.yml
 ```
 
@@ -197,43 +210,57 @@ weaver mirror --workspace-config workspace-mirror.yml
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Mirror · replace the development baseline">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Mirror
+<pre tabindex="0" aria-label="Terminal output"><code>Mirror plan — Workspace Parcel Development
 
-Workspace              Parcel Development
-Source catalogue       Warehouse/Catalogue
-Destination catalogue  Warehouse/CatalogueDev
-Targets
-  Warehouse/Operations → Warehouse/OperationsDev
+Warehouse/CatalogueDev (catalogue)
+  Drop, data lost
+    everything in it, emptied first, with its load and test history
+  Create
+    every item&#x27;s rows, copied from Warehouse/Catalogue, with their load progress, load and test status
+  Keep
+    Warehouse/Catalogue, only read; its load and test history is not copied
+
+Warehouse/Operations → OperationsDev
+  Drop, data lost
+    everything in OperationsDev, emptied first
+  Create
+    its procedures and functions, copied from Operations
+  Borrow from the source
+    1 view, as views over Operations
+    9 tables, as views over Operations
+    9 shortcuts, to other items, recreated
+  Keep
+    Warehouse/Operations, which is only read
 
 Empty these targets? This cannot be undone. [y/N] y
 
 Mirror
 
-  Planning the mirror                                                                                      1.5s
+  Planning the mirror                                                                                      2.7s
 →   Wipe Warehouse/CatalogueDev · 1 action
 →   Wipe Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 1.2s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/CatalogueDev · 1 action                                                                 1.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action
 <span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: creating schemas · 1 action                                        0.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions
-<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                1.3s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/OperationsDev · 1 action                                                                1.1s</span>
 →   Reconstruct Warehouse/OperationsDev · 2 actions
 →   Recreate views over other items in Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.2s</span>
-<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.5s</span>
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      5.8s</span>
+<span class="terminal-status-green">✓   Reconstruct Warehouse/OperationsDev · 2 actions                                                        0.3s</span>
+<span class="terminal-status-green">✓   Recreate views over other items in Warehouse/OperationsDev · 1 action                                  0.3s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: building objects · 24 actions                                      3.0s</span>
 →   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          4.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: updating catalogue definitions · 1 action                          3.9s</span>
 →   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.7s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Catalogue: finalising catalogue · 1 action                                    0.6s</span>
 →   Recreate catalogue views in Warehouse/OperationsDev · 1 action
 <span class="terminal-status-green">✓   Recreate catalogue views in Warehouse/OperationsDev · 1 action                                         0.1s</span>
 →   Copy procedures and functions into Warehouse/OperationsDev · 1 action
-<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.3s</span>
+<span class="terminal-status-green">✓   Copy procedures and functions into Warehouse/OperationsDev · 1 action                                  0.4s</span>
 →   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action
-<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                            7.9s</span>
-  Mirroring                                                                                               20.5s
-<span class="terminal-status-green">✓ Mirror                                                                                                  23.4s</span>
+<span class="terminal-status-green">✓   Warehouse/CatalogueDev · Forking the catalogue and binding items · 1 action                            9.7s</span>
+  Mirroring                                                                                               18.8s
+<span class="terminal-status-green">✓ Mirror                                                                                                  22.8s</span>
 
 Mirror complete
   Catalogue  Warehouse/Catalogue → Warehouse/CatalogueDev
@@ -243,7 +270,7 @@ Mirror complete
 </figure>
 <!-- /cli-capture -->
 
-Mirror shows the source catalogue, destination catalogue and target bindings before it asks. Confirm only if that boundary is correct. It has no dry-run mode; declining leaves the destinations unchanged.
+Mirror shows its plan before it asks: what each destination loses, what it borrows from the source, and what is kept. Confirm only if that boundary is correct; declining leaves the destinations unchanged.
 
 Any object that had become local in OperationsDev is borrowed again, so its development-only changes are gone. Run Health against the mirror configuration, then Build any project changes that should become local again:
 
@@ -265,15 +292,25 @@ weaver wipe Warehouse/Operations --unbind --dry-run --workspace-config workspace
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Wipe preview · one Warehouse, catalogue kept">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Wipe on Parcel Development
+<pre tabindex="0" aria-label="Terminal output"><code>Wipe (dry run)
 
-Empty
-  Warehouse/Operations
+<span class="terminal-status-green">✓ Wipe (dry run)                                                                                           0.0s</span>
 
-Catalogue
-  Warehouse/Catalogue   preserved; claims for Warehouse/Operations unbound
+Wipe plan (dry run) — Workspace Parcel Development
 
+Warehouse/Operations
+  Drop, data lost
+    every table, view, procedure and function, with their data
+
+Warehouse/Catalogue (catalogue, kept)
+  Drop, definition only
+    Warehouse/Operations&#x27;s rows in Warehouse/Catalogue, with its load progress (the next load starts from scratch), load and test status
+  Keep
+    Warehouse/Operations&#x27;s log entries and load statistics
+
+Run weaver wipe without --dry-run to empty these items; --yes skips the confirmation.
 Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -288,24 +325,32 @@ weaver wipe Warehouse/Operations --unbind --workspace-config workspace-developme
 <p class="terminal-intro">The command returned:</p>
 <figure class="weaver-terminal" aria-label="Wipe · empty Operations and remove its claims">
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
-<pre tabindex="0" aria-label="Terminal output"><code>Wipe on Parcel Development
+<pre tabindex="0" aria-label="Terminal output"><code>Wipe (dry run)
 
-Empty
-  Warehouse/Operations
+<span class="terminal-status-green">✓ Wipe (dry run)                                                                                           0.0s</span>
 
-Catalogue
-  Warehouse/Catalogue   preserved; claims for Warehouse/Operations unbound
+Wipe plan — Workspace Parcel Development
+
+Warehouse/Operations
+  Drop, data lost
+    every table, view, procedure and function, with their data
+
+Warehouse/Catalogue (catalogue, kept)
+  Drop, definition only
+    Warehouse/Operations&#x27;s rows in Warehouse/Catalogue, with its load progress (the next load starts from scratch), load and test status
+  Keep
+    Warehouse/Operations&#x27;s log entries and load statistics
 
 Empty 1 item(s)? This cannot be undone. [y/N] y
 
 Wipe
 
 →   Wipe Warehouse/Operations · 1 action
-<span class="terminal-status-green">✓   Wipe Warehouse/Operations · 1 action                                                                   1.6s</span>
+<span class="terminal-status-green">✓   Wipe Warehouse/Operations · 1 action                                                                   2.3s</span>
 →   Unbind catalogue claims in Warehouse/Catalogue · 1 action
-<span class="terminal-status-green">✓   Unbind catalogue claims in Warehouse/Catalogue · 1 action                                              6.1s</span>
-  Emptying Warehouse/Operations                                                                            7.8s
-<span class="terminal-status-green">✓ Wipe                                                                                                     9.9s</span>
+<span class="terminal-status-green">✓   Unbind catalogue claims in Warehouse/Catalogue · 1 action                                              5.6s</span>
+  Emptying Warehouse/Operations                                                                            7.9s
+<span class="terminal-status-green">✓ Wipe                                                                                                    10.6s</span>
 
 Wipe complete
 
@@ -330,7 +375,7 @@ See [Wipe operation behaviour](../../reference/operation-behaviour/wipe.md) for 
 
 ## Remove a claim without emptying the item
 
-`weaver unbind` removes the catalogue's ownership records for the named physical items without deleting the items or their data. See the [Unbind reference](../../reference/operation-behaviour/unbind.md) for scope and confirmation details.
+`weaver unbind` removes the catalogue's claims for the named physical items, together with their current load and test state, without changing anything in Fabric. Add `--prune-log` to remove their load and test history as well. See the [Unbind reference](../../reference/operation-behaviour/unbind.md) for scope and confirmation details.
 
 ## Verify the result
 

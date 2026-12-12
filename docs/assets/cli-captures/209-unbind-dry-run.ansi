@@ -1,0 +1,24 @@
+
+Read the installed estate
+
+[2m⋯[0m Read the installed estate                                                                            [2m    0.0s[0m                                                                                                               [2m⋯[0m Read the installed estate                                                                            [2m    1.0s[0m                                                                                                               [2m⋯[0m Read the installed estate                                                                            [2m    2.0s[0m                                                                                                               [2m⋯[0m Read the installed estate                                                                            [2m    3.0s[0m                                                                                                               [32m✓[0m Read the installed estate                                                                            [2m    3.6s[0m
+
+Unbind plan (dry run) — Workspace Parcel Development
+
+Warehouse/Operations → OperationsDev (still in Fabric)
+  Drop, definition only
+    its rows in Warehouse/CatalogueDev
+  Drop, run state
+    9 load progress records, the next load starts from scratch
+    10 load statuses
+    2 test statuses
+  Keep
+    the Warehouse and all its data; it is no longer declared
+    3 log entries, --prune-log removes them
+    1 load statistic, --prune-log removes them
+
+Only rows in Warehouse/CatalogueDev change; the items themselves are not touched.
+
+Run weaver unbind without --dry-run to unbind these items; --yes skips the confirmation for an item still in Fabric.
+Nothing was changed.
+--json gives every action.

@@ -1,38 +1,44 @@
 Load
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.7s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  38.8s
+  Wait for Spark session                                                                                  39.7s
 →   Load Lakehouse/Landing/Files/Parcel.Events
 →   Load Lakehouse/Landing/Files/Parcel.StatusFiles
-✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      1.9s
+✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.5s
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 2, +2 ~0 -0 !0)                                 3.1s
+✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 2, +2 ~0 -0 !0)                                 3.2s
 →   Load Lakehouse/Landing/Tables/Parcel.LiveStatus
-✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 2, +2 ~0 -0 !0)                                11.0s
-✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     13.4s
+✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 2, +2 ~0 -0 !0)                                11.1s
+✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     13.6s
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.4s
-  Execute                                                                                                 21.9s
+✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.3s
+  Execute                                                                                                 22.4s
   Record what the run did                                                                                  0.0s
-✓ Load                                                                                                    1m12s
+✓ Load                                                                                                    1m14s
 
 load succeeded: Lakehouse/Landing
 
 Load summary
     5 succeeded
     0 failed
-    0 blocked
   Rows
-    read                  10
-    inserted               4
+    read                   7
+    inserted               2
+    updated                0
+    deleted                0
+    rejected               0
+  Files
+    read                   3
+    inserted               2
     updated                0
     deleted                0
     rejected               0
 
-  Workflow: 83232592471644c3bb4f4e00e2f4b9da
+  Workflow: 460d9ada595c4d0382da8b62beeeacc6

@@ -360,6 +360,20 @@
           "vocabulary": null
         },
         {
+          "name": "Reject percentage threshold",
+          "notes": "The largest percentage of staged files a fault-tolerant load may reject and still publish the rest; over it the folder is left unchanged. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Fault tolerance",
+          "notes": "What a failed load does to the rest of the run: continue runs its dependants on its last published state, block leaves everything beneath it out of the run, stop starts no new work. Null where it was not declared, so the run decides, or where nothing is loaded.",
+          "required": false,
+          "type": "varchar(128)",
+          "vocabulary": null
+        },
+        {
           "name": "Signature",
           "notes": "Content hash of the object's source file, so a change can be detected.",
           "required": true,
@@ -635,17 +649,18 @@
         },
         {
           "name": "Key type",
-          "notes": "Primary key or Unique.",
+          "notes": "Primary key, Unique or Cluster by.",
           "required": true,
           "type": "varchar(128)",
           "vocabulary": {
+            "cluster_by": "Cluster by",
             "primary_key": "Primary key",
             "unique": "Unique"
           }
         },
         {
           "name": "Column set",
-          "notes": "The key's columns, comma-separated in declared order.",
+          "notes": "The columns, comma-separated in declared order. Empty for a Cluster by row that says the table is not clustered.",
           "required": true,
           "type": "varchar(1000)",
           "vocabulary": null
@@ -679,7 +694,7 @@
           "vocabulary": null
         }
       ],
-      "description": "Declared primary and alternate keys. They identify rows logically but are not built or enforced.",
+      "description": "Declared primary and alternate keys, and the columns a Table is clustered by. A Warehouse table's primary key is built as a constraint that is not enforced. A load makes the table's key and clustering match its rows before it writes. Alternate keys are not built.",
       "key": [
         "Item type",
         "Item name",
@@ -2393,6 +2408,13 @@
           "vocabulary": null
         },
         {
+          "name": "Comparison exclusions",
+          "notes": "Columns an author left out of comparison, so a change to them alone does not update a row. Null where none were named.",
+          "required": false,
+          "type": "varchar(max)",
+          "vocabulary": null
+        },
+        {
           "name": "Is incremental",
           "notes": "Whether load accumulates rows rather than replacing them.",
           "required": false,
@@ -2411,6 +2433,48 @@
           "notes": "Whether build may drop and recreate this object.",
           "required": false,
           "type": "bit",
+          "vocabulary": null
+        },
+        {
+          "name": "Track changes",
+          "notes": "True where a load keeps the row it replaces or removes, ended, beside the table's current rows. Null otherwise.",
+          "required": false,
+          "type": "bit",
+          "vocabulary": null
+        },
+        {
+          "name": "Delete percentage threshold",
+          "notes": "The largest percentage of the target's rows a load may delete before it refuses. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Update percentage threshold",
+          "notes": "The largest percentage of the target's rows a load may update before it refuses. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Stability row threshold",
+          "notes": "How many rows the target holds before the delete and update thresholds apply. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Reject percentage threshold",
+          "notes": "The largest percentage of staged rows a fault-tolerant load may reject and still publish the rest; over it the table is left unchanged. Null where nothing is loaded.",
+          "required": false,
+          "type": "bigint",
+          "vocabulary": null
+        },
+        {
+          "name": "Fault tolerance",
+          "notes": "What a failed load does to the rest of the run: continue runs its dependants on its last published state, block leaves everything beneath it out of the run, stop starts no new work. Null where it was not declared, so the run decides, or where nothing is loaded.",
+          "required": false,
+          "type": "varchar(128)",
           "vocabulary": null
         },
         {

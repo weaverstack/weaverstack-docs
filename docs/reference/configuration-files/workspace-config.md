@@ -20,7 +20,7 @@ mirror: Warehouse/ParcelCatalogue
 
 execution:
   build:
-    warehouse_concurrency: 2
+    warehouse_concurrency: 4
     spark_concurrency: 4
     onelake_concurrency: 8
     shortcut_concurrency: 2
@@ -44,6 +44,7 @@ The top-level keys listed below are accepted. Unknown keys are rejected at the t
 | `catalogue` | `Warehouse/Name` | no | unset | Warehouse holding the Weaver catalogue. The kind must be the literal `Warehouse`; a workspace-qualified value is not accepted here. |
 | `environment` | `Environment` or `Workspace/Environment` | no | unset | Published Fabric Environment attached to Spark work. A qualified reference may select an Environment owned by another workspace. This key does not create or publish it. |
 | `mirror` | `Warehouse/Name` or `Workspace/Warehouse/Name` | no | unset | Source catalogue for Mirror and mirrored-state reads. The qualified form names a catalogue in another workspace. |
+| `catalogue_dashboard` | non-empty string | no | unset | Fabric item name `weaver catalogue-dashboard` deploys and exports when `--name` is not given. Fabric-name validation applies. |
 | `execution` | mapping | no | build/run defaults below | Workspace-level resource limits. |
 | `data_sources` | mapping | no | `{}` | Shared M expression name to typed `Warehouse/Name` or `Lakehouse/Name`; explicit Build mappings override the same expression. |
 | `targets` | mapping from logical item to target declaration | no | `{}` | Build and Mirror destination bindings. An operation that needs an absent binding fails when resolving that item. |
@@ -55,7 +56,7 @@ The top-level keys listed below are accepted. Unknown keys are rejected at the t
 ```yaml
 execution:
   build:
-    warehouse_concurrency: 2
+    warehouse_concurrency: 4
     spark_concurrency: 4
     onelake_concurrency: 8
     shortcut_concurrency: 2
@@ -127,7 +128,7 @@ No catalogue or Environment is required for this Power BI deployment configurati
 
 A Python operation resolves its base workspace in this order:
 
-1. an explicit `workspace` and/or `workspace_config`;
+1. an explicit `workspace_config`, or an explicit `workspace` (with the discovered file's settings when that file names the same workspace);
 2. the active workflow's configuration, when the operation runs on the workflow's Session; otherwise the Workspace of a supplied Session;
 3. `workspace-config.yml` in the current working directory;
 4. the current Fabric notebook's workspace;
@@ -138,7 +139,7 @@ A CLI command follows steps 1, 3 and 5. It has no notebook step, and outside `we
 Key resolution rules:
 
 - `workspace_config` / `--workspace-config FILE` loads `FILE` and bypasses automatic discovery.
-- `workspace` / `--workspace NAME` without a configuration file bypasses automatic discovery and creates a workspace with no configured catalogue, Environment, Mirror source, execution settings or targets.
+- `workspace` / `--workspace NAME` without a configuration file reads `workspace-config.yml` in the current working directory when that file's `workspace` is exactly `NAME`, and uses its catalogue, Environment, Mirror source, execution settings and targets. When the file names another workspace, or there is no file, the result is a workspace with none of these configured.
 - Supplying both uses the file as the base and replaces only its `workspace` value.
 - Explicit `catalogue` / `--catalogue` and `environment` / `--environment` values replace the corresponding value on whichever base won, including a Session's or workflow's.
 - In Python, naming the Session's own workspace keeps the Session's configuration. Naming another workspace or a configuration file resolves that instead.

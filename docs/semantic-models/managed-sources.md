@@ -19,7 +19,7 @@ weaver initialise \
 cd parcel
 ```
 
-If your shell is already in the project, use `--project-folder .` and stay there. A Power BI-only project has no Environment yet, so Initialise asks for one: choose an existing Environment or let it create `Weaver`. Press Enter to skip the optional Lakehouse, then confirm. If Operations is already in the project, this is a rerun that changes nothing.
+If your shell is already in the project, use `--project-folder .` and stay there. A Power BI-only project has no Catalogue or Environment yet, so Initialise asks for both: accept `Catalogue` as the Catalogue name, then choose an existing Environment or let it create `Weaver`. Press Enter to skip the optional Lakehouse, then confirm. If Operations is already in the project, this is a rerun that changes nothing.
 
 Initialise adds the Operations Warehouse (with its [Table and View](../warehouse/first-project.md) and validations), the Catalogue and Environment setup, and a separate `ParcelWarehouse` model alongside your existing `Parcel` model and Report, appending the new entries to `workspace-config.yml`.
 
@@ -129,7 +129,7 @@ Installation
 </figure>
 <!-- /cli-capture -->
 
-Build generated CurrentStatus from the Warehouse View, deployed the model, bound it to the connection whose server and database match, and recorded it in the catalogue. Without a matching connection, Build still deploys but warns `no connection has that path`, and refresh later fails with "uses a default data connection without explicit connection credentials". If more than one connection reaches the same endpoint, Weaver cannot choose between them: Build refuses and names the matches. Binding needs one unambiguous matching connection.
+Build generated CurrentStatus from the Warehouse View, deployed the model, bound it to the connection whose server and database match, and recorded it in the catalogue. Without a matching connection, Build still deploys but warns `no connection has that path`, and refresh later fails with "uses a default data connection without explicit connection credentials". If more than one connection reaches the same endpoint, Weaver cannot choose between them: Build deploys the definition, then fails the model and names the matching connections. Keep one, then build again. Binding needs one unambiguous matching connection.
 
 Refresh the source and model together:
 

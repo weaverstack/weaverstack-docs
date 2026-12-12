@@ -48,7 +48,7 @@ weaver test SemanticModel/Parcel --source . --file 'PowerBI/Parcel/assumptions/P
 
   Read validations                                                                                         0.1s
   Execute                                                                                                  1.1s
-<span class="terminal-status-green">✓ Test                                                                                                     1.2s</span>
+<span class="terminal-status-green">✓ Test                                                                                                     1.3s</span>
 
 <span class="terminal-status-green">test passed</span>
 
@@ -97,8 +97,8 @@ weaver test SemanticModel/Parcel --source . --file 'PowerBI/Parcel/assumptions/P
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
   Read validations                                                                                         0.1s
-  Execute                                                                                                  1.0s
-<span class="terminal-status-red">✗ Test                                                                                                     1.1s</span>
+  Execute                                                                                                  0.9s
+<span class="terminal-status-red">✗ Test                                                                                                     1.0s</span>
 
 <span class="terminal-status-red">test failed</span>
 
@@ -135,7 +135,7 @@ weaver test SemanticModel/Parcel --source . --file 'PowerBI/Parcel/assumptions/P
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
   Read validations                                                                                         0.1s
-  Execute                                                                                                  1.0s
+  Execute                                                                                                  0.9s
 <span class="terminal-status-green">✓ Test                                                                                                     1.1s</span>
 
 <span class="terminal-status-green">test passed</span>
@@ -164,7 +164,8 @@ weaver test SemanticModel/Parcel
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           4.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -173,16 +174,16 @@ Targets
   Build run graph                                                                                          0.0s
 →   Test SemanticModel/Parcel/Parcel.PositiveDeliveryCount
 <span class="terminal-status-green">✓   Test SemanticModel/Parcel/Parcel.PositiveDeliveryCount                                                 0.5s</span>
-  Execute                                                                                                  0.7s
-  Record what the run did                                                                                  0.7s
-<span class="terminal-status-green">✓ Test                                                                                                     4.0s</span>
+  Execute                                                                                                  0.6s
+  Record what the run did                                                                                  0.9s
+<span class="terminal-status-green">✓ Test                                                                                                     6.0s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    1 passed</span>
     0 failed
-  Workflow: 49d590fc6481430fa5e513ee217a93c3
+  Workflow: 6be492a3158a47d2aaf6b9978f420b85
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -225,7 +226,7 @@ Build installs this model’s measure and Test. The following Load refreshes the
 weaver check
 weaver build --item SemanticModel/ParcelWarehouse --bind-data-sources
 weaver load SemanticModel/ParcelWarehouse
-weaver test SemanticModel/ParcelWarehouse --name 'Parcel[.]CurrentStatusReconciles'
+weaver test SemanticModel/ParcelWarehouse --name Parcel.CurrentStatusReconciles
 ```
 
 <!-- cli-capture: {"id": "118-reconcile-test", "title": "Test · DAX count reconciles with Warehouse SQL"} -->
@@ -286,7 +287,7 @@ cp PowerBI/Parcel/ParcelWarehouse.tmdl ParcelWarehouse.tmdl.saved
 ```bash
 weaver build --item SemanticModel/ParcelWarehouse --bind-data-sources
 weaver load SemanticModel/ParcelWarehouse
-weaver test SemanticModel/ParcelWarehouse --name 'Parcel[.]CurrentStatusReconciles'
+weaver test SemanticModel/ParcelWarehouse --name Parcel.CurrentStatusReconciles
 ```
 
 <!-- cli-capture: {"id": "119-reconcile-discrepancy", "title": "Test · model count 3 against SQL 2"} -->

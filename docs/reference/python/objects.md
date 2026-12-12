@@ -72,6 +72,7 @@ Public methods:
 ```python
 path() -> Path
 spark_path() -> str
+current_files(*patterns: str) -> list[Path]
 files_since(bookmark: datetime) -> dict[Path, datetime]
 latest_files() -> dict[Path, datetime]
 deleted_since(bookmark: datetime) -> dict[Path, datetime]
@@ -79,7 +80,7 @@ staging_folder() -> StagingFolder
 load(fault_tolerant: bool = False, reload: bool = False) -> LoadResult
 ```
 
-`path()` is the mounted Python path; `spark_path()` is its `abfss://` address. `files_since()` and `deleted_since()` use a timezone-aware bookmark and apply a strict “after” boundary. `latest_files()` returns current files from the newest change that left files in place.
+`path()` is the mounted Python path; `spark_path()` is its `abfss://` address. `current_files()` returns the files OneLake lists now, narrowed to any patterns given. `files_since()` and `deleted_since()` use a timezone-aware bookmark and apply a strict “after” boundary. `latest_files()` returns current files from the newest change that left files in place.
 
 A standalone `read()` gets a temporary staging directory. A recorded load gets the fixed sibling staging directory for that invocation. Returning a different staging value fails the load. `reload=True` is not supported for folders.
 
@@ -112,7 +113,7 @@ Public methods:
 ```python
 columns() -> tuple[str, ...]
 primary_key_columns() -> tuple[str, ...]
-dataframe(row_audit_columns: bool = False) -> Any
+dataframe(row_audit_columns: bool = False, is_current: bool = False) -> Any
 empty_dataframe(row_audit_columns: bool = False) -> Any
 load(
     fault_tolerant: bool = False,
@@ -121,9 +122,9 @@ load(
 ) -> LoadResult
 ```
 
-`columns()` returns business columns in declaration order. `primary_key_columns()` returns the declared key or `()`. `dataframe()` reads the resolved Delta path and omits Weaver's row signature; setting `row_audit_columns=True` appends the three row-audit columns. `empty_dataframe()` returns the same shape with no rows and requires the physical table to exist.
+`columns()` returns business columns in declaration order. `primary_key_columns()` returns the declared key or `()`. `dataframe()` reads the resolved Delta path and omits Weaver's row signature; setting `row_audit_columns=True` appends the three row-audit columns, and setting `is_current=True` filters a `Track changes: true` Table to its current rows (returning all rows on an untracked Table). `empty_dataframe()` returns the same shape with no rows and requires the physical table to exist.
 
-`load()` requires a catalogue anchor and records the outcome before returning. `reload=True` resets the selected table's bookmark and load state, empties the target, then calls `read()`. `ignore_stability_threshold=True` waives declared delete and update limits for that invocation.
+`load()` requires a catalogue anchor and records the outcome before returning. `reload=True` resets the selected table's bookmark and load state, empties the target, then calls `read()`. `ignore_stability_threshold=True` waives declared delete and update limits for that invocation. Without `fault_tolerant=True` any rejected row refuses the load; with it, the load refuses only when rejects exceed the Table's `Reject percentage threshold`, which nothing waives.
 
 See [Incremental loading](../incremental-loading.md) for bookmark, delete-claim, and reload behaviour.
 
@@ -174,7 +175,7 @@ Shortcut(
 
 Frozen declaration value used in an item's authored `shortcuts.py`. Its attributes preserve the four constructor arguments.
 
-An authored `Shortcut` declares what Build should create; it is not a data reader. Calling it raises a Weaver error. Runtime object code reads a deployed shortcut by importing the generated name from the deployed `shortcuts` module and calling that generated value with the owning object.
+An authored `Shortcut` declares what Build should create; it is not a data reader. Calling it raises a Weaver error. Runtime object code reads a deployed shortcut by importing the generated name from the deployed `shortcuts` module and calling that generated value with the owning object. Table shortcut readers also accept `dataframe(is_current=True)` to filter a tracked Table to its current rows.
 
 ```python
 from weaver import Shortcut

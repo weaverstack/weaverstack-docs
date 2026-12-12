@@ -10,17 +10,17 @@ Each level serves a different purpose: row audit columns tell you when a stored 
 
 Catalogue timestamps and bookmarks use UTC. Each bookmark belongs to the consuming object rather than the source — if two tables read the same upstream table, each tracks its own progress independently.
 
-## Row audit columns describe current rows
+## Row audit columns describe row lifecycle state
 
-Weaver adds three managed audit timestamps to Tables: when a row was inserted, when it was last updated and its delete-lifecycle value. A live row carries a non-null maximum-date sentinel in the delete field. These columns are outside the business schema you author, and you cannot use them as business columns.
+Weaver adds three managed audit timestamps to Tables: when a row was inserted, when it was last updated and its delete-lifecycle value. A current row carries Weaver's live sentinel (`9999-12-31 23:59:59.999999`) in the delete column. These columns sit outside the business schema you author, and you cannot use them as business columns.
 
-In a Python Table, `dataframe()` returns business columns by default. Pass `row_audit_columns=True` to append the three audit columns:
+In a Python Table, `dataframe()` returns business columns by default. Pass `row_audit_columns=True` to append the three audit columns, and `is_current=True` to filter a tracked Table to its current rows:
 
 ```python
-current = Parcel__CurrentStatus(self).dataframe(row_audit_columns=True)
+current = Parcel__CurrentStatus(self).dataframe(row_audit_columns=True, is_current=True)
 ```
 
-These columns describe the rows currently in the Table — they are not a full version log of past values or physically deleted rows. If you need historical versions of business rows, model a history Table or use Change Data Feed.
+On an untracked Table (the default), replaced rows are overwritten and removed rows are deleted, so the audit columns describe only the rows currently in the Table. Declaring `Track changes: true` on a keyed Table keeps replaced and removed rows alongside current rows as ended rows with their delete timestamp set to the load's instant; ended rows remain transient (dropped on `--reload` or rebuild). See [Tracking changes](../../reference/track-changes.md) for how row-signature change detection and `Track changes: true` work together.
 
 Weaver also maintains a row signature column for keyed comparisons, which `dataframe()` never returns. See [Schemas, keys and managed columns](../../reference/weaver-documents/schemas-keys-and-columns.md) for the details.
 
@@ -28,7 +28,7 @@ Weaver also maintains a row signature column for keyed comparisons, which `dataf
 
 `_.Bookmark` holds the incremental cursor for each loadable object: the UTC timestamp immediately before its latest clean Load began. Before an object's first clean Load (or after a rebuild), it uses the initial timestamp (`1900-01-01`) so incremental queries ask for all available history.
 
-A clean Load advances the bookmark, even when zero rows changed. A failure, rejected-row result, blocked or pending node, or static skip leaves it where it is. Each clean Load overwrites the object's bookmark row rather than appending a new one.
+A clean Load advances the bookmark, including an incremental no-op. A failure, rejected-row result, pruned or pending node, or static skip does not. The row is current state: a later clean Load replaces the boundary for that logical object rather than appending another bookmark.
 
 A Table and Folder with the same `Schema.Object` name stay distinct because their identities include the Lakehouse area (`Tables` vs `Files`).
 
@@ -36,17 +36,17 @@ A Table and Folder with the same `Schema.Object` name stay distinct because thei
 
 `_.LoadStatus` holds the latest Load state for managed Tables, Folders and registered semantic-model refreshes. (Reports have installation and binding records, not data refreshes.) `_.TestStatus` holds the latest outcome for each installed Test or Assumption. Each new run replaces that object's current row.
 
-Because a partial run updates only the objects it touches, current status rows can come from several different workflow IDs. Query these tables (or run Health) to see what is currently pending, up to date, failed, rejected, blocked or stale.
+Because a partial run updates only the objects it touches, current status rows can come from several different workflow IDs. Query these tables (or run Health) to see what is currently pending, up to date, failed, rejected, pruned or stale.
 
 File-mode validation (`--file` or catalogue-free runs) does not update `_.TestStatus` or write Test history.
 
 ## `_.Log` and `_.LoadStatistic` answer “what happened?”
 
-`_.Log` records every executed, failed, blocked or pending unit of installed Load and Test work across runs.
+`_.Log` receives evidence for settled units of installed Load or Test work, including unsuccessful and pending outcomes recorded for an executed plan. A Load node pruned beneath a failure is never dispatched and records nothing, so its current state stays what its last load left. It is the broad history surface for reconstructing a run.
 
-`_.LoadStatistic` records row counts (read, inserted, updated, deleted and rejected) plus reload and static-skip flags whenever Load code actually ran. A blocked node has a `_.Log` row and a `_.LoadStatus` row, but no `_.LoadStatistic` row (since it never ran).
+`_.LoadStatistic` records Load activity such as read, inserted, updated, deleted and rejected row counts, plus reload and static-skip distinctions. It exists only when Load work executed. A pending node can therefore have a Log row but no Load statistic; recording a row of zeroes would incorrectly imply that data work ran and moved nothing.
 
-Both tables are append-only history; Weaver does not prune or compact them automatically. If you want custom retention, read from them and archive the rows elsewhere.
+Weaver never prunes either table automatically. `weaver unbind --prune-log` removes an unbound item's rows; for any other retention, read from them and archive the rows elsewhere.
 
 ## Correlate a run by workflow and object
 
@@ -74,7 +74,7 @@ Historical rows in `_.Log` and `_.LoadStatistic` stay intact. An unchanged Lakeh
 
 `--reload` resets the bookmark and Load status of each selected Table it reaches, empties the Table and reloads it from scratch. If the reload fails partway through, the previous bookmark and rows are not restored.
 
-When a protected borrowed Table or Folder (`Prohibit rebuild: true`) is materialised in a Mirror, its contents and bookmark are preserved. Note that `Prohibit rebuild` applies to Build only — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
+When a kept borrowed Table or Folder (`Prohibit rebuild: true` or `--no-rebuild`) is materialised by Build in a mirrored estate, Build copies its contents from the source and keeps its bookmark. Note that `Prohibit rebuild` applies to Build only (unless overridden with `--rebuild`) — Wipe, Unbind and re-mirroring follow their own reset rules (see [Operation behaviour](../../reference/operation-behaviour/index.md)).
 
 ## Mirror starts destination history at the boundary
 

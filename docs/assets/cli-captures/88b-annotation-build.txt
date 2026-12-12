@@ -11,21 +11,22 @@ Build
   Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
     selected for build      1
 
 →   SemanticModel/Parcel · Deploy semantic definitions · 1 action
-✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         20.8s
+✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         21.1s
 →   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action
-✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.5s
+✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.3s
   Install                                                                                                 41.4s
-✓ Build                                                                                                   41.7s
+✓ Build                                                                                                   41.5s
 
 Installation
     2 succeeded
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  c12834f2415a23a6f9563e52fdd349f315874111a1413c36013ad132145c572e
+  Bundle  b342ef06ce7697b381eb214085a49ae0ee2f2801b4d2a6ad3ce47762427e927a

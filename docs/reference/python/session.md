@@ -22,7 +22,7 @@ The Session closes on leaving the block. Each operation leaves a supplied Sessio
 
 `workspace_config` reads the same workspace configuration used by the CLI. Explicit `workspace`, `catalogue` and `environment` values override values read from that file. A resolved workspace object can be passed as `workspace`, but not together with `workspace_config`.
 
-`current_workspace()` discovers `workspace-config.yml` from the current project first, then the current Fabric notebook workspace. Outside those contexts, pass a workspace name or configuration explicitly.
+`current_workspace()` checks the active workflow first, then `workspace-config.yml` in the current directory, then the current Fabric notebook workspace. Outside those contexts, pass a workspace name or configuration explicitly.
 
 The [Sessions and workflows guide](../../estate/automation-and-deployment/index.md) covers interactive command composition. The [`weaver session` reference](../cli/session.md) documents the terminal prompt.
 

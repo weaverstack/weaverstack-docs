@@ -74,6 +74,6 @@ Build selects items from your project and resolves their configured physical tar
 
 ## Develop against existing data
 
-Mirror lets you borrow unchanged data through Warehouse Views and OneLake Shortcuts while Build materialises only the objects you change, keeping the same logical names and commands. [Borrowed and local data](../../estate/mirror/borrowed-and-local-data.md) explains how that works, and [The development cycle](../../estate/development-cycle.md) walks through day-to-day changes.
+Mirror lets you borrow unchanged data through Warehouse Views and OneLake Shortcuts while Build only makes changed objects and their readers local, keeping the same logical names and commands. [Borrowed and local data](../../estate/mirror/borrowed-and-local-data.md) explains how that works, and [The development cycle](../../estate/development-cycle.md) walks through day-to-day changes.
 
 [Design principles](design-principles.md) explains the thinking behind these choices.

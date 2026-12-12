@@ -56,7 +56,7 @@ Bundles contain no credentials; the installation step authenticates independentl
 
 If your source files, bindings or destination state change, generate a new bundle.
 
-If an action fails during installation, later sequences stop while already-applied changes stay in place. Inspect the report and destination state to decide whether to fix the cause and re-run Install or plan a fresh bundle.
+If an action fails during installation, the actions that depend on it are blocked while independent actions finish. Already-applied changes stay in place, and the catalogue is not updated for that installation. Inspect the report and destination state to decide whether to fix the cause and re-run Install or plan a fresh bundle.
 
 ## Continue the lifecycle at the destination
 

@@ -6,13 +6,14 @@ Targets
 
 Build
 
-    Create SemanticModel/Parcel                                                                           20.7s
-  Create Power BI items                                                                                   20.7s
+    Create SemanticModel/Parcel                                                                           20.5s
+  Create Power BI items                                                                                   20.5s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/Parcel                                                                           0.0s
-  Read target inventories                                                                                  0.2s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
@@ -21,8 +22,8 @@ Install selection
 →   SemanticModel/Parcel · Deploy semantic definitions · 1 action
 ✓   SemanticModel/Parcel · Deploy semantic definitions · 1 action                                         21.3s
 →   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action
-✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.5s
-  Install                                                                                                 41.8s
+✓   SemanticModel/Parcel · Verify deployed semantic definitions · 1 action                                20.3s
+  Install                                                                                                 41.6s
 ✓ Build                                                                                                   1m02s
 
 Installation
@@ -30,4 +31,4 @@ Installation
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  01a374b67d8eb3b7035bf9ecbd1bb768e263e59c19cbf07741169e18d6b83a5f
+  Bundle  62e06dc79954807abbbf47855ac4020deb7b0522b193c675482a396491a817e7

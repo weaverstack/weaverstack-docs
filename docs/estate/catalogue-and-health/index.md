@@ -24,29 +24,29 @@ weaver health --item Lakehouse/Landing --item Warehouse/Operations --workspace-c
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.8s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   3.0s
-<span class="terminal-status-green">✓ Health                                                                                                   5.8s</span>
+  Read installed objects                                                                                   1.3s
+<span class="terminal-status-green">✓ Health                                                                                                   5.2s</span>
 
 <span class="terminal-status-green">Weaver Health  Green</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 3m ago
+  Last load activity   0h 1m ago
 <span class="terminal-status-green">  8 succeeded</span>
 
 <span class="terminal-status-green">Tests   Green</span>
 <span class="terminal-status-green">  4 succeeded</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (29 objects)
+  Installed estate consistent (30 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.8s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.6s
-  Warehouse/Operations/Parcel.StatusEvent        5.0s
-  Warehouse/Operations/Parcel.LiveStatus         5.0s
-  Lakehouse/Landing/Files/Parcel.StatusFiles     2.9s
+  Lakehouse/Landing/Tables/Parcel.Event          11.9s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.2s
+  Warehouse/Operations/Parcel.StatusEvent        5.2s
+  Warehouse/Operations/Parcel.LiveStatus         3.2s
+  Lakehouse/Landing/Files/Parcel.StatusFiles     3.0s
 
 Largest changes
   Warehouse/Operations/Parcel.LakehouseCurrentStatus  read 2  +2 ~0 -0 !0
@@ -61,7 +61,7 @@ Health separates three questions:
 
 | Section | What to look for | Usual next action |
 | --- | --- | --- |
-| Load | Installed Tables/Folders or registered model refreshes that are pending, stale, rejected, failed or blocked | Correct the condition, then Load the intended work |
+| Load | Installed Tables/Folders or registered model refreshes that are pending, stale, rejected, failed or pruned | Correct the condition, then Load the intended work |
 | Tests | Installed Tests and Assumptions that have not passed against their current inputs | Correct data or validation, then Test again |
 | Build | Installed claims that are inconsistent or absent in the inspected physical form | Inspect bindings and installation, then reconcile with Build |
 
@@ -81,10 +81,10 @@ weaver health --item Lakehouse/Landing --item Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           2.8s
-  Check installed items                                                                                    0.2s
-  Read installed objects                                                                                   3.2s
-<span class="terminal-status-green">✓ Health                                                                                                   6.1s</span>
+  Read catalogue                                                                                           3.6s
+  Check installed items                                                                                    0.1s
+  Read installed objects                                                                                   1.5s
+<span class="terminal-status-green">✓ Health                                                                                                   5.1s</span>
 
 <span class="terminal-status-amber">Weaver Health  Amber</span>
 
@@ -104,14 +104,14 @@ weaver health --item Lakehouse/Landing --item Warehouse/Operations
 <span class="terminal-status-green">          Warehouse/Operations/Parcel.StatusEvent has been loaded since this validation passed</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (29 objects)
+  Installed estate consistent (30 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.8s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.6s
-  Warehouse/Operations/Parcel.StatusEvent        5.0s
-  Warehouse/Operations/Parcel.LiveStatus         5.0s
-  Lakehouse/Landing/Files/Parcel.StatusFiles     2.9s
+  Lakehouse/Landing/Tables/Parcel.Event          11.9s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.2s
+  Warehouse/Operations/Parcel.StatusEvent        5.2s
+  Warehouse/Operations/Parcel.LiveStatus         3.2s
+  Lakehouse/Landing/Files/Parcel.StatusFiles     3.0s
 
 Largest changes
   Warehouse/Operations/Parcel.LakehouseCurrentStatus  read 2  +2 ~0 -0 !0
@@ -134,27 +134,28 @@ weaver health --item Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 1</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           6.6s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   0.7s
-<span class="terminal-status-green">✓ Health                                                                                                   3.4s</span>
+  Read installed objects                                                                                   0.3s
+<span class="terminal-status-green">✓ Health                                                                                                   7.0s</span>
 
 <span class="terminal-status-red">Weaver Health  Red</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 1m ago
+  Last load activity   0h 2m ago
 <span class="terminal-status-green">  1 succeeded</span>
 
 <span class="terminal-status-red">Tests   Red</span>
 <span class="terminal-status-red">  1 failed · 1 succeeded</span>
 <span class="terminal-status-red">  Red    Warehouse/Operations/Parcel.CurrentStatusMatches</span>
 <span class="terminal-status-red">          the last run failed</span>
+          1 missing, 1 unexpected
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (10 objects)
+  Installed estate consistent (11 objects)
 
 Slowest loads
-  Warehouse/Operations/Parcel.StatusEvent     4.9s
+  Warehouse/Operations/Parcel.StatusEvent     5.4s
 
 Largest changes
   Warehouse/Operations/Parcel.StatusEvent     read 3  +3 ~0 -0 !0
@@ -192,7 +193,7 @@ select * from [_].[LoadStatus];
 select * from [_].[TestStatus];
 ```
 
-Keep current status separate from history: a blocked Load has a `_.LoadStatus` row and a `_.Log` entry, but no `_.LoadStatistic` row because it never executed. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand.
+Keep current status separate from history: a load pruned beneath a failure records nothing, so its current status stays its last real outcome, with no new Log row or load statistic. Rebuilding an object resets its current status while keeping earlier history intact. Never edit catalogue tables by hand.
 
 To browse the same state in Power BI, deploy the [Catalogue Dashboard](../catalogue-dashboard.md).
 

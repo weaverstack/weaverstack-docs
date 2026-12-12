@@ -10,17 +10,18 @@ Build
   Resolve semantic data sources                                                                            0.0s
   Read catalogue                                                                                           3.0s
     Read Warehouse/Catalogue inventory                                                                     0.1s
-    Read Lakehouse/Landing inventory  (38.9s waiting for Spark)                                           44.6s
-  Read target inventories                                                                                 44.7s
-  Resolve physical shortcut targets                                                                        0.2s
+    Read Lakehouse/Landing inventory  (36.1s waiting for Spark)                                           42.7s
+  Read target inventories                                                                                 42.9s
+  Resolve physical shortcut targets                                                                        0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   Lakehouse/Landing         up to date
 
   Install                                                                                                  0.0s
-✓ Build                                                                                                   50.0s
+✓ Build                                                                                                   48.6s
 
 Installation
   nothing to install
-  Bundle  a0fed59fd161d33340b117aad01ad312eddb54a01863815f093ed839218c55eb
+  Bundle  cea81fa3487e820617593f05434139d3d23face210416279e8ddd2d0a4b004de

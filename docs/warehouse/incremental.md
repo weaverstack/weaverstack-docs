@@ -159,23 +159,31 @@ weaver load Warehouse/Operations --dry-run
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load (dry run)
 
-  Read catalogue                                                                                           3.0s
+  Read catalogue                                                                                           3.6s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Execute                                                                                                  0.0s
-<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.0s</span>
+  Plan the run                                                                                             0.0s
+<span class="terminal-status-green">✓ Load (dry run)                                                                                           3.6s</span>
 
-<span class="terminal-status-green">plan succeeded: Warehouse/Operations</span>
+Load plan (dry run) — Workspace Parcel Development
 
-    validated                load:Warehouse/Operations/Parcel.LiveStatus
-    validated                load:Warehouse/Operations/Parcel.StatusEvent
+Warehouse/Operations → Operations
+  Load
+    2 tables
+      Parcel.LiveStatus
+      Parcel.StatusEvent
 
-Plan
-    2 selected
+Totals
+  Load      2
+
+Run weaver load without --dry-run to apply this plan.
+Nothing was changed.
+--json gives every action.
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -192,7 +200,8 @@ weaver load Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -202,17 +211,16 @@ Targets
 →   Load Warehouse/Operations/Parcel.LiveStatus
 →   Load Warehouse/Operations/Parcel.StatusEvent
 <span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 2, +2 ~0 -0 !0)                                     4.1s</span>
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    4.4s</span>
-  Execute                                                                                                  4.6s
-  Record what the run did                                                                                  0.9s
-<span class="terminal-status-green">✓ Load                                                                                                     8.3s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    4.1s</span>
+  Execute                                                                                                  4.2s
+  Record what the run did                                                                                  1.1s
+<span class="terminal-status-green">✓ Load                                                                                                     8.5s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   5
     inserted               2
@@ -220,7 +228,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: fe3d0764a39b477e8033cd3504286ea8
+  Workflow: 0d9e5913f417408d9804c0337becff16
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -274,7 +282,8 @@ weaver load Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.2s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -283,18 +292,17 @@ Targets
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.LiveStatus
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    3.9s</span>
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 1, +0 ~1 -1 !0)                                     5.6s</span>
-  Execute                                                                                                  5.8s
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    3.8s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 1, +0 ~1 -1 !0)                                     5.4s</span>
+  Execute                                                                                                  5.6s
   Record what the run did                                                                                  0.5s
-<span class="terminal-status-green">✓ Load                                                                                                     9.0s</span>
+<span class="terminal-status-green">✓ Load                                                                                                     9.3s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   4
     inserted               0
@@ -302,7 +310,7 @@ Load summary
     deleted                1
     rejected               0
 
-  Workflow: e5ed7acd1ad247088be988754106a80e
+  Workflow: 0aaadeb555384e0a824001d89444801a
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -325,7 +333,8 @@ weaver load Warehouse/Operations
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.8s
+  Read catalogue                                                                                           3.4s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -334,18 +343,17 @@ Targets
   Build run graph                                                                                          0.0s
 →   Load Warehouse/Operations/Parcel.LiveStatus
 →   Load Warehouse/Operations/Parcel.StatusEvent
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                     2.1s</span>
-<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    4.0s</span>
-  Execute                                                                                                  4.1s
-  Record what the run did                                                                                  0.5s
-<span class="terminal-status-green">✓ Load                                                                                                     7.4s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                     1.9s</span>
+<span class="terminal-status-green">✓   Load Warehouse/Operations/Parcel.StatusEvent  (read 3, +0 ~0 -0 !0)                                    4.2s</span>
+  Execute                                                                                                  4.3s
+  Record what the run did                                                                                  0.6s
+<span class="terminal-status-green">✓ Load                                                                                                     8.2s</span>
 
 <span class="terminal-status-green">load succeeded: Warehouse/Operations</span>
 
 Load summary
 <span class="terminal-status-green">    2 succeeded</span>
     0 failed
-    0 blocked
   Rows
     read                   3
     inserted               0
@@ -353,7 +361,7 @@ Load summary
     deleted                0
     rejected               0
 
-  Workflow: 41d581bc61e148288b38dead41dfb140
+  Workflow: e7bf025151804403a1769626c18ccab8
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -364,6 +372,6 @@ A hard source deletion leaves no row for either SELECT. To propagate it, retain 
 
 ## Keep Build separate from a data-only run
 
-When only source rows change, you just run Load. When you edit a Weaver SQL file, run Check and Build to install the change; Build resets the bookmark for each rebuilt Table so the next Load reads all available history.
+When only source rows change, you just run Load. When you edit a Weaver SQL file, run Check and Build to install the change; Build resets the bookmark for each rebuilt Table so the next Load reads all available history. A Table protected with `Prohibit rebuild` or `--no-rebuild` keeps its rows and bookmark while its new definition is applied, so its next Load continues from the same boundary.
 
 See [Incremental loading](../reference/incremental-loading.md#return-contract) for result forms and change-tracking patterns, [Load behaviour](../reference/operation-behaviour/load.md) for bookmark, reload and failure rules, and [Protecting data](../lakehouse/protecting-data.md) for deciding which data should stay outside a managed target.

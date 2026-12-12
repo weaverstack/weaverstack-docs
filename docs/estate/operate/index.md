@@ -74,7 +74,8 @@ weaver test Lakehouse/Landing Warehouse/Operations --workspace-config workspace-
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           2.7s
+  Read catalogue                                                                                           3.5s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
@@ -82,25 +83,25 @@ Targets
   Warehouse/Operations
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  35.8s
+  Wait for Spark session                                                                                  32.3s
 →   Test Lakehouse/Landing/Parcel.CurrentStatusMatches
-→   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
-→   Test Warehouse/Operations/Parcel.CurrentStatusMatches
 →   Test Warehouse/Operations/Parcel.StatusIsKnown
-<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         1.9s</span>
-<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  5.5s</span>
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      12.7s</span>
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    14.7s</span>
-  Execute                                                                                                 12.8s
+→   Test Warehouse/Operations/Parcel.CurrentStatusMatches
+→   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
+<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.StatusIsKnown                                                         2.4s</span>
+<span class="terminal-status-green">✓   Test Warehouse/Operations/Parcel.CurrentStatusMatches                                                  5.2s</span>
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      11.9s</span>
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    14.5s</span>
+  Execute                                                                                                 13.6s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Test                                                                                                    59.9s</span>
+<span class="terminal-status-green">✓ Test                                                                                                    56.4s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    4 passed</span>
     0 failed
-  Workflow: 05dc2c23a84c45899e318715a6a41a54
+  Workflow: a7b16503e097437a8032ce0b7bf62185
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -115,29 +116,29 @@ weaver health --item Lakehouse/Landing --item Warehouse/Operations --workspace-c
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Health
 
-  Read catalogue                                                                                           2.6s
+  Read catalogue                                                                                           3.8s
   Check installed items                                                                                    0.1s
-  Read installed objects                                                                                   3.0s
-<span class="terminal-status-green">✓ Health                                                                                                   5.8s</span>
+  Read installed objects                                                                                   1.3s
+<span class="terminal-status-green">✓ Health                                                                                                   5.2s</span>
 
 <span class="terminal-status-green">Weaver Health  Green</span>
 
 <span class="terminal-status-green">Load    Green</span>
-  Last load activity   0h 3m ago
+  Last load activity   0h 1m ago
 <span class="terminal-status-green">  8 succeeded</span>
 
 <span class="terminal-status-green">Tests   Green</span>
 <span class="terminal-status-green">  4 succeeded</span>
 
 <span class="terminal-status-green">Build   Green</span>
-  Installed estate consistent (29 objects)
+  Installed estate consistent (30 objects)
 
 Slowest loads
-  Lakehouse/Landing/Tables/Parcel.Event          12.8s
-  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.6s
-  Warehouse/Operations/Parcel.StatusEvent        5.0s
-  Warehouse/Operations/Parcel.LiveStatus         5.0s
-  Lakehouse/Landing/Files/Parcel.StatusFiles     2.9s
+  Lakehouse/Landing/Tables/Parcel.Event          11.9s
+  Lakehouse/Landing/Tables/Parcel.CurrentStatus  7.2s
+  Warehouse/Operations/Parcel.StatusEvent        5.2s
+  Warehouse/Operations/Parcel.LiveStatus         3.2s
+  Lakehouse/Landing/Files/Parcel.StatusFiles     3.0s
 
 Largest changes
   Warehouse/Operations/Parcel.LakehouseCurrentStatus  read 2  +2 ~0 -0 !0

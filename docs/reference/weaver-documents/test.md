@@ -23,7 +23,7 @@ For the Lakehouse/Warehouse forms above, the file must sit directly under `tests
 | `Notes` | No | Non-empty free text. |
 | `Revision notes` | No | Non-empty YAML list of dated notes using one accepted date spelling throughout the document; see [Common metadata](common-metadata.md). |
 
-For Python/SQL data-item Tests only these keys are accepted. DAX Tests additionally require Expected source and Expected SQL under their own reference. `Lineage`, `Schema`, `Column notes`, `Unique keys`, `Foreign keys`, `Not null`, `Identity`, `Comparison columns`, `Incremental`, `Static`, `Prohibit rebuild`, `File key`, `Has load procedure`, `Delete percentage threshold`, `Update percentage threshold` and `Stability row threshold` are incompatible with a Test.
+For Python/SQL data-item Tests only these keys are accepted. DAX Tests additionally require Expected source and Expected SQL under their own reference. `Lineage`, `Schema`, `Column notes`, `Unique keys`, `Foreign keys`, `Not null`, `Identity`, `Cluster by`, `Comparison columns`, `Comparison exclusions`, `Incremental`, `Track changes`, `Static`, `Prohibit rebuild`, `File key`, `Has load procedure`, `Delete percentage threshold`, `Update percentage threshold`, `Stability row threshold`, `Reject percentage threshold` and `Fault tolerance` are incompatible with a Test.
 
 `Primary key` columns must be returned by both sides. At runtime each key must be non-null, non-blank and unique on each side. `_weaver_side` and `_weaver_sk` are reserved diagnostic column names and must not be returned by either side.
 

@@ -8,14 +8,15 @@ Targets
 Build
 
     Create SemanticModel/Parcel_Production                                                                20.7s
-    Create Report/Parcel_Report_Production                                                                20.7s
-  Create Power BI items                                                                                   41.4s
+    Create Report/Parcel_Report_Production                                                                20.5s
+  Create Power BI items                                                                                   41.2s
   Resolve semantic data sources                                                                            0.0s
     Resolve SemanticModel/Parcel_Production                                                                0.0s
     Resolve Report/Parcel_Report_Production                                                                0.0s
-  Read target inventories                                                                                  0.2s
+  Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
   Prepare bundle                                                                                           0.0s
+
 Install selection
   SemanticModel/Parcel
     changed                 1
@@ -25,19 +26,19 @@ Install selection
     selected for build      1
 
 →   SemanticModel/Parcel_Production · Deploy semantic definitions · 1 action
-✓   SemanticModel/Parcel_Production · Deploy semantic definitions · 1 action                              21.1s
+✓   SemanticModel/Parcel_Production · Deploy semantic definitions · 1 action                              20.9s
 →   SemanticModel/Parcel_Production, Report/Parcel_Report_Production · Verify deployed semantic definitions · 1 action
-✓   SemanticModel/Parcel_Production, Report/Parcel_Report_Production · Verify deployed semantic definitions · 1 action   20.7s
+✓   SemanticModel/Parcel_Production, Report/Parcel_Report_Production · Verify deployed semantic definitions · 1 action   20.3s
 →   Report/Parcel_Report_Production · Deploy Report definitions · 1 action
-✓   Report/Parcel_Report_Production · Deploy Report definitions · 1 action                                20.4s
+✓   Report/Parcel_Report_Production · Deploy Report definitions · 1 action                                20.2s
 →   Report/Parcel_Report_Production · Verify deployed Report definitions · 1 action
-✓   Report/Parcel_Report_Production · Verify deployed Report definitions · 1 action                       21.4s
-  Install                                                                                                 1m23s
-✓ Build                                                                                                   2m05s
+✓   Report/Parcel_Report_Production · Verify deployed Report definitions · 1 action                       20.7s
+  Install                                                                                                 1m22s
+✓ Build                                                                                                   2m03s
 
 Installation
     4 succeeded
     0 failed
     0 skipped
   Report  [local-path]
-  Bundle  60e0d5ff7a64ba24ad9343689bb3d21e20e64d604f85edf1fe5817076faaa6f0
+  Bundle  403cd167767b9cc2ac283af36facf58c592fbba6ff91625287718bad2ad07fc1

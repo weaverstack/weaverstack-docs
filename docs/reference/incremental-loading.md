@@ -8,8 +8,6 @@ schema_type: TechArticle
 
 # Incremental loading
 
-Incremental loading is easy to get subtly wrong. [Principles of Data Engineering](https://principlesofdataengineering.org/) covers the underlying design in [Tracking changes](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/tracking-changes/) and [Responding to change](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/responding-to-change/); this page applies that approach to Fabric.
-
 An incremental Table or Folder applies only the changes since its own last clean Load. Three pieces make that work: a bookmark recording how far the consumer has caught up, an audit datetime on each source row or file recording when it changed, and a return contract that turns those changes into target inserts, updates and deletes. For worked examples, see [Lakehouse incremental load](../lakehouse/incremental.md) and [Warehouse incremental load](../warehouse/incremental.md). See [Load behaviour](operation-behaviour/load.md) for selection, reload and failure rules.
 
 Incremental loading is separate from [incremental Build selection](../estate/selective-runs/build-selection.md): Build decides which definitions to install, while incremental loading decides which source data changes an installed Table or Folder applies. When only source data changes, run Load without rebuilding:
@@ -63,7 +61,7 @@ Weaver keeps the two in step through three properties:
 
 - **The same basis.** Both are UTC, and Weaver writes both as part of the Load itself, so you do not have to maintain a column to keep them aligned.
 - **Producers load before consumers.** In a run that selects both, dependency order finishes the upstream Table or Folder before your consumer starts, so everything the upstream wrote has an audit datetime earlier than the consumer's new bookmark.
-- **The bookmark leads, and only a clean Load moves it.** Weaver sets it to the instant before the Load began, so a change that lands during the Load is later than the bookmark and the next Load reads it. A failed, rejected or blocked Load leaves the bookmark where it was, so your consumer asks again for the same window.
+- **The bookmark leads, and only a clean Load moves it.** Weaver sets it to the instant before the Load began, so a change that lands during the Load is later than the bookmark and the next Load reads it. A failed, rejected or pruned Load leaves the bookmark where it was, so your consumer asks again for the same window.
 
 When the source is not a Weaver-managed Table or Folder, such as an external database, a CDC feed or an API, you or the source's owner have to supply the audit datetime, under the conditions in [tracking the incoming data](#tracking-the-incoming-data). Weaver still supplies the bookmark.
 
@@ -78,7 +76,7 @@ Your incremental Table returns candidate rows to insert or update and, when need
 | `None` | No candidates and no deletes. The load succeeds as a no-op. |
 | `(None, deletes)` | Deletion-only work. Weaver supplies an empty staging frame with the target shape. |
 
-`staging` holds every declared business column and `deletes` holds the declared primary-key columns, so an incremental Table requires a primary key. In SQL you express the same contract as result sets: the first supplies the candidates and an optional second supplies delete keys. An incremental Folder may return `(staging_folder, files_to_delete)`. See [Table](weaver-documents/table.md#body-and-return-contract), [Folder](weaver-documents/folder.md) and [Python authored objects](python/objects.md) for all accepted forms.
+`staging` holds every declared business column and `deletes` holds the declared primary-key columns, so a Table that returns deletes or updates matched rows needs a primary key; an unkeyed incremental Table appends what it returns. In SQL you express the same contract as result sets: the first supplies the candidates and an optional second supplies delete keys. An incremental Folder may return `(staging_folder, files_to_delete)`. See [Table](weaver-documents/table.md#body-and-return-contract), [Folder](weaver-documents/folder.md) and [Python authored objects](python/objects.md) for all accepted forms.
 
 A source operation does not have to become the same target operation. After filters, joins or aggregation, a source update can produce a target delete, for example when a parcel's `Status` changes to `Cancelled` and your query returns its key to delete. Your target query decides which target keys to delete, whether the evidence is a CDC tombstone, a cancellation, a deleted file, an API status or any other source it can read.
 
@@ -88,7 +86,7 @@ A source operation does not have to become the same target operation. After filt
 A consumer's bookmark is the UTC instant immediately before its latest clean Load began. Weaver stores it in `_.Bookmark`, keyed by item type, item name, schema name and object name, and it holds `1900-01-01` until the object has had a clean Load.
 
 - **One per consumer.** The Table or Folder owns it, not the source. If two of your Tables read the same Folder, each keeps its own boundary, and loading one does not move the other's.
-- **Advances only on a clean Load.** A clean no-op counts. Failed, rejected, blocked, pending and static-skip outcomes leave it where it was, and a dry run writes nothing. A fault-tolerant Load that publishes accepted rows alongside rejects does not advance it either, so the next Load starts from the last clean boundary.
+- **Advances only on a clean Load.** A clean no-op counts. Failed, rejected, pruned, pending and static-skip outcomes leave it where it was, and a dry run writes nothing. A fault-tolerant Load that publishes accepted rows alongside rejects does not advance it either, so the next Load starts from the last clean boundary.
 - **Resets on rebuild.** When Build rebuilds a loadable object, Weaver resets its bookmark, because the new generation has not processed any history. `--reload` resets it for each reached Table. Your next Load therefore asks the source for all available history. After a Build, `weaver load --stale` runs the objects whose state is no longer Green.
 
 [Catalogue schema](catalogue-schema.md#_bookmark) lists the columns.
@@ -123,7 +121,7 @@ Your bookmark says where your consumer stopped. Which incoming data changed afte
 | Source | Managed | Identifying changed data |
 | --- | --- | --- |
 | Weaver Folder | Weaver managed | `files_since()` and `deleted_since()`, compared with your bookmark. |
-| Weaver Table | Weaver managed | The audit datetime Weaver sets on each row, `[Row update datetime]` in a Warehouse and `row_update_datetime` in a Lakehouse, compared with your bookmark. |
+| Weaver Table | Weaver managed | The audit datetime Weaver sets on each row, `[Row update datetime]` in a Warehouse and `row_update_datetime` in a Lakehouse, compared with your bookmark. Declare `Track changes: true` on the source Table when an incremental consumer also needs to read keys that were replaced or removed since its bookmark; see [Track changes](track-changes.md). |
 | Incoming source | Unmanaged | Depends on the source; polling tables are a common pattern. |
 
 If the data already loads through a Weaver pipeline, Weaver knows exactly what changed in every Folder and Table it manages, so you can load incrementally at every stage of the pipeline, as the worked example below does.
@@ -409,3 +407,7 @@ Run the same Load again without changing the source. The Folder reports no chang
 In both stages you left the declarations as they were, each Load saw only the window since the previous Load's boundary, and each consumer's bookmark moved independently of the others'.
 
 See [Load behaviour](operation-behaviour/load.md) for the exact bookmark, reload and selection rules, and [Row auditing and operational history](../estate/catalogue-and-health/row-auditing.md) for where current state and Load activity are recorded.
+
+## Further reading
+
+- [Responding to change](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/responding-to-change/) and [Acquiring information](https://principlesofdataengineering.org/docs/efficient-stable-pipeline/acquiring-information/) in *Principles of Data Engineering* — the platform-independent design behind consumer bookmarks and mapping external sources to extract datetimes.

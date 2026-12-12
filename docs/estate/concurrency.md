@@ -16,42 +16,48 @@ weaver load Lakehouse/Landing --concurrency 2 --workspace-config workspace-devel
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Load
 
-  Read catalogue                                                                                           2.5s
+  Read catalogue                                                                                           3.3s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  35.9s
+  Wait for Spark session                                                                                  32.2s
 →   Load Lakehouse/Landing/Files/Parcel.Events
 →   Load Lakehouse/Landing/Files/Parcel.StatusFiles
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      3.0s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.Events  (read 1, +0 ~0 -0 !0)                                      2.1s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.Event
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~0 -0 !0)                                 3.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Files/Parcel.StatusFiles  (read 1, +0 ~0 -0 !0)                                 2.2s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.LiveStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                 0.2s</span>
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     14.4s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.LiveStatus  (read 0, +0 ~0 -0 !0)                                 0.1s</span>
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.Event  (read 3, +0 ~0 -0 !0)                                     14.1s</span>
 →   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus
-<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.1s</span>
-  Execute                                                                                                 22.8s
+<span class="terminal-status-green">✓   Load Lakehouse/Landing/Tables/Parcel.CurrentStatus  (read 2, +0 ~0 -0 !0)                              7.6s</span>
+  Execute                                                                                                 23.4s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Load                                                                                                    1m09s</span>
+<span class="terminal-status-green">✓ Load                                                                                                    1m07s</span>
 
 <span class="terminal-status-green">load succeeded: Lakehouse/Landing</span>
 
 Load summary
 <span class="terminal-status-green">    5 succeeded</span>
     0 failed
-    0 blocked
   Rows
-    read                   7
+    read                   5
+    inserted               0
+    updated                0
+    deleted                0
+    rejected               0
+  Files
+    read                   2
     inserted               0
     updated                0
     deleted                0
     rejected               0
 
-  Workflow: 64a5966c5760456093c5c15975f95fe3
+  Workflow: 66583bce101b436a8de51c6641a6bd1c
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -71,28 +77,29 @@ weaver test Lakehouse/Landing --concurrency 2 --workspace-config workspace-devel
 <figcaption>Terminal output <span class="terminal-exit">exit 0</span></figcaption>
 <pre tabindex="0" aria-label="Terminal output"><code>Test
 
-  Read catalogue                                                                                           2.9s
+  Read catalogue                                                                                           4.0s
+
 Workspace  Parcel Development
 Catalogue  Warehouse/Catalogue
 Targets
   Lakehouse/Landing
 
   Build run graph                                                                                          0.0s
-  Wait for Spark session                                                                                  38.9s
+  Wait for Spark session                                                                                  35.0s
 →   Test Lakehouse/Landing/Parcel.CurrentStatusMatches
 →   Test Lakehouse/Landing/Parcel.EventStatusIsKnown
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      11.2s</span>
-<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    13.8s</span>
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.EventStatusIsKnown                                                      12.3s</span>
+<span class="terminal-status-green">✓   Test Lakehouse/Landing/Parcel.CurrentStatusMatches                                                    15.1s</span>
   Execute                                                                                                 12.7s
   Record what the run did                                                                                  0.0s
-<span class="terminal-status-green">✓ Test                                                                                                    1m02s</span>
+<span class="terminal-status-green">✓ Test                                                                                                    1m03s</span>
 
 <span class="terminal-status-green">test passed</span>
 
 Test summary
 <span class="terminal-status-green">    2 passed</span>
     0 failed
-  Workflow: cee836b15e044193b9d0f2ed606bb84b
+  Workflow: ffa7f5db72bf4332a1e603376a505c95
 </code></pre>
 </figure>
 <!-- /cli-capture -->
@@ -118,7 +125,7 @@ if not result.succeeded:
 result.report()
 ```
 
-In a Fabric notebook, pass the project folder and let Weaver pick up the notebook context, or reuse an existing Session:
+In a Fabric notebook, Weaver picks up the notebook context, or you can reuse an existing Session:
 
 ```python
 import weaver
@@ -143,7 +150,7 @@ Build and run limits are configured separately under `execution` in `workspace-c
 ```yaml
 execution:
   build:
-    warehouse_concurrency: 2
+    warehouse_concurrency: 4
     spark_concurrency: 4
     onelake_concurrency: 8
     shortcut_concurrency: 2

@@ -11,6 +11,6 @@ Build
   Read target inventories                                                                                  0.1s
   Read semantic sources                                                                                    0.0s
 ✗ Prepare bundle                                                                                           0.0s
-✗ Build                                                                                                    0.3s
+✗ Build                                                                                                    0.1s
 
 error: PowerBI/Parcel/Parcel.tmdl:6: Parcel.DisplayFolder: requires a non-empty display folder

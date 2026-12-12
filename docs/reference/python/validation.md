@@ -50,7 +50,7 @@ run()
 
 `expected()` returns the required relation; `actual()` returns the relation under test. `read()` is supplied by `Test` and returns their symmetric difference. Do not override it. Defining `read()` on a `Test` subclass fails when the subclass is created.
 
-When the declaration has a primary key, diagnostic rows include correlation data for the two sides. The key does not change which rows are compared. An empty difference passes. `run()` returns a result carrying `missing_count`, `unexpected_count`, and `error_message`.
+When the declaration has a primary key, diagnostic rows include correlation data for the two sides. The key does not change which rows are compared, but both sides must return its columns and it must uniquely identify every row on each side; a null, blank or repeated key value makes the Test error rather than report discrepancies. An empty difference passes. `run()` returns a result carrying `missing_count`, `unexpected_count`, and `error_message`.
 
 ```python
 from weaver import Test
